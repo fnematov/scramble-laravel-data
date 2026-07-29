@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support\RuleTransforming;
+namespace Fnematov\ScrambleLaravelData\Support\RuleTransforming;
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\ContainerUtils;
-use Dedoc\Scramble\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 use Illuminate\Support\Collection;
 
 class RuleTransformerContext

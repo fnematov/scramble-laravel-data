@@ -1,23 +1,23 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Dedoc\Scramble\Attributes\Endpoint;
-use Dedoc\Scramble\Attributes\Group;
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Reflection\ReflectionRoute;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Server;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Generator\UniqueNameOptions;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\ServerFactory;
+use Fnematov\ScrambleLaravelData\Attributes\Endpoint;
+use Fnematov\ScrambleLaravelData\Attributes\Group;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Reflection\ReflectionRoute;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Server;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Generator\UniqueNameOptions;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\ServerFactory;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;

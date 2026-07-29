@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer;
 
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeTraverser;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeTraverser;
 
 test('mutates type', function () {
     $traverser = new TypeTraverser([

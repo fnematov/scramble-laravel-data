@@ -1,10 +1,10 @@
 <?php
 
-use Dedoc\Scramble\Support\Generator\InfoObject;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\SecurityRequirement;
-use Dedoc\Scramble\Support\Generator\SecurityScheme;
-use Dedoc\Scramble\Support\Generator\SecuritySchemes\OAuthFlow;
+use Fnematov\ScrambleLaravelData\Support\Generator\InfoObject;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecurityRequirement;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\OAuthFlow;
 
 use function Spatie\Snapshots\assertMatchesSnapshot;
 

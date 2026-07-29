@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
 use Illuminate\Support\Arr;
 
 class DocumentTransformers

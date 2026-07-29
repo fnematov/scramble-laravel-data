@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Extensions;
+namespace Fnematov\ScrambleLaravelData\Extensions;
 
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 abstract class ExceptionToResponseExtension
 {

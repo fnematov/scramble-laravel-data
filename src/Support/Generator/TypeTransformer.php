@@ -1,34 +1,34 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
 use Carbon\CarbonInterface;
-use Dedoc\Scramble\Extensions\ExceptionToResponseExtension;
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\Generator\Combined\AllOf;
-use Dedoc\Scramble\Support\Generator\Combined\AnyOf;
-use Dedoc\Scramble\Support\Generator\Types\ArrayType;
-use Dedoc\Scramble\Support\Generator\Types\BooleanType;
-use Dedoc\Scramble\Support\Generator\Types\IntegerType;
-use Dedoc\Scramble\Support\Generator\Types\MixedType;
-use Dedoc\Scramble\Support\Generator\Types\NullType;
-use Dedoc\Scramble\Support\Generator\Types\NumberType;
-use Dedoc\Scramble\Support\Generator\Types\ObjectType;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiType;
-use Dedoc\Scramble\Support\Generator\Types\UnknownType;
-use Dedoc\Scramble\Support\Helpers\ExamplesExtractor;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\Literal\LiteralFloatType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AllOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\MixedType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\NullType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\NumberType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Helpers\ExamplesExtractor;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\PhpDoc\DeprecatedTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
@@ -83,7 +83,7 @@ class TypeTransformer
         }
 
         if (
-            $type instanceof \Dedoc\Scramble\Support\Type\KeyedArrayType
+            $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType
             && $type->isList
         ) {
             $visibleItems = collect($type->items)->reject(fn (ArrayItemType_ $item) => $this->isHiddenArrayItem($item))->values()->all();
@@ -99,7 +99,7 @@ class TypeTransformer
                 )
                 ->setAdditionalItems(false);
         } elseif (
-            $type instanceof \Dedoc\Scramble\Support\Type\KeyedArrayType
+            $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType
             && ! $type->isList
         ) {
             $openApiType = new ObjectType;
@@ -121,7 +121,7 @@ class TypeTransformer
 
             $openApiType->setRequired($requiredKeys);
         } elseif (
-            $type instanceof \Dedoc\Scramble\Support\Type\ArrayType
+            $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType
         ) {
             $keyType = $this->transform($type->key);
 
@@ -186,8 +186,8 @@ class TypeTransformer
                 }
             }
         } elseif ($type instanceof Union) {
-            if (count($type->types) === 2 && collect($type->types)->contains(fn ($t) => $t instanceof \Dedoc\Scramble\Support\Type\NullType)) {
-                $notNullType = collect($type->types)->first(fn ($t) => ! ($t instanceof \Dedoc\Scramble\Support\Type\NullType));
+            if (count($type->types) === 2 && collect($type->types)->contains(fn ($t) => $t instanceof \Fnematov\ScrambleLaravelData\Support\Type\NullType)) {
+                $notNullType = collect($type->types)->first(fn ($t) => ! ($t instanceof \Fnematov\ScrambleLaravelData\Support\Type\NullType));
                 if ($notNullType) {
                     $openApiType = $this->transform($notNullType)->nullable(true);
                 } else {
@@ -218,7 +218,7 @@ class TypeTransformer
                 }
 
                 // In case $otherTypes consist just of null and there is string or integer literals, make type nullable
-                $otherTypesIsNullable = count($otherTypes) === 1 && collect($otherTypes)->contains(fn ($t) => $t instanceof \Dedoc\Scramble\Support\Type\NullType);
+                $otherTypesIsNullable = count($otherTypes) === 1 && collect($otherTypes)->contains(fn ($t) => $t instanceof \Fnematov\ScrambleLaravelData\Support\Type\NullType);
                 if ($otherTypesIsNullable && ($stringLiterals->count() || $integerLiterals->count())) {
                     $items = array_map(function ($s) {
                         $s->nullable(true);
@@ -242,11 +242,11 @@ class TypeTransformer
             $openApiType = (new IntegerType)->const($type->value);
         } elseif ($type instanceof LiteralFloatType) {
             $openApiType = (new NumberType)->const($type->value);
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\StringType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\StringType) {
             $openApiType = new StringType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\FloatType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\FloatType) {
             $openApiType = new NumberType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\IntegerRangeType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntegerRangeType) {
             $openApiType = new IntegerType;
 
             if ($type->min !== null) {
@@ -256,21 +256,21 @@ class TypeTransformer
             if ($type->max !== null) {
                 $openApiType->setMax($type->max);
             }
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\IntegerType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntegerType) {
             $openApiType = new IntegerType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\BooleanType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\BooleanType) {
             $openApiType = new BooleanType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\NullType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\NullType) {
             $openApiType = new NullType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\MixedType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\MixedType) {
             $openApiType = new MixedType;
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\ObjectType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\ObjectType) {
             if ($type->isInstanceOf(CarbonInterface::class)) {
                 $openApiType = (new StringType)->format('date-time');
             } else {
                 $openApiType = new ObjectType;
             }
-        } elseif ($type instanceof \Dedoc\Scramble\Support\Type\IntersectionType) {
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntersectionType) {
             $openApiType = (new AllOf)->setItems(array_map(
                 fn ($t) => $this->transform($t),
                 $type->types,

@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\MethodCallEvent;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\MethodCallEvent;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 interface MethodReturnTypeExtension extends InferExtension
 {

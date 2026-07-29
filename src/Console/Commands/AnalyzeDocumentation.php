@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Console\Commands;
+namespace Fnematov\ScrambleLaravelData\Console\Commands;
 
-use Dedoc\Scramble\Console\Commands\Components\TermsOfContentItem;
-use Dedoc\Scramble\Exceptions\ConsoleRenderable;
-use Dedoc\Scramble\Exceptions\RouteAware;
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Console\Commands\Components\TermsOfContentItem;
+use Fnematov\ScrambleLaravelData\Exceptions\ConsoleRenderable;
+use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Console\Command;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Collection;
@@ -130,7 +130,7 @@ class AnalyzeDocumentation extends Command
 
     private function renderException(Throwable $exception, int $i): void
     {
-        $message = Str::replace('Dedoc\Scramble\Support\Generator\Types\\', '', property_exists($exception, 'originalMessage') ? $exception->originalMessage : $exception->getMessage()); // @phpstan-ignore argument.templateType
+        $message = Str::replace('Fnematov\ScrambleLaravelData\Support\Generator\Types\\', '', property_exists($exception, 'originalMessage') ? $exception->originalMessage : $exception->getMessage()); // @phpstan-ignore argument.templateType
 
         $this->output->writeln("<options=bold>$i. {$message}</>");
 

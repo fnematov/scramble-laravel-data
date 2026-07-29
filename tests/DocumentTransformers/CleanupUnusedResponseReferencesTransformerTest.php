@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\DocumentTransformers;
+namespace Fnematov\ScrambleLaravelData\Tests\DocumentTransformers;
 
-use Dedoc\Scramble\Tests\Files\SampleUserModel;
+use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Support\Facades\Route;
 
 test('doesnt cause failure of response serialization when reference is removed (#911)', function () {

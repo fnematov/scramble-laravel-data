@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
 
 class ClassDefinitionCreatedEvent
 {

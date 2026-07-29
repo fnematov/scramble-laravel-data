@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\Attributes\Example;
-use Dedoc\Scramble\Attributes\Header;
+use Fnematov\ScrambleLaravelData\Attributes\Example;
+use Fnematov\ScrambleLaravelData\Attributes\Header;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
 

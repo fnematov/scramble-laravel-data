@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -561,7 +561,7 @@ it('allows to use validation on form request', function () {
 
     Scramble::routes(fn (Route $r) => in_array($r->uri, $routes));
 
-    $document = app()->make(\Dedoc\Scramble\Generator::class)();
+    $document = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     expect($document)->toMatchSnapshot();
 });
@@ -947,7 +947,7 @@ class CreateUser_RequestBodyExtensionTest extends FormRequest
         return [
             'external_id' => [
                 ...$this->nonExistingMethod(),
-                Rule::unique(\Dedoc\Scramble\Tests\Files\SamplePostModel::class)
+                Rule::unique(\Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel::class)
                     ->where('company_id', $this->nonExistingMethod()->company_id),
             ],
         ];
@@ -977,7 +977,7 @@ class CreateUserUnpack_RequestBodyExtensionTest extends FormRequest
         return [
             'external_id' => [
                 ...$this->someRules(),
-                Rule::unique(\Dedoc\Scramble\Tests\Files\SamplePostModel::class)
+                Rule::unique(\Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel::class)
                     ->where('company_id', $this->user()->company_id),
             ],
         ];

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 
 class ShallowClassDefinition extends ClassDefinition
 {

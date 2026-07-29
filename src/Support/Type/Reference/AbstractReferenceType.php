@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Reference;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Reference;
 
-use Dedoc\Scramble\Support\Type\AbstractType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\AbstractType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 abstract class AbstractReferenceType extends AbstractType
 {

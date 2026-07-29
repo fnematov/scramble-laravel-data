@@ -1,18 +1,18 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Analyzer;
+namespace Fnematov\ScrambleLaravelData\Infer\Analyzer;
 
-use Dedoc\Scramble\Infer\Context;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Reflector\PropertyReflector;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Scope\NodeTypesResolver;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Infer\Scope\ScopeContext;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Infer\TypeInferer;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Infer\Context;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\PropertyReflector;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Scope\NodeTypesResolver;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\ScopeContext;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\TypeInferer;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use Illuminate\Support\Arr;
 use PhpParser\Node\PropertyItem;
 use PhpParser\NodeTraverser;

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 
 class PropertyFetchEvent
 {

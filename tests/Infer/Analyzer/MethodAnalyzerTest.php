@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Analyzer;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Analyzer;
 
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 it('analyzes exceptions annotations on method call', function (string $class) {

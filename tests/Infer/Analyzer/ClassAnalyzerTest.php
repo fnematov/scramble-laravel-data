@@ -1,19 +1,19 @@
 <?php
 
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Scope\NodeTypesResolver;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Infer\Scope\ScopeContext;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Tests\Infer\stubs\Child;
-use Dedoc\Scramble\Tests\Infer\stubs\ChildParentSetterCalls;
-use Dedoc\Scramble\Tests\Infer\stubs\ChildPromotion;
-use Dedoc\Scramble\Tests\Infer\stubs\DeepChild;
-use Dedoc\Scramble\Tests\Infer\stubs\Foo;
-use Dedoc\Scramble\Tests\Infer\stubs\FooWithDefaultProperties;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Scope\NodeTypesResolver;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\ScopeContext;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\Child;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildParentSetterCalls;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildPromotion;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\DeepChild;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\Foo;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\FooWithDefaultProperties;
 
 beforeEach(function () {
     $this->index = app(Index::class);
@@ -315,7 +315,7 @@ it('resolves pending returns lazily', function () {
 
     $barDef = $classDefinition->getMethodDefinition('bar');
     $barReturnType = $this->resolver->resolve(
-        new Scope($this->index, new NodeTypesResolver, new ScopeContext($classDefinition), new \Dedoc\Scramble\Infer\Services\FileNameResolver(new \PhpParser\NameContext(new \PhpParser\ErrorHandler\Throwing))),
+        new Scope($this->index, new NodeTypesResolver, new ScopeContext($classDefinition), new \Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver(new \PhpParser\NameContext(new \PhpParser\ErrorHandler\Throwing))),
         $barDef->type->getReturnType(),
     );
 
@@ -339,33 +339,33 @@ it('preserves comments in property defaults', function () {
 it('analyzes parent instantiation', function () {
     $this->classAnalyzer->analyze(Child::class);
 
-    $type = getStatementType('new Dedoc\Scramble\Tests\Infer\stubs\Child("some", "wow", 42)');
+    $type = getStatementType('new Fnematov\ScrambleLaravelData\Tests\Infer\stubs\Child("some", "wow", 42)');
 
-    expect($type->toString())->toBe('Dedoc\Scramble\Tests\Infer\stubs\Child<int(42), string(wow), string(some)>');
+    expect($type->toString())->toBe('Fnematov\ScrambleLaravelData\Tests\Infer\stubs\Child<int(42), string(wow), string(some)>');
 });
 
 it('analyzes deep parent instantiation', function () {
     $this->classAnalyzer->analyze(DeepChild::class);
 
-    $type = getStatementType('new Dedoc\Scramble\Tests\Infer\stubs\DeepChild("some", "wow", 42)');
+    $type = getStatementType('new Fnematov\ScrambleLaravelData\Tests\Infer\stubs\DeepChild("some", "wow", 42)');
 
-    expect($type->toString())->toBe('Dedoc\Scramble\Tests\Infer\stubs\DeepChild<int(42), string(wow), string(some)>');
+    expect($type->toString())->toBe('Fnematov\ScrambleLaravelData\Tests\Infer\stubs\DeepChild<int(42), string(wow), string(some)>');
 });
 
 it('analyzes parent with property promotion', function () {
     $this->classAnalyzer->analyze(ChildPromotion::class);
 
-    $type = getStatementType('new Dedoc\Scramble\Tests\Infer\stubs\ChildPromotion("some", "wow", 42)');
+    $type = getStatementType('new Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildPromotion("some", "wow", 42)');
 
-    expect($type->toString())->toBe('Dedoc\Scramble\Tests\Infer\stubs\ChildPromotion<int(42), string(wow), string(some)>');
+    expect($type->toString())->toBe('Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildPromotion<int(42), string(wow), string(some)>');
 });
 
 it('analyzes call to parent setter methods in child constructor', function () {
     $this->classAnalyzer->analyze(ChildParentSetterCalls::class);
 
-    $type = getStatementType('new Dedoc\Scramble\Tests\Infer\stubs\ChildParentSetterCalls("some", "wow")');
+    $type = getStatementType('new Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildParentSetterCalls("some", "wow")');
 
-    expect($type->toString())->toBe('Dedoc\Scramble\Tests\Infer\stubs\ChildParentSetterCalls<string(from ChildParentSetterCalls constructor), string(from ChildParentSetterCalls wow), string(some)>');
+    expect($type->toString())->toBe('Fnematov\ScrambleLaravelData\Tests\Infer\stubs\ChildParentSetterCalls<string(from ChildParentSetterCalls constructor), string(from ChildParentSetterCalls wow), string(some)>');
 });
 
 it('analyzes fluent setters called in constructor', function () {

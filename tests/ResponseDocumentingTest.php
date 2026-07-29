@@ -7,8 +7,8 @@ use function Spatie\Snapshots\assertMatchesSnapshot;
 test('response()->noContent() call support', function () {
     \Illuminate\Support\Facades\Route::get('api/test', [Foo_Test::class, 'index']);
 
-    \Dedoc\Scramble\Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    \Fnematov\ScrambleLaravelData\Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });
@@ -23,8 +23,8 @@ class Foo_Test
 test('response()->json() call support with phpdoc help', function () {
     \Illuminate\Support\Facades\Route::get('api/test', [Foo_TestTwo::class, 'index']);
 
-    \Dedoc\Scramble\Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    \Fnematov\ScrambleLaravelData\Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });

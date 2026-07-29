@@ -1,18 +1,18 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\Response;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\TypeManagers\PaginatorTypeManager;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\Response;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\TypeManagers\PaginatorTypeManager;
 use Illuminate\Pagination\Paginator;
 
 class PaginatorTypeToSchema extends TypeToSchemaExtension

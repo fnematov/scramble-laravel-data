@@ -1,24 +1,24 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\ContainerUtils;
-use Dedoc\Scramble\Support\Generator\Combined\AllOf;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\RequestBodyObject;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\ObjectType;
-use Dedoc\Scramble\Support\Generator\Types\Type;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\DeepParametersMerger;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\QueryParametersConverter;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AllOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\RequestBodyObject;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\DeepParametersMerger;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\QueryParametersConverter;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;

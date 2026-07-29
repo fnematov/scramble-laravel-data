@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\InferExtensions;
 
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\SelfType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\SelfType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;

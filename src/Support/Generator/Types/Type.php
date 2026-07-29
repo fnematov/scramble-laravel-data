@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\Types;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\Types;
 
-use Dedoc\Scramble\Support\Generator\MissingValue;
-use Dedoc\Scramble\Support\Generator\WithAttributes;
-use Dedoc\Scramble\Support\Generator\WithExtensions;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\WithAttributes;
+use Fnematov\ScrambleLaravelData\Support\Generator\WithExtensions;
 
 abstract class Type
 {

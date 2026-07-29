@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Console\Commands;
+namespace Fnematov\ScrambleLaravelData\Console\Commands;
 
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 

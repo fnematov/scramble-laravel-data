@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 
 trait WithCollectedPaginatedItems
 {

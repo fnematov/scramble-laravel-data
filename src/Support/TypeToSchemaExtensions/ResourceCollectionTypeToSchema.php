@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
-use Dedoc\Scramble\Support\TypeManagers\ResourceCollectionTypeManager;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\TypeManagers\ResourceCollectionTypeManager;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Str;

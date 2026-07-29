@@ -1,18 +1,18 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Scope;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
 use Illuminate\Support\Collection;
 
 beforeEach(function () {
@@ -317,7 +317,7 @@ class ConcreteFoo_IndexTest
 
 it('handles collection map call with untyped object type', function () {
     $type = getStatementType(<<<'PHP'
-(new Illuminate\Support\Collection([new Dedoc\Scramble\Tests\Infer\Scope\ConcreteFoo_IndexTest(11)]))->map(fn ($obj) => $obj->foo)
+(new Illuminate\Support\Collection([new Fnematov\ScrambleLaravelData\Tests\Infer\Scope\ConcreteFoo_IndexTest(11)]))->map(fn ($obj) => $obj->foo)
 PHP);
 
     expect($type->toString())->toBe('Illuminate\Support\Collection<int, int(11)>');
@@ -325,7 +325,7 @@ PHP);
 
 it('handles collection map call with typed object type', function () {
     $type = getStatementType(<<<'PHP'
-(new Illuminate\Support\Collection([new Dedoc\Scramble\Tests\Infer\Scope\ConcreteFoo_IndexTest(11)]))->map(fn (Dedoc\Scramble\Tests\Infer\Scope\ConcreteFoo_IndexTest $obj) => $obj->foo)
+(new Illuminate\Support\Collection([new Fnematov\ScrambleLaravelData\Tests\Infer\Scope\ConcreteFoo_IndexTest(11)]))->map(fn (Fnematov\ScrambleLaravelData\Tests\Infer\Scope\ConcreteFoo_IndexTest $obj) => $obj->foo)
 PHP);
 
     expect($type->toString())->toBe('Illuminate\Support\Collection<int, int(11)>');

@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Helpers;
+namespace Fnematov\ScrambleLaravelData\Support\Helpers;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Reflector\ClassReflector;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Illuminate\Support\Str;
 
 class JsonResourceHelper

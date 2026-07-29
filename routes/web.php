@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Scramble;
 
 Scramble::registerUiRoute(path: 'docs/api')->name('scramble.docs.ui');
 

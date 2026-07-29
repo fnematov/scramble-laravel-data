@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesEvaluator;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator;
 
-use Dedoc\Scramble\Exceptions\RulesEvaluationException;
-use Dedoc\Scramble\Infer\Reflector\ClassReflector;
+use Fnematov\ScrambleLaravelData\Exceptions\RulesEvaluationException;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
 use Illuminate\Http\Request;
 use Throwable;
 

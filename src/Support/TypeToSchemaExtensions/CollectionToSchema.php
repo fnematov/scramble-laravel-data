@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Support\Collection;
 
 class CollectionToSchema extends TypeToSchemaExtension

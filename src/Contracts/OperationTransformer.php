@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Contracts;
+namespace Fnematov\ScrambleLaravelData\Contracts;
 
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 
 interface OperationTransformer
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\RuleTransforming;
+namespace Fnematov\ScrambleLaravelData\Support\RuleTransforming;
 
-use Dedoc\Scramble\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use OutOfBoundsException;
 
 class SchemaBag

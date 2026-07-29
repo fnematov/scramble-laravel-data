@@ -1,5 +1,5 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
 interface InferExtension {}

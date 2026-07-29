@@ -1,10 +1,10 @@
 <?php
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 it('handles array fetch', function () {
     expect(['a' => 1]['a'])->toHaveType('int(1)');

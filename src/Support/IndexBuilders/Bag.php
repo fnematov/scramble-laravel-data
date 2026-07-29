@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\IndexBuilders;
+namespace Fnematov\ScrambleLaravelData\Support\IndexBuilders;
 
 /**
  * @template T of array<string, mixed>

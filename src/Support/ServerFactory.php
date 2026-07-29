@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support;
+namespace Fnematov\ScrambleLaravelData\Support;
 
-use Dedoc\Scramble\Support\Generator\Server;
-use Dedoc\Scramble\Support\Generator\ServerVariable;
+use Fnematov\ScrambleLaravelData\Support\Generator\Server;
+use Fnematov\ScrambleLaravelData\Support\Generator\ServerVariable;
 use Illuminate\Support\Str;
 
 class ServerFactory

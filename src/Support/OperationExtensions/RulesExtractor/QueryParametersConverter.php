@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\Types\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 

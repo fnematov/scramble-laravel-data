@@ -1,22 +1,22 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\ClassBasedReference;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\ClassBasedReference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceResponse;
@@ -84,7 +84,7 @@ class JsonResourceTypeToSchema extends TypeToSchemaExtension
 
     protected function normalizeType(ObjectType $type): Generic
     {
-        return $type instanceof Generic ? $type : new Generic($type->name, [new \Dedoc\Scramble\Support\Type\UnknownType]);
+        return $type instanceof Generic ? $type : new Generic($type->name, [new \Fnematov\ScrambleLaravelData\Support\Type\UnknownType]);
     }
 
     protected function getResponseType(ObjectType $type): Type

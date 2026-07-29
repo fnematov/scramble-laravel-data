@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support;
+namespace Fnematov\ScrambleLaravelData\Support;
 
 use ReflectionClass;
 use ReflectionNamedType;

@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Literal\LiteralBooleanType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralFloatType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralBooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
 
 class TypeWidener
 {

@@ -1,16 +1,16 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Infer\Services;
 
-use Dedoc\Scramble\Infer\Contracts\ArgumentTypeBag;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\RecursiveTemplateSolver;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeWalker;
-use Dedoc\Scramble\Support\Type\Union;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ArgumentTypeBag;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\RecursiveTemplateSolver;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 
 class TemplatesMap
 {

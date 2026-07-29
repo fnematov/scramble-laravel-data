@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\FileParser;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
 use PhpParser\ParserFactory;
 
 include 'vendor/autoload.php';
@@ -26,7 +26,7 @@ foreach ($classes as $className) {
 
 function generateClassDefinitionInitialization(string $name)
 {
-    $classAnalyzer = app(\Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer::class);
+    $classAnalyzer = app(\Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer::class);
 
     $classDefinition = $classAnalyzer->analyze($name);
     foreach ($classDefinition->methods as $methodName => $method) {

@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\InferExtensions;
 
-use Dedoc\Scramble\Infer\Extensions\AfterClassDefinitionCreatedExtension;
-use Dedoc\Scramble\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\TemplatePlaceholderType;
-use Dedoc\Scramble\Support\Type\VoidType;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\AfterClassDefinitionCreatedExtension;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplatePlaceholderType;
+use Fnematov\ScrambleLaravelData\Support\Type\VoidType;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 

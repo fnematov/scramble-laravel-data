@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\InferExtensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\FunctionCallEvent;
-use Dedoc\Scramble\Infer\Extensions\FunctionReturnTypeExtension;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\FunctionCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\FunctionReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Support\Collection;
 
 class ArrayMergeReturnTypeExtension implements FunctionReturnTypeExtension

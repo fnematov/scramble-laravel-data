@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
-use Dedoc\Scramble\Configuration\InferConfig;
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Configuration\InferConfig;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 
 class Infer
 {

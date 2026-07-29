@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use PhpParser\Node\Expr;
 
 interface ExpressionTypeInferExtension extends InferExtension

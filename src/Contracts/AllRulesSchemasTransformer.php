@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Contracts;
+namespace Fnematov\ScrambleLaravelData\Contracts;
 
-use Dedoc\Scramble\Support\RuleTransforming\NormalizedRule;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
-use Dedoc\Scramble\Support\RuleTransforming\SchemaBag;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\SchemaBag;
 
 interface AllRulesSchemasTransformer
 {

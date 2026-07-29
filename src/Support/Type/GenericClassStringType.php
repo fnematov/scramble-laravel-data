@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Contracts\Generic;
-use Dedoc\Scramble\Support\Type\Contracts\LiteralString;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralString;
 
 class GenericClassStringType extends AbstractType implements Generic, LiteralString
 {

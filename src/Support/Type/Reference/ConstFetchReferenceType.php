@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Reference;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Reference;
 
 class ConstFetchReferenceType extends AbstractReferenceType
 {

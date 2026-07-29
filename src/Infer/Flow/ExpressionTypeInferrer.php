@@ -1,31 +1,31 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Flow;
+namespace Fnematov\ScrambleLaravelData\Infer\Flow;
 
 use Closure;
-use Dedoc\Scramble\Infer\Scope\NodeTypesResolver;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Infer\SimpleTypeGetters\BooleanNotTypeGetter;
-use Dedoc\Scramble\Infer\SimpleTypeGetters\CastTypeGetter;
-use Dedoc\Scramble\Infer\SimpleTypeGetters\ClassConstFetchTypeGetter;
-use Dedoc\Scramble\Infer\SimpleTypeGetters\ConstFetchTypeGetter;
-use Dedoc\Scramble\Infer\SimpleTypeGetters\ScalarTypeGetter;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\BooleanType;
-use Dedoc\Scramble\Support\Type\CallableStringType;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\OffsetAccessType;
-use Dedoc\Scramble\Support\Type\Reference\CallableCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\NewCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\PropertyFetchReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\StaticMethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\SelfType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\Union;
-use Dedoc\Scramble\Support\Type\UnknownType;
-use Dedoc\Scramble\Support\Type\VoidType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\NodeTypesResolver;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters\BooleanNotTypeGetter;
+use Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters\CastTypeGetter;
+use Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters\ClassConstFetchTypeGetter;
+use Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters\ConstFetchTypeGetter;
+use Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters\ScalarTypeGetter;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\CallableStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\OffsetAccessType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\CallableCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\NewCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\PropertyFetchReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\StaticMethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\SelfType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\VoidType;
 use PhpParser\Node as PhpParserNode;
 use PhpParser\Node\Expr;
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Attributes;
+namespace Fnematov\ScrambleLaravelData\Attributes;
 
-use Dedoc\Scramble\Support\Generator\Example as OpenApiExample;
-use Dedoc\Scramble\Support\Generator\MissingValue as OpenApiMissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\Example as OpenApiExample;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue as OpenApiMissingValue;
 
 class Example
 {

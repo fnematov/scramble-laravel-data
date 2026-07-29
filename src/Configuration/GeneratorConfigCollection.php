@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Routing\Router;
 use LogicException;
 

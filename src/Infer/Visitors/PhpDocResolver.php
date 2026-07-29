@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Visitors;
+namespace Fnematov\ScrambleLaravelData\Infer\Visitors;
 
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 use Illuminate\Support\Str;
 use PhpParser\Comment;
 use PhpParser\Comment\Doc;

@@ -1,20 +1,20 @@
 <?php
 
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Scope\NodeTypesResolver;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Infer\Scope\ScopeContext;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Infer\Services\FileParser;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Infer\TypeInferer;
-use Dedoc\Scramble\Infer\Visitors\PhpDocResolver;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Tests\TestCase;
-use Dedoc\Scramble\Tests\Utils\AnalysisResult;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Scope\NodeTypesResolver;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\ScopeContext;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Infer\TypeInferer;
+use Fnematov\ScrambleLaravelData\Infer\Visitors\PhpDocResolver;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Tests\TestCase;
+use Fnematov\ScrambleLaravelData\Tests\Utils\AnalysisResult;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use PhpParser\ErrorHandler\Throwing;
@@ -236,5 +236,5 @@ function generateForRoute($param)
         ->useConfig(config('scramble'))
         ->routes(fn (Route $r) => $r->uri === $route->uri);
 
-    return app()->make(\Dedoc\Scramble\Generator::class)($config);
+    return app()->make(\Fnematov\ScrambleLaravelData\Generator::class)($config);
 }

@@ -1,18 +1,18 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Support\Generator\Combined\AnyOf;
-use Dedoc\Scramble\Support\Generator\Types\ArrayType;
-use Dedoc\Scramble\Support\Generator\Types\BooleanType;
-use Dedoc\Scramble\Support\Generator\Types\IntegerType;
-use Dedoc\Scramble\Support\Generator\Types\NumberType;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type;
-use Dedoc\Scramble\Support\Generator\Types\UnknownType;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\RuleSetToSchemaTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\NumberType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
 use Illuminate\Validation\ConditionalRules;
 
 class RulesMapper
@@ -60,7 +60,7 @@ class RulesMapper
     public function array(Type $_, $params)
     {
         if (count($params)) {
-            $object = (new \Dedoc\Scramble\Support\Generator\Types\ObjectType)
+            $object = (new \Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType)
                 ->setRequired($params);
 
             foreach ($params as $param) {

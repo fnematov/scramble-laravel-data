@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Contracts\AllRulesSchemasTransformer;
-use Dedoc\Scramble\Contracts\RuleTransformer;
-use Dedoc\Scramble\RuleTransformers\ConfirmedRule;
-use Dedoc\Scramble\RuleTransformers\EnumRule;
-use Dedoc\Scramble\RuleTransformers\ExistsRule;
-use Dedoc\Scramble\RuleTransformers\InRule;
-use Dedoc\Scramble\RuleTransformers\RegexRule;
-use Dedoc\Scramble\Support\ContainerUtils;
+use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
+use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\RuleTransformers\ConfirmedRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\EnumRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\ExistsRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\InRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\RegexRule;
+use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 

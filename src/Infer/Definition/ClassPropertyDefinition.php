@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class ClassPropertyDefinition
 {

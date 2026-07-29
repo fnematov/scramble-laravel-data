@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\SecuritySchemes;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes;
 
-use Dedoc\Scramble\Support\Generator\SecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecurityScheme;
 
 class HttpSecurityScheme extends SecurityScheme
 {

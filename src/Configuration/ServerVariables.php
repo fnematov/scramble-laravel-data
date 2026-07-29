@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Support\Generator\ServerVariable;
+use Fnematov\ScrambleLaravelData\Support\Generator\ServerVariable;
 
 class ServerVariables
 {

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Handler;
+namespace Fnematov\ScrambleLaravelData\Infer\Handler;
 
-use Dedoc\Scramble\Infer\Extensions\ExpressionTypeInferExtension;
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\ExpressionTypeInferExtension;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use PhpParser\Node;
 
 class ExpressionTypeInferringExtensions

@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\OperationExtensions\RulesExtractor;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;

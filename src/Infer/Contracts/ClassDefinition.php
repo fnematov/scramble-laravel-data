@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Contracts;
+namespace Fnematov\ScrambleLaravelData\Infer\Contracts;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition as ClassDefinitionData;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition as ClassDefinitionData;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 
 interface ClassDefinition
 {

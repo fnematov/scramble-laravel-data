@@ -1,23 +1,23 @@
 <?php
 
-namespace Dedoc\Scramble\Support\IndexBuilders;
+namespace Fnematov\ScrambleLaravelData\Support\IndexBuilders;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Generator\MissingValue;
-use Dedoc\Scramble\Support\Helpers\ExamplesExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\InferredParameter;
-use Dedoc\Scramble\Support\Type\BooleanType;
-use Dedoc\Scramble\Support\Type\FloatType;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralBooleanType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralFloatType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\StringType;
-use Dedoc\Scramble\Support\Type\Type as InferType;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue;
+use Fnematov\ScrambleLaravelData\Support\Helpers\ExamplesExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\InferredParameter;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\FloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralBooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type as InferType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use PhpParser\Comment;

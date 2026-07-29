@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Infer\Services;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\EnumCaseType;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\EnumCaseType;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 
 class ConstFetchTypeGetter
 {

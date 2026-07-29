@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Infer\Scope;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 
 class ScopeContext
 {

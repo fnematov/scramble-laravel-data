@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\Attributes;
+namespace Fnematov\ScrambleLaravelData\Attributes;
 
 use Attribute;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\Generator\Header as OpenApiHeader;
-use Dedoc\Scramble\Support\Generator\MissingValue as OpenApiMissingValue;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\MixedType;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiType;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Generator\Header as OpenApiHeader;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue as OpenApiMissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\MixedType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 
 #[Attribute(Attribute::IS_REPEATABLE | Attribute::TARGET_METHOD | Attribute::TARGET_FUNCTION)]

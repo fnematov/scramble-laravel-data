@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type as Schema;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Helpers\ExamplesExtractor;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Helpers\ExamplesExtractor;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\PhpDoc\DeprecatedTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;

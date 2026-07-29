@@ -1,16 +1,16 @@
 <?php
 
-namespace Dedoc\Scramble\Tests;
+namespace Fnematov\ScrambleLaravelData\Tests;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeAstDefinition;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
-use Dedoc\Scramble\Infer\Reflector\MethodReflector;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeAstDefinition;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 
 class TestUtils

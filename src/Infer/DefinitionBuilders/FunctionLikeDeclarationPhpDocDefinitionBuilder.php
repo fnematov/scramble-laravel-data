@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\DefinitionBuilders;
+namespace Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders;
 
-use Dedoc\Scramble\Infer\Contracts\FunctionLikeDefinitionBuilder;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\FunctionLikeDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 

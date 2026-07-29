@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
 interface OpenApiVisitor
 {

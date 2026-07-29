@@ -1,5 +1,5 @@
 <?php
 
-namespace Dedoc\Scramble\Exceptions;
+namespace Fnematov\ScrambleLaravelData\Exceptions;
 
 class OpenApiReferenceTargetNotFoundException extends \Exception {}

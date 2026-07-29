@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\DefinitionBuilders;
+namespace Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders;
 
-use Dedoc\Scramble\Infer\Context;
-use Dedoc\Scramble\Infer\Contracts\ClassDefinitionBuilder;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\ShallowClassDefinition;
-use Dedoc\Scramble\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Infer\Context;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ClassDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ShallowClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\TemplateTagValueNode;
 use ReflectionClass;

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Infer\Scope;
 
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use PhpParser\ErrorHandler\Throwing;
 use PhpParser\NameContext;
 

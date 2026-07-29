@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Contracts;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Contracts;
 
 interface LiteralType
 {

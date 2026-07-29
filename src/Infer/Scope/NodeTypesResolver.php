@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Infer\Scope;
 
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node;
 
 /**

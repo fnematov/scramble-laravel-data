@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\DocumentTransformers;
+namespace Fnematov\ScrambleLaravelData\DocumentTransformers;
 
-use Dedoc\Scramble\Attributes\Group;
-use Dedoc\Scramble\Contracts\DocumentTransformer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\Tag;
+use Fnematov\ScrambleLaravelData\Attributes\Group;
+use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Tag;
 use Illuminate\Support\Collection;
 use ReflectionAttribute;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\IndexBuilders;
+namespace Fnematov\ScrambleLaravelData\Support\IndexBuilders;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use PhpParser\Node;
 
 /**

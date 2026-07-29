@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\InferExtensions;
 
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\NullType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeWalker;
-use Dedoc\Scramble\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\NullType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use League\MimeTypeDetection\ExtensionMimeTypeDetector;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 

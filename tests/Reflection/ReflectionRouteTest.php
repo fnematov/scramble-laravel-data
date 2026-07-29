@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Reflection;
+namespace Fnematov\ScrambleLaravelData\Tests\Reflection;
 
-use Dedoc\Scramble\Reflection\ReflectionRoute;
+use Fnematov\ScrambleLaravelData\Reflection\ReflectionRoute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route as RouteFacade;

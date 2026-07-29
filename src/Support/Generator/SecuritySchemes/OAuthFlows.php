@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\SecuritySchemes;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes;
 
 class OAuthFlows
 {

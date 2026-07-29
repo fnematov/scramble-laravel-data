@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Helpers;
+namespace Fnematov\ScrambleLaravelData\Support\Helpers;
 
-use Dedoc\Scramble\Support\Generator\MissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 
 /**

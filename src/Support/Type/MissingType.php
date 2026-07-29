@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
 class MissingType extends AbstractType
 {

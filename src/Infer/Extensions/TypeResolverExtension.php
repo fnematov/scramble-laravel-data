@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\ReferenceResolutionEvent;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ReferenceResolutionEvent;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 /** @internal */
 interface TypeResolverExtension extends InferExtension

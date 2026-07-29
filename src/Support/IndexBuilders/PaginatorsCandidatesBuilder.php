@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\IndexBuilders;
+namespace Fnematov\ScrambleLaravelData\Support\IndexBuilders;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
 use PhpParser\Node;
 
 /**

@@ -1,8 +1,8 @@
 <?php
 
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Tests\Files\SampleUserModel;
-use Dedoc\Scramble\Tests\Files\Status;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
+use Fnematov\ScrambleLaravelData\Tests\Files\Status;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;

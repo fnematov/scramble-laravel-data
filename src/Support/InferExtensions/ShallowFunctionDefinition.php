@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\InferExtensions;
 
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
 
 class ShallowFunctionDefinition extends FunctionLikeDefinition
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
-use Dedoc\Scramble\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Illuminate\Support\Str;
 
 /** @internal */

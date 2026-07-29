@@ -1,16 +1,16 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
 use Closure;
-use Dedoc\Scramble\Configuration\DocumentTransformers;
-use Dedoc\Scramble\Configuration\OperationTransformers;
-use Dedoc\Scramble\Configuration\ParametersExtractors;
-use Dedoc\Scramble\Configuration\RuleTransformers;
-use Dedoc\Scramble\Configuration\ServerVariables;
-use Dedoc\Scramble\Contracts\AllRulesSchemasTransformer;
-use Dedoc\Scramble\Contracts\RuleTransformer;
-use Dedoc\Scramble\Support\Generator\ServerVariable;
+use Fnematov\ScrambleLaravelData\Configuration\DocumentTransformers;
+use Fnematov\ScrambleLaravelData\Configuration\OperationTransformers;
+use Fnematov\ScrambleLaravelData\Configuration\ParametersExtractors;
+use Fnematov\ScrambleLaravelData\Configuration\RuleTransformers;
+use Fnematov\ScrambleLaravelData\Configuration\ServerVariables;
+use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
+use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\Support\Generator\ServerVariable;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;

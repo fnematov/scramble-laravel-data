@@ -1,21 +1,21 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Support\Generator\Header;
-use Dedoc\Scramble\Support\Generator\Response;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\MixedType;
-use Dedoc\Scramble\Support\Generator\Types\ObjectType;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiType;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Support\Generator\Header;
+use Fnematov\ScrambleLaravelData\Support\Generator\Response;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\MixedType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedJsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;

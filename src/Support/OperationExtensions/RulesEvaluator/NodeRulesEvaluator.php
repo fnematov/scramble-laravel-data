@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesEvaluator;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator;
 
-use Dedoc\Scramble\Exceptions\RulesEvaluationException;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Exceptions\RulesEvaluationException;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\Request;
 use Illuminate\Support\Optional;
 use PhpParser\ConstExprEvaluator;

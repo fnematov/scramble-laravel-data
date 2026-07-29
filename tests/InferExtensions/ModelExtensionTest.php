@@ -1,14 +1,14 @@
 <?php
 
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\PropertyFetchReferenceType;
-use Dedoc\Scramble\Tests\Files\SamplePostModel;
-use Dedoc\Scramble\Tests\Files\SampleUserModel;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\PropertyFetchReferenceType;
+use Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel;
+use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -47,7 +47,7 @@ it('adds models attributes to the model class definition as properties', functio
     foreach ($expectedPropertiesTypes as $name => $type) {
         $propertyType = $object->getPropertyType($name);
 
-        expect(Str::replace('Dedoc\\Scramble\\Tests\\Files\\', '', $propertyType->toString()))
+        expect(Str::replace('Fnematov\\ScrambleLaravelData\\Tests\\Files\\', '', $propertyType->toString()))
             ->toBe($type);
     }
 });
@@ -84,7 +84,7 @@ if (method_exists(AsEnumCollection::class, 'of')) {
 
         $propertyType = $object->getPropertyType('roles');
 
-        expect(Str::replace('Dedoc\\Scramble\\Tests\\Files\\', '', $propertyType->toString()))
+        expect(Str::replace('Fnematov\\ScrambleLaravelData\\Tests\\Files\\', '', $propertyType->toString()))
             ->toBe('Illuminate\Support\Collection<int, Role>');
     });
 }
@@ -118,7 +118,7 @@ it('can fetch properties from vendor Role model', function () {
                 new PropertyFetchReferenceType($object, $name)
             );
 
-        expect(Str::replace('Dedoc\\Scramble\\Tests\\Files\\', '', $propertyType->toString()))
+        expect(Str::replace('Fnematov\\ScrambleLaravelData\\Tests\\Files\\', '', $propertyType->toString()))
             ->toBe($type);
     }
 });

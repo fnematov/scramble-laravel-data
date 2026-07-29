@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\Types;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\Types;
 
-use Dedoc\Scramble\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 
 class ArrayType extends Type
 {

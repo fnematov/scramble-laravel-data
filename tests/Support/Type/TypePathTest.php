@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\TypePath;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypePath;
 
 it('finds type', function () {
     $type = getStatementType(<<<'PHP'

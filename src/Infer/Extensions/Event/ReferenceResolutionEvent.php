@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event;
 
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class ReferenceResolutionEvent
 {

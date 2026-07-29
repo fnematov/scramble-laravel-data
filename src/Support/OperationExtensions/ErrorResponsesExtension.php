@@ -1,16 +1,16 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralBooleanType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralBooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Middleware\Authorize;

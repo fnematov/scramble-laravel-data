@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Literal;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Literal;
 
-use Dedoc\Scramble\Support\Type\BooleanType;
-use Dedoc\Scramble\Support\Type\Contracts\LiteralType;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralType;
 
 class LiteralBooleanType extends BooleanType implements LiteralType
 {

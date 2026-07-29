@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Contracts\LiteralType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
 
 /**
  * Represents an array with known keys. This may represent a list as well.

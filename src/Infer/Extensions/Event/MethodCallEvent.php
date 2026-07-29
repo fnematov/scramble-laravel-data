@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event;
 
-use Dedoc\Scramble\Infer\Contracts\ArgumentTypeBag;
-use Dedoc\Scramble\Infer\Extensions\Event\Concerns\ArgumentTypesAware;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ArgumentTypeBag;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\Concerns\ArgumentTypesAware;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 
 class MethodCallEvent
 {

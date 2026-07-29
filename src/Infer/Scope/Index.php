@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Infer\Scope;
 
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Contracts\Index as IndexContract;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
-use Dedoc\Scramble\Infer\DefinitionBuilders\ShallowClassReflectionDefinitionBuilder;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\Index as IndexContract;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\ShallowClassReflectionDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Scramble;
 use ReflectionClass;
 use ReflectionException;
 

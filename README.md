@@ -21,7 +21,7 @@ This allows you to focus on code and avoid annotating every possible param/field
 ## Installation
 You can install the package via composer:
 ```shell
-composer require dedoc/scramble
+composer require fnematov/scramble-laravel-data
 ```
 
 ## Usage

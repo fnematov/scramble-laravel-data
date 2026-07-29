@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\Support\InferExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\InferExtensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\MethodCallEvent;
-use Dedoc\Scramble\Infer\Extensions\Event\StaticMethodCallEvent;
-use Dedoc\Scramble\Infer\Extensions\MethodReturnTypeExtension;
-use Dedoc\Scramble\Infer\Extensions\StaticMethodReturnTypeExtension;
-use Dedoc\Scramble\Support\LaravelData\DataListResponse;
-use Dedoc\Scramble\Support\LaravelData\DataPaginatedResponse;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\MethodCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\StaticMethodCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\MethodReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\StaticMethodReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\DataListResponse;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\DataPaginatedResponse;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Spatie\LaravelData\Data;
 
 /**

@@ -1,8 +1,8 @@
 <?php
 
-use Dedoc\Scramble\Console\Commands\ExportDocumentation;
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Console\Commands\ExportDocumentation;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Support\Facades\File;
 
 use function Pest\Laravel\artisan;

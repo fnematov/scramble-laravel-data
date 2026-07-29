@@ -2,19 +2,19 @@
 
 // Tests for resolving references behavior
 
-use Dedoc\Scramble\Infer\Extensions\Event\FunctionCallEvent;
-use Dedoc\Scramble\Infer\Extensions\Event\ReferenceResolutionEvent;
-use Dedoc\Scramble\Infer\Extensions\FunctionReturnTypeExtension;
-use Dedoc\Scramble\Infer\Extensions\ResolvingType;
-use Dedoc\Scramble\Infer\Extensions\TypeResolverExtension;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Type;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\UnknownType;
-use Dedoc\Scramble\Tests\Infer\stubs\InvokableFoo;
-use Dedoc\Scramble\Tests\TestUtils;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\FunctionCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ReferenceResolutionEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\FunctionReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\ResolvingType;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\TypeResolverExtension;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Tests\Infer\stubs\InvokableFoo;
+use Fnematov\ScrambleLaravelData\Tests\TestUtils;
 
 it('supports creating an object without constructor', function () {
     $type = analyzeFile(<<<'EOD'
@@ -305,7 +305,7 @@ class SameUnionTypes_Foo
 }
 
 it('resolves invokable call from parent class', function () {
-    $type = analyzeClass(InvokableFoo::class)->getExpressionType('(new Dedoc\Scramble\Tests\Infer\stubs\InvokableFoo)("foo")');
+    $type = analyzeClass(InvokableFoo::class)->getExpressionType('(new Fnematov\ScrambleLaravelData\Tests\Infer\stubs\InvokableFoo)("foo")');
 
     expect($type->toString())->toBe('string(foo)');
 });

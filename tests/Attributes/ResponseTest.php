@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Attributes;
+namespace Fnematov\ScrambleLaravelData\Tests\Attributes;
 
-use Dedoc\Scramble\Attributes\Response;
+use Fnematov\ScrambleLaravelData\Attributes\Response;
 use Illuminate\Support\Facades\Route;
 
 it('generates response for basic case', function () {

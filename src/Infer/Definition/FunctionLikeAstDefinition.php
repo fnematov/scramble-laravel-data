@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 
-use Dedoc\Scramble\Infer\Flow\Nodes;
-use Dedoc\Scramble\Infer\FlowBuilder;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Flow\Nodes;
+use Fnematov\ScrambleLaravelData\Infer\FlowBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node\FunctionLike;
 use PhpParser\NodeTraverser;
 
@@ -43,7 +43,7 @@ class FunctionLikeAstDefinition extends FunctionLikeDefinition
     {
         if (! $this->astNode) {
             /**
-             * @see \Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder
+             * @see \Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder
              */
             throw new \LogicException('AST node must be set before accessing it on FunctionLikeAstDefinition');
         }
@@ -62,7 +62,7 @@ class FunctionLikeAstDefinition extends FunctionLikeDefinition
     {
         if (! $this->scope) {
             /**
-             * @see \Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder
+             * @see \Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder
              */
             throw new \LogicException('Scope must be set before accessing it on FunctionLikeAstDefinition');
         }

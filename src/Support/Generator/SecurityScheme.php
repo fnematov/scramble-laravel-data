@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
-use Dedoc\Scramble\Support\Generator\SecuritySchemes\ApiKeySecurityScheme;
-use Dedoc\Scramble\Support\Generator\SecuritySchemes\HttpSecurityScheme;
-use Dedoc\Scramble\Support\Generator\SecuritySchemes\Oauth2SecurityScheme;
-use Dedoc\Scramble\Support\Generator\SecuritySchemes\OpenIdConnectUrlSecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\ApiKeySecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\HttpSecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\Oauth2SecurityScheme;
+use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\OpenIdConnectUrlSecurityScheme;
 
 class SecurityScheme
 {

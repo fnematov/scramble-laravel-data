@@ -1,22 +1,22 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Reflection\ReflectionRoute;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type as InferType;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\Union;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Reflection\ReflectionRoute;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type as InferType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
@@ -110,7 +110,7 @@ class PathParametersExtractor implements ParameterExtractor
 
         $simplifiedType = Union::wrap(array_map(
             fn (InferType $t) => $t instanceof ObjectType
-                ? (enum_exists($t->name) ? $t : new \Dedoc\Scramble\Support\Type\StringType)
+                ? (enum_exists($t->name) ? $t : new \Fnematov\ScrambleLaravelData\Support\Type\StringType)
                 : $t,
             $type instanceof Union ? $type->types : [$type],
         ));
@@ -123,7 +123,7 @@ class PathParametersExtractor implements ParameterExtractor
             $schemaType->setAttribute('isModelId', true);
         }
 
-        if ($schemaType instanceof \Dedoc\Scramble\Support\Generator\Types\UnknownType) {
+        if ($schemaType instanceof \Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType) {
             $schemaType = (new StringType)->mergeAttributes($schemaType->attributes());
         }
 

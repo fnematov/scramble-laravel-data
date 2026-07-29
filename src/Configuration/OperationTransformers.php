@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Contracts\OperationTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\DeprecationExtension;
-use Dedoc\Scramble\Support\OperationExtensions\ErrorResponsesExtension;
-use Dedoc\Scramble\Support\OperationExtensions\RequestBodyExtension;
-use Dedoc\Scramble\Support\OperationExtensions\RequestEssentialsExtension;
-use Dedoc\Scramble\Support\OperationExtensions\ResponseExtension;
-use Dedoc\Scramble\Support\OperationExtensions\ResponseHeadersExtension;
+use Fnematov\ScrambleLaravelData\Contracts\OperationTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeprecationExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ErrorResponsesExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestEssentialsExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ResponseExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ResponseHeadersExtension;
 use Illuminate\Support\Arr;
 
 class OperationTransformers

@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\RuleTransforming;
+namespace Fnematov\ScrambleLaravelData\Support\RuleTransforming;
 
 /**
  * @template-covariant TRule of string|object = string|object

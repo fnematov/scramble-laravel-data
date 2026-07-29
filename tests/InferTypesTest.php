@@ -1,17 +1,17 @@
 <?php
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\CollectionToSchema;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\ModelToSchema;
-use Dedoc\Scramble\Tests\Files\SamplePostModel;
-use Dedoc\Scramble\Tests\Files\SamplePostModelWithToArray;
-use Dedoc\Scramble\Tests\Files\SampleUserModel;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\CollectionToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\ModelToSchema;
+use Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel;
+use Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModelWithToArray;
+use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Resources\Json\JsonResource;
 

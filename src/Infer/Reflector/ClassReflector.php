@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Reflector;
+namespace Fnematov\ScrambleLaravelData\Infer\Reflector;
 
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Infer\Services\FileParser;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
 use PhpParser\NameContext;
 use ReflectionClass;
 use RuntimeException;

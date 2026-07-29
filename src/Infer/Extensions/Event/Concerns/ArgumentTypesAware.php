@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event\Concerns;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event\Concerns;
 
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 
 trait ArgumentTypesAware
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Scope;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Scope;
 
-use Dedoc\Scramble\Infer\Scope\LazyShallowReflectionIndex;
+use Fnematov\ScrambleLaravelData\Infer\Scope\LazyShallowReflectionIndex;
 
 it('builds reflection based definition upon request', function () {
     $index = new LazyShallowReflectionIndex;

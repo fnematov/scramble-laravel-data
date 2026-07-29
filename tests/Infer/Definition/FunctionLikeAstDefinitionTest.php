@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Definition;
 
-use Dedoc\Scramble\Infer\Reflector\MethodReflector;
-use Dedoc\Scramble\Tests\TestUtils;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Tests\TestUtils;
 
 test('prefers return declaration type if inferred is not compatible', function () {
     $def = TestUtils::buildAstFunctionDefinition(

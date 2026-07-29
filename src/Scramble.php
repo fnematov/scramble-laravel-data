@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
-use Dedoc\Scramble\Configuration\GeneratorConfigCollection;
-use Dedoc\Scramble\Extensions\ExceptionToResponseExtension;
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\Extensions\TypeToSchemaExtension;
-use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
-use Dedoc\Scramble\Infer\Extensions\InferExtension;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\ServerVariable;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiType;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Configuration\GeneratorConfigCollection;
+use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
+use Fnematov\ScrambleLaravelData\Http\Middleware\RestrictedDocsAccess;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\InferExtension;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\ServerVariable;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route as RouteFacade;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Flow;
+namespace Fnematov\ScrambleLaravelData\Infer\Flow;
 
 enum TerminationKind
 {

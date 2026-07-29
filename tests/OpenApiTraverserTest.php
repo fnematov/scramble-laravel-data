@@ -1,10 +1,10 @@
 <?php
 
-use Dedoc\Scramble\AbstractOpenApiVisitor;
-use Dedoc\Scramble\Support\Generator\InfoObject;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Path;
+use Fnematov\ScrambleLaravelData\AbstractOpenApiVisitor;
+use Fnematov\ScrambleLaravelData\Support\Generator\InfoObject;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Path;
 
 it('traverses open api document', function () {
     $document = new OpenApi(version: '3.1.0');
@@ -12,7 +12,7 @@ it('traverses open api document', function () {
     $document->addPath($path = new Path('/test'));
     $path->addOperation(new Operation('GET'));
 
-    $traverser = new \Dedoc\Scramble\OpenApiTraverser([
+    $traverser = new \Fnematov\ScrambleLaravelData\OpenApiTraverser([
         $visitor = new class extends AbstractOpenApiVisitor
         {
             public array $paths = [];

@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\SimpleTypeGetters;
+namespace Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters;
 
-use Dedoc\Scramble\Support\Type\BooleanType;
-use Dedoc\Scramble\Support\Type\FloatType;
-use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\StringType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\FloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node;
 
 class CastTypeGetter

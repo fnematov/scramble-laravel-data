@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Support\Generator\MissingValue;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiSchema;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\SchemaBag;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiSchema;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\SchemaBag;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 
 /**

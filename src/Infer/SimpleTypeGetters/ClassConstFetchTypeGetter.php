@@ -1,18 +1,18 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\SimpleTypeGetters;
+namespace Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\ConstFetchReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\NewCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\StaticReference;
-use Dedoc\Scramble\Support\Type\StringType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\ConstFetchReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\NewCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\StaticReference;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node;
 
 class ClassConstFetchTypeGetter

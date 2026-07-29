@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Literal;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Literal;
 
-use Dedoc\Scramble\Support\Type\Contracts\LiteralType;
-use Dedoc\Scramble\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralType;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
 
 class LiteralIntegerType extends IntegerType implements LiteralType
 {

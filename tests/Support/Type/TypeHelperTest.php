@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\Type;
 
-use Dedoc\Scramble\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use PhpParser\Node;
 
 test('create type from value', function ($value, string $expectedType) {
@@ -21,7 +21,7 @@ test('create type from enum value', function () {
         Foo_TypeHelperTest::Bar,
     ]);
 
-    expect($type->toString())->toBe('list{Dedoc\Scramble\Tests\Support\Type\Foo_TypeHelperTest::Foo, Dedoc\Scramble\Tests\Support\Type\Foo_TypeHelperTest::Bar}');
+    expect($type->toString())->toBe('list{Fnematov\ScrambleLaravelData\Tests\Support\Type\Foo_TypeHelperTest::Foo, Fnematov\ScrambleLaravelData\Tests\Support\Type\Foo_TypeHelperTest::Bar}');
 });
 
 test('create type from type node', function ($node, string $expectedType) {

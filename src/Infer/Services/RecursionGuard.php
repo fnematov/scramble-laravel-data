@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Infer\Services;
 
 class RecursionGuard
 {

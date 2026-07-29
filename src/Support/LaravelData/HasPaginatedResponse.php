@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\LaravelData;
+namespace Fnematov\ScrambleLaravelData\Support\LaravelData;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 

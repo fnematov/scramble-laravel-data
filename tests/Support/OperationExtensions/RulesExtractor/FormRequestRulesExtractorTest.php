@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Tests\TestCase;
+use Fnematov\ScrambleLaravelData\Tests\TestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Route;

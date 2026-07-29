@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 

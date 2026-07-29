@@ -1,19 +1,19 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\ArrayType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\UnknownType;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\BinaryFileResponseToSchema;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\BinaryFileResponseToSchema;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 beforeEach(function () {

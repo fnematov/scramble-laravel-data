@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses;
 
 class Bar extends Foo
 {

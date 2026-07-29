@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route as RouteFacade;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Contracts;
+namespace Fnematov\ScrambleLaravelData\Infer\Contracts;
 
 interface ClassDefinitionBuilder
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\DefinitionBuilders;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\DefinitionBuilders;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeDeclarationAstDefinitionBuilder;
-use Dedoc\Scramble\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeDeclarationAstDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
 
 test('creates declaration definition from ast', function () {
     $reflector = MethodReflector::make(Foo_FunctionLikeDeclarationAstDefinitionBuilderTest::class, 'foo');

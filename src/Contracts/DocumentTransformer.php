@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Contracts;
+namespace Fnematov\ScrambleLaravelData\Contracts;
 
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 
 interface DocumentTransformer
 {

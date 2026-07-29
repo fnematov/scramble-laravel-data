@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Attributes;
+namespace Fnematov\ScrambleLaravelData\Tests\Attributes;
 
-use Dedoc\Scramble\Attributes\BodyParameter;
-use Dedoc\Scramble\Attributes\Example;
-use Dedoc\Scramble\Attributes\HeaderParameter;
-use Dedoc\Scramble\Attributes\Parameter;
-use Dedoc\Scramble\Attributes\PathParameter;
-use Dedoc\Scramble\Attributes\QueryParameter;
+use Fnematov\ScrambleLaravelData\Attributes\BodyParameter;
+use Fnematov\ScrambleLaravelData\Attributes\Example;
+use Fnematov\ScrambleLaravelData\Attributes\HeaderParameter;
+use Fnematov\ScrambleLaravelData\Attributes\Parameter;
+use Fnematov\ScrambleLaravelData\Attributes\PathParameter;
+use Fnematov\ScrambleLaravelData\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;

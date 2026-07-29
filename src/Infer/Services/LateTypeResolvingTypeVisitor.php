@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Infer\Services;
 
-use Dedoc\Scramble\Infer\Context;
-use Dedoc\Scramble\Infer\Extensions\Event\ReferenceResolutionEvent;
-use Dedoc\Scramble\Support\Type\AbstractTypeVisitor;
-use Dedoc\Scramble\Support\Type\Contracts\LateResolvingType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Context;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ReferenceResolutionEvent;
+use Fnematov\ScrambleLaravelData\Support\Type\AbstractTypeVisitor;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LateResolvingType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class LateTypeResolvingTypeVisitor extends AbstractTypeVisitor
 {

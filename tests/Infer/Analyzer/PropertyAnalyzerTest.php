@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Analyzer;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Analyzer;
 
-use Dedoc\Scramble\Infer\Analyzer\PropertyAnalyzer;
-use Dedoc\Scramble\Support\Type\NullType;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\PropertyAnalyzer;
+use Fnematov\ScrambleLaravelData\Support\Type\NullType;
 use ReflectionProperty;
 
 test('handles property without type hint', function () {

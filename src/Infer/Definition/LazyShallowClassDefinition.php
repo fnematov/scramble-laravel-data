@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 
-use Dedoc\Scramble\Infer\Contracts\ClassDefinition as ClassDefinitionContract;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition as ClassDefinitionData;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ClassDefinition as ClassDefinitionContract;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition as ClassDefinitionData;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
 use ReflectionClass;
 use ReflectionException;
 

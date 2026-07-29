@@ -1,19 +1,19 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
-use Dedoc\Scramble\Attributes\Example;
-use Dedoc\Scramble\Attributes\MissingValue;
-use Dedoc\Scramble\Attributes\Parameter as ParameterAttribute;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\Generator\MissingValue as OpenApiMissingValue;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Types\MixedType;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Attributes\Example;
+use Fnematov\ScrambleLaravelData\Attributes\MissingValue;
+use Fnematov\ScrambleLaravelData\Attributes\Parameter as ParameterAttribute;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue as OpenApiMissingValue;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\MixedType;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use ReflectionAttribute;
 use ReflectionClass;

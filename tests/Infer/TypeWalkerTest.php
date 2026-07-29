@@ -1,9 +1,9 @@
 <?php
 
-use Dedoc\Scramble\Support\Type\IntegerType;
-use Dedoc\Scramble\Support\Type\StringType;
-use Dedoc\Scramble\Support\Type\TypeWalker;
-use Dedoc\Scramble\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 
 it('replaces a non-self referencing type in self referencing type', function () {
     $type = new Union([new IntegerType]);

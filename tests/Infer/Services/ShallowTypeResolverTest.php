@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Services;
 
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\LazyShallowReflectionIndex;
-use Dedoc\Scramble\Infer\Services\ShallowTypeResolver;
-use Dedoc\Scramble\Support\Type\CallableStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\CallableCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
-use Dedoc\Scramble\Support\Type\Reference\NewCallReferenceType;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\LazyShallowReflectionIndex;
+use Fnematov\ScrambleLaravelData\Infer\Services\ShallowTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\CallableStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\CallableCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\NewCallReferenceType;
 
 beforeEach(function () {
     $this->index = new LazyShallowReflectionIndex;

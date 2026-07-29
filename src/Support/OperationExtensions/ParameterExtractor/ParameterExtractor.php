@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 
 interface ParameterExtractor
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
-use Dedoc\Scramble\Attributes\SchemaName;
+use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
 use ReflectionClass;
 
 class ClassBasedReference

@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\OpenApiVisitor;
+namespace Fnematov\ScrambleLaravelData\OpenApiVisitor;
 
-use Dedoc\Scramble\AbstractOpenApiVisitor;
-use Dedoc\Scramble\Exceptions\InvalidSchema;
-use Dedoc\Scramble\Exceptions\RouteAware;
-use Dedoc\Scramble\OpenApiTraverser;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\AbstractOpenApiVisitor;
+use Fnematov\ScrambleLaravelData\Exceptions\InvalidSchema;
+use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\OpenApiTraverser;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Illuminate\Routing\Route;
 
 class SchemaEnforceVisitor extends AbstractOpenApiVisitor

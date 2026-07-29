@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\Infer\Reflector\MethodReflector;
-use Dedoc\Scramble\Tests\Infer\Reflector\Files\Foo;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Tests\Infer\Reflector\Files\Foo;
 
 it('gets method code from parent declaration', function () {
     $reflector = MethodReflector::make(Foo::class, 'foo');

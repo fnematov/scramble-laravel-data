@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Infer\Services;
 
-use Dedoc\Scramble\Support\Type\AbstractTypeVisitor;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\AbstractTypeVisitor;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 
 class UnionNormalizingTypeVisitor extends AbstractTypeVisitor
 {

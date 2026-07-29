@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\RequestBodyExtension;
-use Dedoc\Scramble\Support\OperationExtensions\RulesEvaluator\ComposedFormRequestRulesEvaluator;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\GeneratesParametersFromRules;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\SchemaClassDocReflector;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator\ComposedFormRequestRulesEvaluator;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\GeneratesParametersFromRules;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\SchemaClassDocReflector;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
 use Illuminate\Support\Arr;
 use PhpParser\PrettyPrinter;
 use ReflectionClass;

@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer;
+namespace Fnematov\ScrambleLaravelData\Infer;
 
-use Dedoc\Scramble\Infer\Extensions\ExtensionsBroker;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\ExtensionsBroker;
 
 class Context
 {

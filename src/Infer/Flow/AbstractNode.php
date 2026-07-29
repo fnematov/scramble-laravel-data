@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Flow;
+namespace Fnematov\ScrambleLaravelData\Infer\Flow;
 
 use Illuminate\Support\Str;
 use PhpParser\Node as PhpParserNode;

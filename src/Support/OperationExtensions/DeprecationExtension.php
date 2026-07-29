@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\Infer\Reflector\ClassReflector;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\PhpDoc;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\PhpDoc\DeprecatedTagValueNode;
 use ReflectionMethod;

@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\SimpleTypeGetters;
+namespace Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters;
 
-use Dedoc\Scramble\Support\Type\Literal\LiteralFloatType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node;
 
 class ScalarTypeGetter

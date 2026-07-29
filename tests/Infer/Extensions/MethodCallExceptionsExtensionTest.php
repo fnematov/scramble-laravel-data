@@ -1,9 +1,9 @@
 <?php
 
-use Dedoc\Scramble\Infer\Extensions\Event\MethodCallEvent;
-use Dedoc\Scramble\Infer\Extensions\ExtensionsBroker;
-use Dedoc\Scramble\Infer\Extensions\MethodCallExceptionsExtension;
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\MethodCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\ExtensionsBroker;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\MethodCallExceptionsExtension;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 
 it('infers exceptions from method call using method call exceptions extension', function () {
     $extension = new class implements MethodCallExceptionsExtension

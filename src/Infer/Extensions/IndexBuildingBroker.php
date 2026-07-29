@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Support\IndexBuilders\Bag;
-use Dedoc\Scramble\Support\IndexBuilders\IndexBuilder;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\Bag;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\IndexBuilder;
 
 class IndexBuildingBroker
 {

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Literal;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Literal;
 
-use Dedoc\Scramble\Support\Type\Contracts\LiteralString;
-use Dedoc\Scramble\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralString;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
 
 class LiteralStringType extends StringType implements LiteralString
 {

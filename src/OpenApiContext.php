@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
-use Dedoc\Scramble\Attributes\Group;
-use Dedoc\Scramble\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Attributes\Group;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 use Illuminate\Support\Collection;
 use ReflectionAttribute;
 

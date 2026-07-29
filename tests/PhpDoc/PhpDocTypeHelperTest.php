@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\PhpDoc\PhpDocTypeHelper;
-use Dedoc\Scramble\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 
 function getPhpTypeFromDoc_Copy(string $phpDoc)
 {

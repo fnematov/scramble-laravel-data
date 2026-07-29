@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Contracts;
+namespace Fnematov\ScrambleLaravelData\Infer\Contracts;
 
-use Dedoc\Scramble\Infer\Contracts\ClassDefinition as ClassDefinitionContract;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ClassDefinition as ClassDefinitionContract;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 
 interface Index
 {

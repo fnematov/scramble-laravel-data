@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer;
+namespace Fnematov\ScrambleLaravelData\Infer;
 
-use Dedoc\Scramble\Infer\Contracts\ArgumentTypeBag;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ArgumentTypeBag;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 
 class UnresolvableArgumentTypeBag implements ArgumentTypeBag
 {

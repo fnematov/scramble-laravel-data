@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Infer;
+namespace Fnematov\ScrambleLaravelData\Infer;
 
-use Dedoc\Scramble\Infer\Flow\ExpressionTypeInferrer;
-use Dedoc\Scramble\Infer\Flow\Nodes;
-use Dedoc\Scramble\Infer\Flow\StatementNode;
-use Dedoc\Scramble\Infer\Flow\TerminateNode;
-use Dedoc\Scramble\Infer\Flow\TerminationKind;
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Flow\ExpressionTypeInferrer;
+use Fnematov\ScrambleLaravelData\Infer\Flow\Nodes;
+use Fnematov\ScrambleLaravelData\Infer\Flow\StatementNode;
+use Fnematov\ScrambleLaravelData\Infer\Flow\TerminateNode;
+use Fnematov\ScrambleLaravelData\Infer\Flow\TerminationKind;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Match_;

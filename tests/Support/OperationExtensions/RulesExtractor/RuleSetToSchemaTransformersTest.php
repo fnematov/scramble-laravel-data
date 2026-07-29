@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\RuleTransformers\EnumRule;
-use Dedoc\Scramble\RuleTransformers\InRule;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\RuleSetToSchemaTransformer;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\RuleTransformers\EnumRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\InRule;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 

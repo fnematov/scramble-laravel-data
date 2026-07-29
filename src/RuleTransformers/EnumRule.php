@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\RuleTransformers;
+namespace Fnematov\ScrambleLaravelData\RuleTransformers;
 
 use BackedEnum;
-use Dedoc\Scramble\Contracts\RuleTransformer;
-use Dedoc\Scramble\Support\Generator\Types\Type;
-use Dedoc\Scramble\Support\Generator\Types\UnknownType;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\NormalizedRule;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Illuminate\Validation\Rules\Enum;
 
 class EnumRule implements RuleTransformer

@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Handler;
+namespace Fnematov\ScrambleLaravelData\Infer\Handler;
 
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use PhpParser\Node;
 
 class ClassHandler implements CreatesScope

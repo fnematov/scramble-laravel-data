@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Support;
+namespace Fnematov\ScrambleLaravelData\Support;
 
-use Dedoc\Scramble\Infer\Reflector\ClassReflector;
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\PhpDoc\PhpDocTypeWalker;
-use Dedoc\Scramble\PhpDoc\ResolveFqnPhpDocTypeVisitor;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeWalker;
+use Fnematov\ScrambleLaravelData\PhpDoc\ResolveFqnPhpDocTypeVisitor;
 use PhpParser\NameContext;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocChildNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;

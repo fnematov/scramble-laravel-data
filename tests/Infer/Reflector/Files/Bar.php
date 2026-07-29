@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Reflector\Files;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Reflector\Files;
 
 abstract class Bar
 {

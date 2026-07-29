@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
-use Dedoc\Scramble\Exceptions\OpenApiReferenceTargetNotFoundException;
+use Fnematov\ScrambleLaravelData\Exceptions\OpenApiReferenceTargetNotFoundException;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 

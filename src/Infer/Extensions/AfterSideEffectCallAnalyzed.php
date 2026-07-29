@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\SideEffectCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\SideEffectCallEvent;
 
 interface AfterSideEffectCallAnalyzed extends InferExtension
 {

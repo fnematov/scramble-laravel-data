@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\Combined;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\Combined;
 
-use Dedoc\Scramble\Support\Generator\Types\StringType;
-use Dedoc\Scramble\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use InvalidArgumentException;
 
 class AnyOf extends Type

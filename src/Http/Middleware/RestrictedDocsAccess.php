@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Http\Middleware;
+namespace Fnematov\ScrambleLaravelData\Http\Middleware;
 
 use Illuminate\Support\Facades\Gate;
 

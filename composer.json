@@ -1,12 +1,12 @@
 {
-    "name": "dedoc/scramble",
+    "name": "fnematov/scramble-laravel-data",
     "description": "Automatic generation of API documentation for Laravel applications.",
     "keywords": [
         "laravel",
         "documentation",
         "openapi"
     ],
-    "homepage": "https://github.com/dedoc/scramble",
+    "homepage": "https://github.com/fnematov/scramble-laravel-data",
     "license": "MIT",
     "authors": [
         {
@@ -40,13 +40,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Dedoc\\Scramble\\": "src",
-            "Dedoc\\Scramble\\Database\\Factories\\": "database/factories"
+            "Fnematov\\ScrambleLaravelData\\": "src",
+            "Fnematov\\ScrambleLaravelData\\Database\\Factories\\": "database/factories"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Dedoc\\Scramble\\Tests\\": "tests"
+            "Fnematov\\ScrambleLaravelData\\Tests\\": "tests"
         }
     },
     "scripts": {
@@ -65,7 +65,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Dedoc\\Scramble\\ScrambleServiceProvider"
+                "Fnematov\\ScrambleLaravelData\\ScrambleServiceProvider"
             ]
         }
     },

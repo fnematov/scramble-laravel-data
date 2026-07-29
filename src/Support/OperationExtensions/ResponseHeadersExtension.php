@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Dedoc\Scramble\Attributes\Header as HeaderAttribute;
-use Dedoc\Scramble\Extensions\OperationExtension;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\Response;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Attributes\Header as HeaderAttribute;
+use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Response;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use ReflectionAttribute;
 
 use function DeepCopy\deep_copy;

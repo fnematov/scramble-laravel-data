@@ -1,12 +1,12 @@
 <?php
 
-use Dedoc\Scramble\Infer\Services\TemplatesMap;
-use Dedoc\Scramble\Infer\UnresolvableArgumentTypeBag;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Infer\Services\TemplatesMap;
+use Fnematov\ScrambleLaravelData\Infer\UnresolvableArgumentTypeBag;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 
 it('infers TParam as union when template appears in array shape with mixed element types', function () {
     $tParam = new TemplateType('TParam');

@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Attributes;
+namespace Fnematov\ScrambleLaravelData\Tests\Attributes;
 
-use Dedoc\Scramble\Attributes\Group;
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use Fnematov\ScrambleLaravelData\Attributes\Group;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 

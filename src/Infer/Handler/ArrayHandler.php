@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Handler;
+namespace Fnematov\ScrambleLaravelData\Infer\Handler;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
-use Dedoc\Scramble\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use PhpParser\Node;
 
 class ArrayHandler

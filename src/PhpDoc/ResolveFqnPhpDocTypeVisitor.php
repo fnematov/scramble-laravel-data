@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\PhpDoc;
+namespace Fnematov\ScrambleLaravelData\PhpDoc;
 
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use PHPStan\PhpDocParser\Ast\Node;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;

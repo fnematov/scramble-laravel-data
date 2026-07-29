@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\SimpleTypeGetters;
+namespace Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters;
 
-use Dedoc\Scramble\Support\Type\Literal\LiteralBooleanType;
-use Dedoc\Scramble\Support\Type\NullType;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralBooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\NullType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node;
 
 class ConstFetchTypeGetter

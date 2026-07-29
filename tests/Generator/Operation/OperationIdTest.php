@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Generator\Request;
+namespace Fnematov\ScrambleLaravelData\Tests\Generator\Request;
 
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Routing\Controller;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -55,7 +55,7 @@ it('ensures operation id is unique if not set manually', function () {
         RouteFacade::get('api/test/b', [UniqueOperationIdDocumentationTestController::class, 'b']);
     });
     Scramble::routes(fn (Route $r) => str_contains($r->uri, 'test/'));
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     expect($openApiDocument['paths']['/test/a']['get']['operationId'])
         ->not->toBe($openApiDocument['paths']['/test/b']['get']['operationId']);

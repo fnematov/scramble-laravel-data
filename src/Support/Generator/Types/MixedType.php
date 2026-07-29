@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator\Types;
+namespace Fnematov\ScrambleLaravelData\Support\Generator\Types;
 
 class MixedType extends Type
 {

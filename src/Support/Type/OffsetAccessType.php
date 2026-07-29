@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Contracts\LateResolvingType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LateResolvingType;
 
 class OffsetAccessType extends AbstractType implements LateResolvingType
 {

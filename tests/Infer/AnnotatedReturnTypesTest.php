@@ -20,7 +20,7 @@ class Foo_AnnotatedReturnTypesTest
 }
 
 it('understands static keywords annotations', function () {
-    $type = getStatementType('(new Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\AnnotatedBar)->fooMethod()->build()');
+    $type = getStatementType('(new Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\AnnotatedBar)->fooMethod()->build()');
 
     expect($type->toString())->toBe('array{from: string(bar)}');
 });

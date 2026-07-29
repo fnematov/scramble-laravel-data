@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\TypeToSchemaExtensions;
+namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
-use Dedoc\Scramble\Support\Generator\Types as OpenApiTypes;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types as OpenApiTypes;
 
 trait MergesOpenApiObjects
 {

@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
-use Dedoc\Scramble\Support\Generator\Combined\AnyOf;
-use Dedoc\Scramble\Support\Generator\Types\NullType;
-use Dedoc\Scramble\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\NullType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Illuminate\Support\Str;
 
 class Reference extends Type

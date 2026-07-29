@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\PhpDoc;
+namespace Fnematov\ScrambleLaravelData\PhpDoc;
 
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 

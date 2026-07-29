@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\ResponseExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\ResponseExtractor;
 
 use BackedEnum;
 use Illuminate\Database\Eloquent\Model;

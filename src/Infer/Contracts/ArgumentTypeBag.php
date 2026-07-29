@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Contracts;
+namespace Fnematov\ScrambleLaravelData\Infer\Contracts;
 
 use Countable;
-use Dedoc\Scramble\Support\Type\Type;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 
 interface ArgumentTypeBag extends Countable
 {

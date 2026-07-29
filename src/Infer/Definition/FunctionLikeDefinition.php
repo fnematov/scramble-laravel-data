@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Definition;
+namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 
-use Dedoc\Scramble\Infer\DefinitionBuilders\SelfOutTypeBuilder;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\SelfOutTypeBuilder;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class FunctionLikeDefinition
 {

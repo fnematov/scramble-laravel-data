@@ -1,20 +1,20 @@
 <?php
 
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Definition\FunctionLikeDefinition;
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Support\Type\AbstractType;
-use Dedoc\Scramble\Support\Type\Contracts\LateResolvingType;
-use Dedoc\Scramble\Support\Type\FunctionType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralStringType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Reference\CallableCallReferenceType;
-use Dedoc\Scramble\Support\Type\StringType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\Type\AbstractType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LateResolvingType;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\CallableCallReferenceType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 beforeEach(function () {
     $this->index = app(Index::class);
@@ -33,23 +33,23 @@ beforeEach(function () {
  */
 it('infers new calls on parent class', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
-    ['newSelfCall', 'Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo'],
-    ['newStaticCall', 'Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo'],
+    ['newSelfCall', 'Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo'],
+    ['newStaticCall', 'Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo'],
 ]);
 
 it('infers new calls on child class', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
-    ['newSelfCall', 'Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo'],
-    ['newStaticCall', 'Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar<string(foo)>'],
-    ['newParentCall', 'Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo'],
+    ['newSelfCall', 'Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo'],
+    ['newStaticCall', 'Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar<string(foo)>'],
+    ['newParentCall', 'Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo'],
 ]);
 
 /*
@@ -57,7 +57,7 @@ it('infers new calls on child class', function (string $method, string $expected
  */
 it('infers static method calls on parent class', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
@@ -67,7 +67,7 @@ it('infers static method calls on parent class', function (string $method, strin
 
 it('infers static method calls on child class', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
@@ -78,20 +78,20 @@ it('infers static method calls on child class', function (string $method, string
 
 it('infers static class fetch on parent', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
-    ['staticClassFetch', 'class-string<Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Foo>'],
+    ['staticClassFetch', 'class-string<Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Foo>'],
 ]);
 
 it('infers static class fetch on child', function (string $method, string $expectedType) {
     $methodDef = $this->classAnalyzer
-        ->analyze(\Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar::class)
+        ->analyze(\Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar::class)
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
-    ['staticClassFetch', 'class-string<Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar>'],
+    ['staticClassFetch', 'class-string<Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar>'],
 ]);
 
 it('infers static class fetch on child when called from outside', function (string $method, string $expectedType) {
@@ -100,7 +100,7 @@ it('infers static class fetch on child when called from outside', function (stri
         ->getMethodDefinition($method);
     expect($methodDef->type->getReturnType()->toString())->toBe($expectedType);
 })->with([
-    ['baz', 'class-string<Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar>'],
+    ['baz', 'class-string<Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar>'],
 ]);
 class CallRef_ReferenceTypeResolverTest
 {
@@ -111,12 +111,12 @@ class CallRef_ReferenceTypeResolverTest
 
     public static function foo()
     {
-        return \Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar::staticClassFetch();
+        return \Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar::staticClassFetch();
     }
 }
 
 it('complex static call and property fetch', function () {
-    $type = getStatementType('Dedoc\Scramble\Tests\Infer\Services\StaticCallsClasses\Bar::wow()');
+    $type = getStatementType('Fnematov\ScrambleLaravelData\Tests\Infer\Services\StaticCallsClasses\Bar::wow()');
 
     expect($type->toString())->toBe('string(foo)');
 });

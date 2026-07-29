@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\FunctionCallEvent;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\FunctionCallEvent;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 interface FunctionReturnTypeExtension extends InferExtension
 {

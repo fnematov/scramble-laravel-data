@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Handler;
+namespace Fnematov\ScrambleLaravelData\Infer\Handler;
 
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use PhpParser\Node;
 use Throwable;
 

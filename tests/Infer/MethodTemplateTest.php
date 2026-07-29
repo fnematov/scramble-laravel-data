@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 
 it('generates function type with generic correctly', function () {
     $type = analyzeFile(<<<'EOD'

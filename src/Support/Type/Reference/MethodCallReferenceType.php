@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Reference;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Reference;
 
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class MethodCallReferenceType extends AbstractReferenceType
 {

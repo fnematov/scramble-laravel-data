@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\DefinitionBuilders;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\DefinitionBuilders;
 
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
-use Dedoc\Scramble\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 use ReflectionMethod;
 
 test('builds the definition for is_null', function () {

@@ -1,7 +1,7 @@
 <?php
 
-use Dedoc\Scramble\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
-use Dedoc\Scramble\Tests\Files\SampleUserModel;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;

@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\Tests;
+namespace Fnematov\ScrambleLaravelData\Tests;
 
-use Dedoc\Scramble\Exceptions\InvalidSchema;
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Exceptions\InvalidSchema;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
@@ -23,9 +23,9 @@ class ScrambleTest extends TestCase
         expect(fn () => $this->generateForRoute(fn () => Route::get('test', [ScrambleSchemaRulesTest_Controller::class, 'test'])))
             ->toThrow(fn (InvalidSchema $e) => expect($e->getMessage())->toContain(
                 'GET test',
-                'Dedoc\Scramble\Tests\ScrambleSchemaRulesTest_Controller@test',
+                'Fnematov\ScrambleLaravelData\Tests\ScrambleSchemaRulesTest_Controller@test',
                 '/paths/test/get/responses/0/content/application~1json/type',
-                '[Dedoc\Scramble\Tests\ScrambleSchemaRulesTest_Controller] on line',
+                '[Fnematov\ScrambleLaravelData\Tests\ScrambleSchemaRulesTest_Controller] on line',
             ));
     }
 

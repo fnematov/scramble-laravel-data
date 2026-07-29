@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
 
 it('infers keyed array shape type', function () {
     expect($type = getStatementType("['foo' => 1, 'bar' => 'foo', 23]"))

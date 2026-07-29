@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Exceptions;
+namespace Fnematov\ScrambleLaravelData\Exceptions;
 
-use Dedoc\Scramble\Console\Commands\Components\Code;
-use Dedoc\Scramble\Support\Generator\Types\Type;
 use Exception;
+use Fnematov\ScrambleLaravelData\Console\Commands\Components\Code;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Routing\Route;
 

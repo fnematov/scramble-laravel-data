@@ -1,11 +1,11 @@
 <?php
 
-namespace Dedoc\Scramble\RuleTransformers;
+namespace Fnematov\ScrambleLaravelData\RuleTransformers;
 
-use Dedoc\Scramble\Contracts\AllRulesSchemasTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\NormalizedRule;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
-use Dedoc\Scramble\Support\RuleTransforming\SchemaBag;
+use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\SchemaBag;
 
 class ConfirmedRule implements AllRulesSchemasTransformer
 {

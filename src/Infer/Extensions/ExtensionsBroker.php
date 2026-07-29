@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions;
 
-use Dedoc\Scramble\Infer\Extensions\Event\AnyMethodCallEvent;
-use Dedoc\Scramble\Infer\Extensions\Event\ReferenceResolutionEvent;
-use Dedoc\Scramble\Infer\Extensions\Event\SideEffectCallEvent;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\AnyMethodCallEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ReferenceResolutionEvent;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\SideEffectCallEvent;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class ExtensionsBroker
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Configuration;
+namespace Fnematov\ScrambleLaravelData\Infer\Configuration;
 
 class ClassLike implements DefinitionMatcher
 {

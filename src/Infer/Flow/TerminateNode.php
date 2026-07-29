@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Flow;
+namespace Fnematov\ScrambleLaravelData\Infer\Flow;
 
 use PhpParser\Node as PhpParserNode;
 use PhpParser\Node\Expr;

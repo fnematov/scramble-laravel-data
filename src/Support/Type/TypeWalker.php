@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Infer\Services\RecursionGuard;
+use Fnematov\ScrambleLaravelData\Infer\Services\RecursionGuard;
 use WeakMap;
 
 class TypeWalker

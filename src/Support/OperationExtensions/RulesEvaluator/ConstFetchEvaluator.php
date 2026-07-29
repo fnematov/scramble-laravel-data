@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesEvaluator;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator;
 
 use PhpParser\Node;
 

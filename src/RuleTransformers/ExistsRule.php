@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\RuleTransformers;
+namespace Fnematov\ScrambleLaravelData\RuleTransformers;
 
-use Dedoc\Scramble\Contracts\RuleTransformer;
-use Dedoc\Scramble\Support\Generator\Types\Type;
-use Dedoc\Scramble\Support\Generator\Types\UnknownType;
-use Dedoc\Scramble\Support\InferExtensions\ModelExtension;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\RulesMapper;
-use Dedoc\Scramble\Support\RuleTransforming\NormalizedRule;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\ModelExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\RulesMapper;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;

@@ -1,8 +1,8 @@
 <?php
 
-use Dedoc\Scramble\Infer\Extensions\ExpressionExceptionExtension;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\ExpressionExceptionExtension;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\FuncCall;
 

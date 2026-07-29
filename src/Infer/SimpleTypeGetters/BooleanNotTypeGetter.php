@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\SimpleTypeGetters;
+namespace Fnematov\ScrambleLaravelData\Infer\SimpleTypeGetters;
 
-use Dedoc\Scramble\Support\Type\BooleanType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use PhpParser\Node;
 
 class BooleanNotTypeGetter

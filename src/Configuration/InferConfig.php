@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Infer\Configuration\ClassLike;
-use Dedoc\Scramble\Infer\Configuration\DefinitionMatcher;
+use Fnematov\ScrambleLaravelData\Infer\Configuration\ClassLike;
+use Fnematov\ScrambleLaravelData\Infer\Configuration\DefinitionMatcher;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 

@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Support\ResponseExtractor\ModelInfo;
+use Fnematov\ScrambleLaravelData\Support\ResponseExtractor\ModelInfo;
 
 it('handles model without updated_at column', function () {
     $modelInfo = new ModelInfo(UserModelWithoutUpdatedAt::class);

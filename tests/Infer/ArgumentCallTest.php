@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer;
 
 class Bar
 {
@@ -18,7 +18,7 @@ it('infers a return type of property fetch on an object', function () {
     $type = analyzeFile(<<<'EOD'
 <?php
 class Foo {
-    public function bar(\Dedoc\Scramble\Tests\Infer\Bar $object)
+    public function bar(\Fnematov\ScrambleLaravelData\Tests\Infer\Bar $object)
     {
         return $object->id;
     }
@@ -34,7 +34,7 @@ it('infers a return type of property fetch on a created object', function () {
 class Foo {
     public function bar()
     {
-        $object = new \Dedoc\Scramble\Tests\Infer\Bar(123);
+        $object = new \Fnematov\ScrambleLaravelData\Tests\Infer\Bar(123);
 
         return $object->id;
     }
@@ -48,7 +48,7 @@ it('infers a return type of method call on an argument', function () {
     $type = analyzeFile(<<<'EOD'
 <?php
 class Foo {
-    public function bar(\Dedoc\Scramble\Tests\Infer\Bar $object)
+    public function bar(\Fnematov\ScrambleLaravelData\Tests\Infer\Bar $object)
     {
         return $object->foo();
     }

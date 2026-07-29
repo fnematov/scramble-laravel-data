@@ -2,17 +2,17 @@
 
 // Tests for which definition is created from class' source
 
-use Dedoc\Scramble\Infer\Analyzer\ClassAnalyzer;
-use Dedoc\Scramble\Infer\Definition\ClassPropertyDefinition;
-use Dedoc\Scramble\Infer\Extensions\AfterClassDefinitionCreatedExtension;
-use Dedoc\Scramble\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
-use Dedoc\Scramble\Infer\Scope\Index;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Type\GenericClassStringType;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\TypePath;
+use Fnematov\ScrambleLaravelData\Infer\Analyzer\ClassAnalyzer;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassPropertyDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\AfterClassDefinitionCreatedExtension;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypePath;
 use Illuminate\Database\Eloquent\Builder;
 
 beforeEach(function () {
@@ -70,8 +70,8 @@ it('infers from constructor argument type', function () {
 
     $this->classAnalyzer->analyze(Bar_ClassDefinitionTest::class);
 
-    expect(getStatementType('new '.Bar_ClassDefinitionTest::class.'(prop: '.\Dedoc\Scramble\Support\Generator\Schema::class.'::class)')->toString())
-        ->toBe('Bar_ClassDefinitionTest<Dedoc\Scramble\Support\Generator\Schema>');
+    expect(getStatementType('new '.Bar_ClassDefinitionTest::class.'(prop: '.\Fnematov\ScrambleLaravelData\Support\Generator\Schema::class.'::class)')->toString())
+        ->toBe('Bar_ClassDefinitionTest<Fnematov\ScrambleLaravelData\Support\Generator\Schema>');
 });
 class Bar_ClassDefinitionTest
 {

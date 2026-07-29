@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Files;
+namespace Fnematov\ScrambleLaravelData\Tests\Files;
 
 enum Role: string
 {

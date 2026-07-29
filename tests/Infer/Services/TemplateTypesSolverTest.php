@@ -1,21 +1,21 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\Services;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\Services;
 
-use Dedoc\Scramble\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
-use Dedoc\Scramble\Infer\Scope\GlobalScope;
-use Dedoc\Scramble\Infer\Services\ReferenceTypeResolver;
-use Dedoc\Scramble\Infer\Services\TemplateTypesSolver;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Reference\MethodCallReferenceType;
+use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeReflectionDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
+use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\TemplateTypesSolver;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
 
 it('adds context type to callable arguments if needed for primitive parameters (foo_TemplateTypesSolverTest)', function (string $expression, string $expectedType) {
     $argumentType = (new TemplateTypesSolver)->addContextTypesToTypelessParametersOfCallableArgument(
         argument: getStatementType($expression),
         nameOrPosition: 0,
-        definition: (new FunctionLikeReflectionDefinitionBuilder('foo_TemplateTypesSolverTest', new \ReflectionFunction('Dedoc\Scramble\Tests\Infer\Services\foo_TemplateTypesSolverTest')))->build(),
+        definition: (new FunctionLikeReflectionDefinitionBuilder('foo_TemplateTypesSolverTest', new \ReflectionFunction('Fnematov\ScrambleLaravelData\Tests\Infer\Services\foo_TemplateTypesSolverTest')))->build(),
         templates: [],
     );
 
@@ -34,7 +34,7 @@ it('adds context type to callable arguments if needed for union nullable paramet
     $argumentType = (new TemplateTypesSolver)->addContextTypesToTypelessParametersOfCallableArgument(
         argument: getStatementType($expression),
         nameOrPosition: 0,
-        definition: (new FunctionLikeReflectionDefinitionBuilder('fooNullable_TemplateTypesSolverTest', new \ReflectionFunction('Dedoc\Scramble\Tests\Infer\Services\fooNullable_TemplateTypesSolverTest')))->build(),
+        definition: (new FunctionLikeReflectionDefinitionBuilder('fooNullable_TemplateTypesSolverTest', new \ReflectionFunction('Fnematov\ScrambleLaravelData\Tests\Infer\Services\fooNullable_TemplateTypesSolverTest')))->build(),
         templates: [],
     );
 

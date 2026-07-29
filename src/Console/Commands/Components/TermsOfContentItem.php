@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Console\Commands\Components;
+namespace Fnematov\ScrambleLaravelData\Console\Commands\Components;
 
 use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Str;

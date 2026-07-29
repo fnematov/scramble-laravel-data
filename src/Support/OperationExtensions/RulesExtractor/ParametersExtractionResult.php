@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
 
 /**
  * @internal

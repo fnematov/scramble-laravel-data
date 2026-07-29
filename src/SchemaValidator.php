@@ -1,9 +1,9 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
-use Dedoc\Scramble\Exceptions\InvalidSchema;
-use Dedoc\Scramble\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Exceptions\InvalidSchema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Illuminate\Support\Str;
 
 class SchemaValidator

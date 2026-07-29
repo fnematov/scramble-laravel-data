@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Generator;
+namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
 class SecurityRequirement
 {
@@ -25,4 +25,4 @@ class SecurityRequirement
 }
 
 // To keep backward compatibility
-class_alias(SecurityRequirement::class, 'Dedoc\Scramble\Support\Generator\Security');
+class_alias(SecurityRequirement::class, 'Fnematov\ScrambleLaravelData\Support\Generator\Security');

@@ -1,15 +1,15 @@
 <?php
 
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\CollectionToSchema;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\JsonResourceTypeToSchema;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\ResourceCollectionTypeToSchema;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\CollectionToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonResourceTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\ResourceCollectionTypeToSchema;
 use Illuminate\Support\Facades\Route as RouteFacade;
 
 use function Spatie\Snapshots\assertMatchesSnapshot;
@@ -156,7 +156,7 @@ class AnnotationResourceCollectionResponseTest_Controller
 }
 
 test('transforms collection with paginationInformation implementation', function () {
-    $type = getStatementType('new '.UserCollection_Five::class.'('.\Dedoc\Scramble\Tests\Files\SampleUserModel::class.'::paginate())');
+    $type = getStatementType('new '.UserCollection_Five::class.'('.\Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel::class.'::paginate())');
 
     assertMatchesSnapshot($this->transformer->toResponse($type)->toArray());
 });
@@ -173,7 +173,7 @@ class UserCollection_Five extends \Illuminate\Http\Resources\Json\ResourceCollec
 }
 
 test('transforms collection with fully custom paginationInformation', function () {
-    $type = getStatementType('new '.UserCollection_Six::class.'('.\Dedoc\Scramble\Tests\Files\SampleUserModel::class.'::paginate())');
+    $type = getStatementType('new '.UserCollection_Six::class.'('.\Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel::class.'::paginate())');
 
     assertMatchesSnapshot($this->transformer->toResponse($type)->toArray());
 });
@@ -205,7 +205,7 @@ class UserCollection_Six extends \Illuminate\Http\Resources\Json\ResourceCollect
 }
 
 test('transforms collection with paginationInformation and fetching from paginated array', function () {
-    $type = getStatementType('new '.UserCollection_Seven::class.'('.\Dedoc\Scramble\Tests\Files\SampleUserModel::class.'::paginate())');
+    $type = getStatementType('new '.UserCollection_Seven::class.'('.\Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel::class.'::paginate())');
 
     assertMatchesSnapshot($this->transformer->toResponse($type)->toArray());
 });
@@ -223,7 +223,7 @@ class UserCollection_Seven extends \Illuminate\Http\Resources\Json\ResourceColle
 }
 
 test('transforms collection with paginationInformation and unset', function () {
-    $type = getStatementType('new '.UserCollection_Eight::class.'('.\Dedoc\Scramble\Tests\Files\SampleUserModel::class.'::paginate())');
+    $type = getStatementType('new '.UserCollection_Eight::class.'('.\Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel::class.'::paginate())');
 
     assertMatchesSnapshot($this->transformer->toResponse($type)->toArray());
 });

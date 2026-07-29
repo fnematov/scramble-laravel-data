@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Configuration;
+namespace Fnematov\ScrambleLaravelData\Configuration;
 
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\AttributesParametersExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\MethodCallsParametersExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\PathParametersExtractor;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\ValidateCallParametersExtractor;
-use Dedoc\Scramble\Support\TypeToSchemaExtensions\LaravelDataParameterExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\AttributesParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\MethodCallsParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\PathParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ValidateCallParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataParameterExtractor;
 use Illuminate\Support\Arr;
 
 class ParametersExtractors

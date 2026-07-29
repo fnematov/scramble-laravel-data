@@ -1,14 +1,14 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\RequestBodyExtension;
-use Dedoc\Scramble\Support\OperationExtensions\RulesEvaluator\NodeRulesEvaluator;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\GeneratesParametersFromRules;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\SchemaClassDocReflector;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator\NodeRulesEvaluator;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\GeneratesParametersFromRules;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\SchemaClassDocReflector;
 use Illuminate\Http\Request;
 use PhpParser\Node;
 use PhpParser\Node\FunctionLike;

@@ -1,10 +1,10 @@
 <?php
 
-use Dedoc\Scramble\Infer\Flow\Node;
-use Dedoc\Scramble\Infer\Flow\TerminateNode;
-use Dedoc\Scramble\Infer\Flow\TerminationKind;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer\Flow\Node;
+use Fnematov\ScrambleLaravelData\Infer\Flow\TerminateNode;
+use Fnematov\ScrambleLaravelData\Infer\Flow\TerminationKind;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 function getStatementTypeForScopeTest(string $statement, array $extensions = [])
 {
@@ -86,7 +86,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -104,7 +104,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -132,7 +132,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -152,7 +152,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -174,7 +174,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -195,7 +195,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -218,7 +218,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -241,7 +241,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -261,7 +261,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -282,7 +282,7 @@ function foo () {
 }
 EOF;
 
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();
@@ -315,7 +315,7 @@ function foo ($a) {
      };
 }
 EOF;
-    /** @var \Dedoc\Scramble\Infer\Flow\Nodes $flow */
+    /** @var \Fnematov\ScrambleLaravelData\Infer\Flow\Nodes $flow */
     $flow = analyzeFile($code)
         ->getFunctionDefinition('foo')
         ->getFlowContainer();

@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
+use Fnematov\ScrambleLaravelData\Http\Middleware\RestrictedDocsAccess;
 
 return [
     /*

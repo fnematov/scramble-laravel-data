@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Extensions\Event;
+namespace Fnematov\ScrambleLaravelData\Infer\Extensions\Event;
 
-use Dedoc\Scramble\Infer\Contracts\ArgumentTypeBag;
-use Dedoc\Scramble\Infer\Extensions\Event\Concerns\ArgumentTypesAware;
-use Dedoc\Scramble\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ArgumentTypeBag;
+use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\Concerns\ArgumentTypesAware;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 
 class StaticMethodCallEvent
 {

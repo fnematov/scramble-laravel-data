@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\DocumentTransformers;
+namespace Fnematov\ScrambleLaravelData\DocumentTransformers;
 
-use Dedoc\Scramble\Contracts\DocumentTransformer;
-use Dedoc\Scramble\OpenApiContext;
-use Dedoc\Scramble\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 use Illuminate\Support\Str;
 
 class CleanupUnusedResponseReferencesTransformer implements DocumentTransformer

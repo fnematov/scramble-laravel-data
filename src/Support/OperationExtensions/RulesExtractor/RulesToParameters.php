@@ -1,17 +1,17 @@
 <?php
 
-namespace Dedoc\Scramble\Support\OperationExtensions\RulesExtractor;
+namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor;
 
-use Dedoc\Scramble\Contracts\AllRulesSchemasTransformer;
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Support\Generator\Parameter;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\RulesDocumentationRetriever;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\RulesNodes;
-use Dedoc\Scramble\Support\RuleTransforming\NormalizedRule;
-use Dedoc\Scramble\Support\RuleTransforming\RuleSetToSchemaTransformer;
-use Dedoc\Scramble\Support\RuleTransforming\RuleTransformerContext;
-use Dedoc\Scramble\Support\RuleTransforming\SchemaBag;
+use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\RulesDocumentationRetriever;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\RulesNodes;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\SchemaBag;
 use Illuminate\Support\Arr;
 use PhpParser\Node;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;

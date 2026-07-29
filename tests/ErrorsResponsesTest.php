@@ -1,12 +1,12 @@
 <?php
 
-use Dedoc\Scramble\Extensions\ExceptionToResponseExtension;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\Response;
-use Dedoc\Scramble\Support\Generator\Types as OpenApiTypes;
-use Dedoc\Scramble\Support\Type\ObjectType;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Response;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types as OpenApiTypes;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
@@ -39,7 +39,7 @@ it('adds validation error response', function () {
     RouteFacade::get('api/test', [ErrorsResponsesTest_Controller::class, 'adds_validation_error_response']);
 
     Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });
@@ -48,7 +48,7 @@ it('adds validation error response with facade made validators', function () {
     RouteFacade::get('api/test', [ErrorsResponsesTest_Controller::class, 'adds_validation_error_response_with_facade_made_validators']);
 
     Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });
@@ -57,7 +57,7 @@ it('adds errors responses with custom requests', function () {
     RouteFacade::get('api/test', [ErrorsResponsesTest_Controller::class, 'adds_errors_with_custom_request']);
 
     Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });
@@ -124,7 +124,7 @@ it('adds validation error response when documented in phpdoc', function () {
     RouteFacade::get('api/test', [ErrorsResponsesTest_Controller::class, 'phpdoc_exception_response']);
 
     Scramble::routes(fn (Route $r) => $r->uri === 'api/test');
-    $openApiDocument = app()->make(\Dedoc\Scramble\Generator::class)();
+    $openApiDocument = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
     assertMatchesSnapshot($openApiDocument);
 });
@@ -273,7 +273,7 @@ class CustomExceptionExtension_ErrorsResponsesTest extends ExceptionToResponseEx
             ->setDescription('Bad request')
             ->setContent(
                 'application/json',
-                \Dedoc\Scramble\Support\Generator\Schema::fromType($responseBodyType),
+                \Fnematov\ScrambleLaravelData\Support\Generator\Schema::fromType($responseBodyType),
             );
     }
 

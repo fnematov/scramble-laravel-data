@@ -1,27 +1,27 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
 use Closure;
-use Dedoc\Scramble\Attributes\ExcludeAllRoutesFromDocs;
-use Dedoc\Scramble\Attributes\ExcludeRouteFromDocs;
-use Dedoc\Scramble\Contracts\DocumentTransformer;
-use Dedoc\Scramble\Exceptions\RouteAware;
-use Dedoc\Scramble\OpenApiVisitor\SchemaEnforceVisitor;
-use Dedoc\Scramble\Support\ContainerUtils;
-use Dedoc\Scramble\Support\Generator\Components;
-use Dedoc\Scramble\Support\Generator\InfoObject;
-use Dedoc\Scramble\Support\Generator\OpenApi;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\Path;
-use Dedoc\Scramble\Support\Generator\Reference;
-use Dedoc\Scramble\Support\Generator\Server;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\Generator\UniqueNameOptions;
-use Dedoc\Scramble\Support\Generator\UniqueNamesOptionsCollection;
-use Dedoc\Scramble\Support\OperationBuilder;
-use Dedoc\Scramble\Support\RouteInfo;
-use Dedoc\Scramble\Support\ServerFactory;
+use Fnematov\ScrambleLaravelData\Attributes\ExcludeAllRoutesFromDocs;
+use Fnematov\ScrambleLaravelData\Attributes\ExcludeRouteFromDocs;
+use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\OpenApiVisitor\SchemaEnforceVisitor;
+use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
+use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\InfoObject;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Path;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Server;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\Generator\UniqueNameOptions;
+use Fnematov\ScrambleLaravelData\Support\Generator\UniqueNamesOptionsCollection;
+use Fnematov\ScrambleLaravelData\Support\OperationBuilder;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\ServerFactory;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;

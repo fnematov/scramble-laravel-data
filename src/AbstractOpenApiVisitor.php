@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
 class AbstractOpenApiVisitor implements OpenApiVisitor
 {

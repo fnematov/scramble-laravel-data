@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Reflector;
+namespace Fnematov\ScrambleLaravelData\Infer\Reflector;
 
-use Dedoc\Scramble\Infer\Services\FileNameResolver;
-use Dedoc\Scramble\Infer\Services\FileParser;
-use Dedoc\Scramble\Infer\Visitors\PhpDocResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
+use Fnematov\ScrambleLaravelData\Infer\Visitors\PhpDocResolver;
 use PhpParser\NameContext;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Property;

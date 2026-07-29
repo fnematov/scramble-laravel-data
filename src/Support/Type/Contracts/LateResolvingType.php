@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type\Contracts;
+namespace Fnematov\ScrambleLaravelData\Support\Type\Contracts;
 
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 /**
  * This is the type which resolution is posponed until the internal template type is known.

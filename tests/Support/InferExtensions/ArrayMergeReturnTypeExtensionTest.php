@@ -1,6 +1,6 @@
 <?php
 
-use Dedoc\Scramble\Support\InferExtensions\ArrayMergeReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\ArrayMergeReturnTypeExtension;
 
 it('infers array_merge type', function () {
     $type = getStatementType('array_merge(["foo" => 23], ["bar" => "baz"])', [

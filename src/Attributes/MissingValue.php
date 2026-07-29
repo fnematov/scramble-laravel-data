@@ -1,5 +1,5 @@
 <?php
 
-namespace Dedoc\Scramble\Attributes;
+namespace Fnematov\ScrambleLaravelData\Attributes;
 
 class MissingValue {}

@@ -1,15 +1,15 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\DefinitionBuilders;
+namespace Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders;
 
-use Dedoc\Scramble\Infer\Contracts\ClassDefinitionBuilder;
-use Dedoc\Scramble\Infer\Contracts\Index as IndexContract;
-use Dedoc\Scramble\Infer\Definition\ClassDefinition;
-use Dedoc\Scramble\Infer\Definition\ClassPropertyDefinition;
-use Dedoc\Scramble\Infer\Definition\LazyShallowClassDefinition;
-use Dedoc\Scramble\Support\Type\TemplateType;
-use Dedoc\Scramble\Support\Type\TypeHelper;
-use Dedoc\Scramble\Support\Type\UnknownType;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\ClassDefinitionBuilder;
+use Fnematov\ScrambleLaravelData\Infer\Contracts\Index as IndexContract;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\ClassPropertyDefinition;
+use Fnematov\ScrambleLaravelData\Infer\Definition\LazyShallowClassDefinition;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Illuminate\Support\Str;
 use ReflectionClass;
 

@@ -1,13 +1,13 @@
 <?php
 
-namespace Dedoc\Scramble\Extensions;
+namespace Fnematov\ScrambleLaravelData\Extensions;
 
-use Dedoc\Scramble\Contracts\OperationTransformer;
-use Dedoc\Scramble\GeneratorConfig;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Support\Generator\Operation;
-use Dedoc\Scramble\Support\Generator\TypeTransformer;
-use Dedoc\Scramble\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Contracts\OperationTransformer;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 
 abstract class OperationExtension implements OperationTransformer
 {

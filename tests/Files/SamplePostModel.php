@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Files;
+namespace Fnematov\ScrambleLaravelData\Tests\Files;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

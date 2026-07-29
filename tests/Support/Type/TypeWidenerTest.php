@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Tests\Support\Type;
 
-use Dedoc\Scramble\Tests\TestUtils;
+use Fnematov\ScrambleLaravelData\Tests\TestUtils;
 
 test('types widening', function (string $type, string $expectedType) {
     $type = TestUtils::parseType($type);

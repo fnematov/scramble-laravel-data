@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Tests;
+namespace Fnematov\ScrambleLaravelData\Tests;
 
 use Closure;
-use Dedoc\Scramble\Infer\Context;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\ScrambleServiceProvider;
-use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\RulesToParameters;
+use Fnematov\ScrambleLaravelData\Infer\Context;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\ScrambleServiceProvider;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\RulesToParameters;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Routing\Route;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -24,7 +24,7 @@ class TestCase extends Orchestra
             ->give([]);
 
         Factory::guessFactoryNamesUsing(
-            fn (string $modelName) => 'Dedoc\\Scramble\\Database\\Factories\\'.class_basename($modelName).'Factory'
+            fn (string $modelName) => 'Fnematov\\ScrambleLaravelData\\Database\\Factories\\'.class_basename($modelName).'Factory'
         );
     }
 
@@ -73,6 +73,6 @@ class TestCase extends Orchestra
 
         Scramble::routes(fn (Route $r) => $r->uri === $route->uri);
 
-        return app()->make(\Dedoc\Scramble\Generator::class)();
+        return app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
     }
 }

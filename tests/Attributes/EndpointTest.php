@@ -1,8 +1,8 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Attributes;
+namespace Fnematov\ScrambleLaravelData\Tests\Attributes;
 
-use Dedoc\Scramble\Attributes\Endpoint;
+use Fnematov\ScrambleLaravelData\Attributes\Endpoint;
 use Illuminate\Support\Facades\Route;
 
 it('attaches operation ID to controller action', function () {

@@ -1,10 +1,10 @@
 <?php
 
-namespace Dedoc\Scramble\Support\Type;
+namespace Fnematov\ScrambleLaravelData\Support\Type;
 
-use Dedoc\Scramble\Support\Type\Contracts\LateResolvingType;
-use Dedoc\Scramble\Support\Type\Contracts\LiteralString;
-use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LateResolvingType;
+use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralString;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Illuminate\Support\Arr;
 
 class OffsetSetType extends AbstractType implements LateResolvingType

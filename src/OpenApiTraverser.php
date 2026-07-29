@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble;
+namespace Fnematov\ScrambleLaravelData;
 
 use Illuminate\Support\Str;
 

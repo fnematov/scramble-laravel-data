@@ -1,16 +1,16 @@
 <?php
 
-namespace Dedoc\Scramble\Support;
+namespace Fnematov\ScrambleLaravelData\Support;
 
 use Closure;
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Infer\Reflector\ClosureReflector;
-use Dedoc\Scramble\Infer\Reflector\MethodReflector;
-use Dedoc\Scramble\Support\IndexBuilders\Bag;
-use Dedoc\Scramble\Support\IndexBuilders\RequestParametersBuilder;
-use Dedoc\Scramble\Support\IndexBuilders\ScopeCollector;
-use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\InferredParameter;
-use Dedoc\Scramble\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClosureReflector;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\Bag;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\RequestParametersBuilder;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\ScopeCollector;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\InferredParameter;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
 use Illuminate\Routing\Route;
 use Laravel\SerializableClosure\Support\ReflectionClosure;
 use LogicException;

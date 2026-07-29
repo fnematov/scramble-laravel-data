@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Tests\Infer\stubs;
+namespace Fnematov\ScrambleLaravelData\Tests\Infer\stubs;
 
 class FooWithTrait
 {

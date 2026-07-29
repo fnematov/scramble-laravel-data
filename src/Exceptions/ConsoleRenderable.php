@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Exceptions;
+namespace Fnematov\ScrambleLaravelData\Exceptions;
 
 use Illuminate\Console\OutputStyle;
 

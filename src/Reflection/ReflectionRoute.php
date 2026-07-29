@@ -1,6 +1,6 @@
 <?php
 
-namespace Dedoc\Scramble\Reflection;
+namespace Fnematov\ScrambleLaravelData\Reflection;
 
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Routing\Route;

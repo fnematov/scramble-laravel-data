@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Infer\Analyzer;
+namespace Fnematov\ScrambleLaravelData\Infer\Analyzer;
 
-use Dedoc\Scramble\Infer;
-use Dedoc\Scramble\Infer\Scope\Scope;
-use Dedoc\Scramble\Support\IndexBuilders\Bag;
-use Dedoc\Scramble\Support\IndexBuilders\IndexBuilder;
-use Dedoc\Scramble\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\Bag;
+use Fnematov\ScrambleLaravelData\Support\IndexBuilders\IndexBuilder;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use PhpParser\Node;
 
 /**

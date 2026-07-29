@@ -1,12 +1,12 @@
 <?php
 
-namespace Dedoc\Scramble\Tests;
+namespace Fnematov\ScrambleLaravelData\Tests;
 
 use Attribute;
-use Dedoc\Scramble\DocumentTransformers\AddDocumentTags;
-use Dedoc\Scramble\DocumentTransformers\CleanupUnusedResponseReferencesTransformer;
-use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\ScrambleServiceProvider;
+use Fnematov\ScrambleLaravelData\DocumentTransformers\AddDocumentTags;
+use Fnematov\ScrambleLaravelData\DocumentTransformers\CleanupUnusedResponseReferencesTransformer;
+use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\ScrambleServiceProvider;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollectionInterface;
 use Illuminate\Routing\Router;
