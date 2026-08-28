@@ -156,11 +156,3 @@ credit for the documentation generator itself belongs upstream.
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
-
----
-
-<p>
-  <a href="https://savelife.in.ua/en/donate-en/" target="_blank">
-    <img src="./.github/gh-promo.svg?v=1" alt="Donate"/>
-  </a>
-</p>
