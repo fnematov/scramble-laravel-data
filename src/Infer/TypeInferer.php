@@ -8,6 +8,7 @@ use Fnematov\ScrambleLaravelData\Infer\Extensions\InferExtension;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ArrayHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ArrayItemHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\AssignHandler;
+use Fnematov\ScrambleLaravelData\Infer\Handler\AssignOpHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ClassHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\CreatesScope;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ExceptionInferringExtensions;
@@ -48,6 +49,7 @@ class TypeInferer extends NodeVisitorAbstract
         $this->handlers = [
             new FunctionLikeHandler,
             new AssignHandler,
+            new AssignOpHandler,
             new IncrementDecrementHandler,
             new MethodCallHandler,
             new UnsetHandler,
