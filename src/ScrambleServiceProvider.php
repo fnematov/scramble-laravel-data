@@ -49,6 +49,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\AfterResourceCollection
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\AfterResponseDefinitionCreatedExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ArrayMergeReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ArrStaticMethodReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\DateTimeMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\EloquentBuilderExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\FacadeStaticMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonApiResourceCollectionMethodReturnTypeExtension;
@@ -235,6 +236,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
 
                         new ArrayMergeReturnTypeExtension,
                         new TranslationReturnTypeExtension,
+                        new DateTimeMethodReturnTypeExtension,
 
                         /* Keep this extension last, so the trace info is preserved. */
                         new TypeTraceInfer,
