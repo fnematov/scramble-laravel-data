@@ -36,8 +36,15 @@ By default these are available only in the `local` environment. You can change t
 
 ### Data classes as request payloads
 
-Type-hint a `Data` class on a controller action and its public properties are documented as the request body —
-or as query parameters for `GET`, `HEAD` and `DELETE` routes.
+Type-hint a `Data` class on a controller action and its properties are documented as the request body — or
+as query parameters for `GET` and `HEAD` routes. A `DELETE` route keeps a body, since Laravel reads it and a
+field such as a password must not end up in the URL.
+
+The request gets its own component, named after the response one with a `Request` suffix
+(`CreateUserDataRequest`), or after `#[SchemaName('...', input: '...')]`; nested `Data` in a request points to
+request components too. Request keys are the names laravel-data reads (`#[MapInputName]`, `#[MapName]`,
+class-level mappers, `data.name_mapping_strategy.input`), response keys the names it writes
+(`#[MapOutputName]`, `data.name_mapping_strategy.output`).
 
 ```php
 use Spatie\LaravelData\Attributes\Validation\{Email, Max};
@@ -62,10 +69,15 @@ public function store(CreateUserData $data): UserData
 }
 ```
 
-A property is marked **required** unless its type allows `null` or it declares a default value.
+A response property is marked **required** unless its type allows `null`, it is `Optional` or `Lazy`, or it
+declares a default value (a promoted constructor default included, written to the schema as `default`).
+`Optional` and `Lazy` are dropped from the union, so `string|Optional` is documented as a `string`.
 
-If the `Data` class also defines `rules()`, only one schema is produced — the extractor tells Scramble's
-form-request path to stand down, so you no longer get a duplicated request body.
+A request schema follows the rules laravel-data validates with — the validation attributes, the rules it
+infers from the types and `rules()`, merged the way laravel-data merges them — so `required`, `sometimes`,
+`max:5` and the like reach the schema. When `rules()` cannot run without a real request, the schema falls
+back to the property types. Only one schema is produced: Scramble's form-request path stands down for a
+`Data` class.
 
 ### Validation attributes become schema constraints
 
@@ -84,7 +96,17 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 | `#[Regex]` | `pattern`, with the PHP delimiters stripped |
 | `#[Nullable]` | nullable type |
 
-### List and paginated responses
+### Responses
+
+A `Data` returned from a `POST` route is documented as `201 Created`, as laravel-data answers, unless the class
+overrides `calculateResponseStatus()`. A top-level response is wrapped under the class's `defaultWrap()` key, or
+`config('data.wrap')`; nested `Data` is never wrapped.
+
+`Data::collect()` is documented from its arguments: into `DataCollection` or from an array, an array of items;
+into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
+`{data, links, meta}` envelope; from a Laravel paginator, the paginator itself.
+
+### List and paginated responses (fork helpers)
 
 Add the `HasPaginatedResponse` trait to a `Data` class to return documented collection responses:
 
@@ -133,13 +155,15 @@ is not inlined at every call site.
 
 ### Property types Scramble now resolves
 
-- **Backed enums** — rendered as an `enum` of their values, including arrays of enums (`Status[]`), which
-  previously collapsed to `array[string]`
+- **Backed enums** — a `$ref` to the enum component, including arrays of enums (`Status[]`); any class that is
+  not `Data` goes through Scramble's type transformer, so your own type-to-schema extensions apply inside
+  `Data` too
 - **`UploadedFile`** and `UploadedFile[]` — `string` with `format: binary` and
   `contentMediaType: application/octet-stream`
 - **Array shapes** from `@var` docblocks — `array{name: string, age?: int}` becomes a real object schema with
   the right required keys, instead of `array[string]`
-- **Collections** — `array<string, T>`, `T[]`, `DataCollection<T>` and `Collection<T>`
+- **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,
+  `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
 
 ## Documentation

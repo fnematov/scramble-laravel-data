@@ -3,10 +3,15 @@
 namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
 use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
-use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use ReflectionNamedType;
@@ -15,6 +20,12 @@ use Spatie\LaravelData\Data;
 
 class LaravelDataParameterExtractor implements ParameterExtractor
 {
+    private const QUERY_METHODS = ['get', 'head'];
+
+    public function __construct(
+        private TypeTransformer $openApiTransformer,
+    ) {}
+
     /**
      * @param  ParametersExtractionResult[]  $parameterExtractionResults
      * @return ParametersExtractionResult[]
@@ -29,11 +40,27 @@ class LaravelDataParameterExtractor implements ParameterExtractor
         // Tell it to skip this class since we handle it here with better type resolution.
         FormRequestParametersExtractor::ignoreInstanceOf($dataClassName);
 
-        $in = in_array(mb_strtolower($routeInfo->method), RequestBodyExtension::HTTP_METHODS_WITHOUT_REQUEST_BODY)
+        // Laravel reads a DELETE body, and a field like a password must not end up in the URL.
+        $in = in_array(mb_strtolower($routeInfo->method), self::QUERY_METHODS, true)
             ? 'query'
             : 'body';
 
-        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName);
+        $components = $this->openApiTransformer->getComponents();
+        $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);
+        $registered = $components->hasSchema($schemaName);
+
+        if (! $registered) {
+            // Placeholder first, so a self-referencing class resolves to its own reference.
+            $components->addSchema($schemaName, Schema::fromType(new UnknownType));
+        }
+
+        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName, $this->openApiTransformer, $components, input: true);
+
+        if (! $registered) {
+            $in === 'body' || $this->references($schema, $schemaName)
+                ? $components->addSchema($schemaName, Schema::fromType($schema))
+                : $components->removeSchema($schemaName);
+        }
 
         $parameters = [];
 
@@ -50,10 +77,31 @@ class LaravelDataParameterExtractor implements ParameterExtractor
 
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $parameters,
-            schemaName: class_basename($dataClassName),
+            schemaName: $schemaName,
         );
 
         return $parameterExtractionResults;
+    }
+
+    private function references(Type $type, string $schemaName): bool
+    {
+        if ($type instanceof Reference) {
+            return $type->fullName === $schemaName;
+        }
+
+        if ($type instanceof ArrayType) {
+            return $this->references($type->items, $schemaName);
+        }
+
+        if ($type instanceof ObjectType) {
+            foreach ($type->properties as $property) {
+                if ($property && $this->references($property, $schemaName)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function getDataClassName(RouteInfo $routeInfo): ?string

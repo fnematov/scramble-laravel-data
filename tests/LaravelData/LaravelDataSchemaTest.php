@@ -12,7 +12,7 @@ it('documents a returned Data class as a component', function () {
         ->and($openApi['components']['schemas']['LaravelDataSchemaTest_UserData']['properties'])->toMatchArray([
             'id' => ['type' => 'integer'],
             'name' => ['type' => 'string', 'maxLength' => 50],
-            'status' => ['type' => 'string', 'enum' => ['active', 'blocked']],
+            'status' => ['$ref' => '#/components/schemas/LaravelDataSchemaTest_Status'],
             'address' => ['$ref' => '#/components/schemas/LaravelDataSchemaTest_AddressData'],
         ])
         ->and($openApi['paths']['/laravel-data/show']['get']['responses']['200']['content']['application/json']['schema'])

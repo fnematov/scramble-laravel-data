@@ -5,6 +5,7 @@ namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 use BackedEnum;
 use Carbon\Carbon;
 use DateTimeInterface;
+use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
@@ -22,11 +23,14 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiSt
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiUnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
@@ -34,9 +38,16 @@ use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
+use Spatie\LaravelData\Enums\DataTypeKind;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
+use Spatie\LaravelData\Support\DataConfig;
+use Spatie\LaravelData\Support\DataProperty;
 
 class LaravelDataTypeToSchema extends TypeToSchemaExtension
 {
+    private const TYPE_RULES = ['string', 'int', 'integer', 'numeric', 'decimal', 'bool', 'boolean', 'array'];
+
     /** @var array<string, bool> Track classes currently being built to prevent infinite recursion */
     private static array $buildingClasses = [];
 
@@ -67,12 +78,59 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     public function toResponse(Type $type): Response
     {
         /** @var ObjectType $type */
-        return Response::make(200)
+        $schema = $this->openApiTransformer->transform($type);
+
+        if ($wrapKey = self::wrapKey($type->name)) {
+            $schema = (new OpenApiObjectType)
+                ->addProperty($wrapKey, $schema)
+                ->setRequired([$wrapKey]);
+        }
+
+        $response = Response::make(200)
             ->setDescription('`'.$this->openApiContext->references->schemas->uniqueName($type->name).'`')
-            ->setContent(
-                'application/json',
-                Schema::fromType($this->openApiTransformer->transform($type)),
-            );
+            ->setContent('application/json', Schema::fromType($schema));
+
+        $response->setAttribute('laravelDataClass', $type->name);
+
+        return $response;
+    }
+
+    /**
+     * The key laravel-data wraps a top-level response in: the class's defaultWrap(), else config('data.wrap').
+     */
+    public static function wrapKey(string $className): ?string
+    {
+        if (class_exists($className) && method_exists($className, 'defaultWrap')) {
+            try {
+                $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
+                $key = method_exists($instance, 'defaultWrap') ? $instance->defaultWrap() : null;
+            } catch (\Throwable) {
+                return null;
+            }
+
+            return is_string($key) && $key !== '' ? $key : null;
+        }
+
+        return self::globalWrapKey();
+    }
+
+    public static function globalWrapKey(): ?string
+    {
+        $key = config('data.wrap');
+
+        return is_string($key) && $key !== '' ? $key : null;
+    }
+
+    /**
+     * laravel-data answers a POST with 201 unless the class overrides calculateResponseStatus(), whose result is not known statically.
+     */
+    public static function responseStatus(string $className, string $method): int
+    {
+        $declaringClass = (new ReflectionMethod($className, 'calculateResponseStatus'))->getDeclaringClass()->getName();
+
+        $usesDefault = str_starts_with($declaringClass, 'Spatie\\LaravelData\\');
+
+        return $usesDefault && strtolower($method) === 'post' ? 201 : 200;
     }
 
     public function reference(ObjectType $type): Reference
@@ -87,32 +145,44 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         string $className,
         ?TypeTransformer $transformer = null,
         ?Components $components = null,
+        bool $input = false,
     ): OpenApiObjectType {
         // Prevent infinite recursion for self-referencing Data classes
-        if (isset(self::$buildingClasses[$className])) {
+        if (isset(self::$buildingClasses[$className]) || ! class_exists($className)) {
             return new OpenApiObjectType;
         }
 
         self::$buildingClasses[$className] = true;
 
         try {
-            $reflection = new ReflectionClass($className);
             $schema = new OpenApiObjectType;
             $required = [];
+            $rules = $input && $transformer ? self::validationRules($className) : null;
 
-            foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-                if ($property->isStatic()) {
-                    continue;
-                }
+            foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
+                $property = new ReflectionProperty($className, $dataProperty->name);
 
-                $propertyName = $property->getName();
+                $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
 
-                $openApiType = self::resolvePropertyType($propertyType, $property, $transformer, $components);
+                $openApiType = self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
+                    ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
+                $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
+
+                $isRequired = $propertyType
+                    && ! $propertyType->allowsNull()
+                    && ! $dataProperty->hasDefaultValue
+                    && ! $dataProperty->type->isOptional
+                    && $dataProperty->type->lazyType === null;
+
+                if ($transformer && $rules !== null && array_key_exists($propertyName, $rules)) {
+                    [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer);
+                }
+
                 $schema->addProperty($propertyName, $openApiType);
 
-                if ($propertyType && ! $propertyType->allowsNull() && ! $property->hasDefaultValue()) {
+                if ($isRequired) {
                     $required[] = $propertyName;
                 }
             }
@@ -127,25 +197,207 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
     }
 
+    /**
+     * The rules laravel-data validates a request with: attributes, inferred rules and rules(), keyed by input name.
+     *
+     * @return array<string, array<int, ValidationRule|string>|string>|null null when rules() cannot run without a real request
+     */
+    private static function validationRules(string $className): ?array
+    {
+        try {
+            return $className::getValidationRules([]);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The type rules are dropped once the property's own type is known: `array` would erase the item type.
+     *
+     * @param  array<int, ValidationRule|string>|string  $rules
+     * @return array{OpenApiType, bool}
+     */
+    private static function applyRules(array|string $rules, OpenApiType $type, TypeTransformer $transformer): array
+    {
+        $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules($rules);
+
+        $isRequired = ! $rules->containsStrict('sometimes')
+            && ($rules->containsStrict('required') || $rules->containsStrict('present'));
+
+        if ($type instanceof Reference) {
+            return [$type, $isRequired];
+        }
+
+        if (! $type instanceof OpenApiUnknownType) {
+            $rules = $rules->reject(fn ($rule) => is_string($rule) && in_array($rule, self::TYPE_RULES, true));
+        }
+
+        $transformed = (new RuleSetToSchemaTransformer($transformer, $transformer->context->config->ruleTransformers))
+            ->transform($rules->values()->all(), $type);
+
+        return [$transformed, $isRequired];
+    }
+
+    /**
+     * laravel-data reads a promoted property's default from the constructor parameter, which reflection on the property misses.
+     */
+    private static function applyDefaultValue(DataProperty $dataProperty, OpenApiType $openApiType): OpenApiType
+    {
+        if (! $dataProperty->hasDefaultValue || $openApiType instanceof Reference) {
+            return $openApiType;
+        }
+
+        $default = $dataProperty->defaultValue instanceof BackedEnum
+            ? $dataProperty->defaultValue->value
+            : $dataProperty->defaultValue;
+
+        if (is_scalar($default) || is_array($default)) {
+            $openApiType->default($default);
+        }
+
+        return $openApiType;
+    }
+
+    /**
+     * A reference to the Data class component, registering the component on first use.
+     *
+     * A request reads its own names and rules, so it gets its own component next to the response one.
+     */
+    public static function dataReference(string $className, TypeTransformer $transformer, Components $components, bool $input = false): OpenApiType
+    {
+        if (! $input) {
+            return $transformer->transform(new ObjectType($className));
+        }
+
+        $key = self::inputSchemaKey($className);
+
+        if (! $components->hasSchema($key)) {
+            // Placeholder first, so a self-referencing class resolves to its own reference.
+            $components->addSchema($key, Schema::fromType(new OpenApiUnknownType));
+            $components->addSchema($key, Schema::fromType(self::buildSchemaFromDataClass($className, $transformer, $components, $input)));
+        }
+
+        return new Reference('schemas', $key, $components);
+    }
+
+    /**
+     * A collection property typed by laravel-data's own reading of it: `#[DataCollectionOf]`, `list<T>`, `Collection<int, T>`, `T[]`.
+     */
+    private static function resolveIterableType(
+        DataProperty $dataProperty,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        $type = $dataProperty->type;
+
+        $items = match (true) {
+            $type->kind->isDataCollectable() && $type->dataClass !== null => self::resolveDataClass($type->dataClass, $transformer, $components, $input),
+            $type->kind->isNonDataIteratable() && $type->iterableItemType !== null => self::resolveItemType($type->iterableItemType, $property, $transformer, $components, $input),
+            default => null,
+        };
+
+        if (! $items) {
+            return null;
+        }
+
+        $array = (new OpenApiArrayType)->setItems($items);
+
+        $cursor = in_array($type->kind, [DataTypeKind::DataCursorPaginatedCollection, DataTypeKind::DataCursorPaginator], true);
+        $paginated = $cursor || in_array($type->kind, [DataTypeKind::DataPaginatedCollection, DataTypeKind::DataPaginator], true);
+
+        $schema = $paginated && ! $input
+            ? LaravelDataCollectionTypeToSchema::paginatedEnvelope($array, self::globalWrapKey() ?? 'data', $cursor)
+            : $array;
+
+        if ($type->isNullable) {
+            $schema->nullable(true);
+        }
+
+        return $schema;
+    }
+
+    private static function resolveItemType(
+        string $typeName,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        if ($primitive = self::resolvePrimitiveType($typeName)) {
+            return $primitive;
+        }
+
+        if (! class_exists($typeName) && ! interface_exists($typeName) && ! enum_exists($typeName)) {
+            return null;
+        }
+
+        return self::resolveClassType($typeName, $property, $transformer, $components, $input);
+    }
+
+    private static function resolveDataClass(
+        string $className,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): OpenApiType {
+        if ($transformer && $components) {
+            return self::dataReference($className, $transformer, $components, $input);
+        }
+
+        // Inline schemas cannot reference themselves.
+        if (isset(self::$buildingClasses[$className])) {
+            return new OpenApiObjectType;
+        }
+
+        return self::buildSchemaFromDataClass($className, $transformer, $components, $input);
+    }
+
+    /**
+     * The request component key: `#[SchemaName(input: …)]`, or the response name with a `Request` suffix.
+     */
+    public static function inputSchemaKey(string $className): string
+    {
+        $schemaName = class_exists($className)
+            ? ((new ReflectionClass($className))->getAttributes(SchemaName::class)[0] ?? null)?->newInstance()
+            : null;
+
+        if ($schemaName) {
+            return $schemaName->input ?? $schemaName->name.'Request';
+        }
+
+        return $className.'Request';
+    }
+
+    /**
+     * The key laravel-data reads (input) or writes (output) for the property.
+     */
+    public static function mappedName(DataProperty $property, bool $input): string
+    {
+        return ($input ? $property->inputMappedName : $property->outputMappedName) ?? $property->name;
+    }
+
     private static function resolvePropertyType(
         ?\ReflectionType $type,
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         if ($type === null) {
             return new OpenApiUnknownType;
         }
 
         if ($type instanceof ReflectionUnionType) {
-            return self::resolveUnionType($type, $property, $transformer, $components);
+            return self::resolveUnionType($type, $property, $transformer, $components, $input);
         }
 
         if (! $type instanceof ReflectionNamedType) {
             return new OpenApiUnknownType;
         }
 
-        $openApiType = self::resolveNamedType($type, $property, $transformer, $components);
+        $openApiType = self::resolveNamedType($type, $property, $transformer, $components, $input);
 
         if ($type->allowsNull() && ! ($openApiType instanceof OpenApiUnknownType)) {
             $openApiType->nullable(true);
@@ -159,18 +411,19 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $types = $type->getTypes();
 
+        $isNullable = $type->allowsNull();
+
         $nonNullTypes = array_filter(
             $types,
-            fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && $t->getName() === 'null')
+            fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && self::isMarkerType($t->getName()))
         );
 
-        $isNullable = count($nonNullTypes) < count($types);
-
         if (count($nonNullTypes) === 1) {
-            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components);
+            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components, $input);
 
             if ($isNullable) {
                 $resolved->nullable(true);
@@ -182,11 +435,22 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return new OpenApiUnknownType;
     }
 
+    /**
+     * Union members that carry no value type: `null`, and laravel-data's Optional and Lazy wrappers.
+     */
+    private static function isMarkerType(string $typeName): bool
+    {
+        return $typeName === 'null'
+            || is_a($typeName, Optional::class, true)
+            || is_a($typeName, Lazy::class, true);
+    }
+
     private static function resolveNamedType(
         ReflectionNamedType $type,
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $typeName = $type->getName();
 
@@ -195,9 +459,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'int' => new OpenApiIntegerType,
             'float' => new OpenApiNumberType,
             'bool' => new OpenApiBooleanType,
-            'array' => self::resolveArrayType($property, $transformer, $components),
+            'array' => self::resolveArrayType($property, $transformer, $components, $input),
             'mixed' => new OpenApiUnknownType,
-            default => self::resolveClassType($typeName, $property, $transformer, $components),
+            default => self::resolveClassType($typeName, $property, $transformer, $components, $input),
         };
     }
 
@@ -206,6 +470,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         if (! class_exists($className) && ! interface_exists($className) && ! enum_exists($className)) {
             return new OpenApiUnknownType;
@@ -216,37 +481,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return (new OpenApiStringType)->format('binary')->contentMediaType('application/octet-stream');
         }
 
-        // Enums
-        if (is_subclass_of($className, BackedEnum::class)) {
-            $cases = $className::cases();
-            $values = array_map(fn ($case) => $case->value, $cases);
-            $backingType = (new \ReflectionEnum($className))->getBackingType()?->getName();
-
-            $openApiType = $backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType;
-            $openApiType->enum($values);
-
-            return $openApiType;
-        }
-
         // Nested Data classes
         if (is_subclass_of($className, Data::class)) {
-            // Self-referencing: return plain object to avoid infinite nesting
-            if (isset(self::$buildingClasses[$className])) {
-                return new OpenApiObjectType;
-            }
-
-            if ($transformer && $components) {
-                $ref = ClassBasedReference::create('schemas', $className, $components);
-
-                if (! $components->hasSchema($className)) {
-                    $schema = self::buildSchemaFromDataClass($className, $transformer, $components);
-                    $components->addSchema($className, Schema::fromType($schema));
-                }
-
-                return $ref;
-            }
-
-            return self::buildSchemaFromDataClass($className, $transformer, $components);
+            return self::resolveDataClass($className, $transformer, $components, $input);
         }
 
         // Date/time types
@@ -256,16 +493,37 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         // Laravel/Spatie collections
         if (is_subclass_of($className, Collection::class) || is_a($className, DataCollection::class, true)) {
-            return self::resolveArrayType($property, $transformer, $components);
+            return self::resolveArrayType($property, $transformer, $components, $input);
+        }
+
+        // Every other class goes through the transformer, so enum components and user extensions apply.
+        if ($transformer) {
+            return $transformer->transform(new ObjectType($className));
+        }
+
+        if (is_subclass_of($className, BackedEnum::class)) {
+            return self::inlineEnum($className);
         }
 
         return new OpenApiObjectType;
+    }
+
+    /**
+     * @param  class-string<BackedEnum>  $className
+     */
+    private static function inlineEnum(string $className): OpenApiType
+    {
+        $values = array_map(fn (BackedEnum $case) => $case->value, $className::cases());
+        $backingType = (new \ReflectionEnum($className))->getBackingType()?->getName();
+
+        return ($backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType)->enum($values);
     }
 
     private static function resolveArrayType(
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $arrayType = new OpenApiArrayType;
 
@@ -291,27 +549,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         $itemClassName = self::resolveClassName($itemType, $property);
 
         if ($itemClassName && is_subclass_of($itemClassName, Data::class)) {
-            // Self-referencing: return plain array to avoid infinite nesting
-            if (isset(self::$buildingClasses[$itemClassName])) {
-                return $arrayType;
-            }
-
-            if ($transformer && $components) {
-                $ref = ClassBasedReference::create('schemas', $itemClassName, $components);
-
-                if (! $components->hasSchema($itemClassName)) {
-                    $schema = self::buildSchemaFromDataClass($itemClassName, $transformer, $components);
-                    $components->addSchema($itemClassName, Schema::fromType($schema));
-                }
-
-                $arrayType->setItems($ref);
-
-                return $arrayType;
-            }
-
-            $arrayType->setItems(
-                self::buildSchemaFromDataClass($itemClassName, $transformer, $components)
-            );
+            $arrayType->setItems(self::resolveDataClass($itemClassName, $transformer, $components, $input));
 
             return $arrayType;
         }
@@ -327,13 +565,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         // Enum item type
         if ($itemClassName && is_subclass_of($itemClassName, BackedEnum::class)) {
-            $cases = $itemClassName::cases();
-            $values = array_map(fn ($case) => $case->value, $cases);
-            $backingType = (new \ReflectionEnum($itemClassName))->getBackingType()?->getName();
-
-            $enumType = $backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType;
-            $enumType->enum($values);
-            $arrayType->setItems($enumType);
+            $arrayType->setItems($transformer
+                ? $transformer->transform(new ObjectType($itemClassName))
+                : self::inlineEnum($itemClassName));
 
             return $arrayType;
         }
