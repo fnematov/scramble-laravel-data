@@ -23,6 +23,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiSt
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiUnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\UploadedFile;
@@ -44,6 +45,8 @@ use Spatie\LaravelData\Support\DataProperty;
 
 class LaravelDataTypeToSchema extends TypeToSchemaExtension
 {
+    private const TYPE_RULES = ['string', 'int', 'integer', 'numeric', 'decimal', 'bool', 'boolean', 'array'];
+
     /** @var array<string, bool> Track classes currently being built to prevent infinite recursion */
     private static array $buildingClasses = [];
 
@@ -145,6 +148,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         try {
             $schema = new OpenApiObjectType;
             $required = [];
+            $rules = $input && $transformer ? self::validationRules($className) : null;
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 $property = new ReflectionProperty($className, $dataProperty->name);
@@ -156,15 +160,20 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                     ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
-                $schema->addProperty($propertyName, $openApiType);
 
-                if (
-                    $propertyType
+                $isRequired = $propertyType
                     && ! $propertyType->allowsNull()
                     && ! $dataProperty->hasDefaultValue
                     && ! $dataProperty->type->isOptional
-                    && $dataProperty->type->lazyType === null
-                ) {
+                    && $dataProperty->type->lazyType === null;
+
+                if ($transformer && $rules !== null && array_key_exists($propertyName, $rules)) {
+                    [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer);
+                }
+
+                $schema->addProperty($propertyName, $openApiType);
+
+                if ($isRequired) {
                     $required[] = $propertyName;
                 }
             }
@@ -177,6 +186,46 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         } finally {
             unset(self::$buildingClasses[$className]);
         }
+    }
+
+    /**
+     * The rules laravel-data validates a request with: attributes, inferred rules and rules(), keyed by input name.
+     *
+     * @return array<string, mixed>|null null when rules() cannot run without a real request
+     */
+    private static function validationRules(string $className): ?array
+    {
+        try {
+            return $className::getValidationRules([]);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The type rules are dropped once the property's own type is known: `array` would erase the item type.
+     *
+     * @return array{OpenApiType, bool}
+     */
+    private static function applyRules(mixed $rules, OpenApiType $type, TypeTransformer $transformer): array
+    {
+        $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules($rules);
+
+        $isRequired = ! $rules->containsStrict('sometimes')
+            && ($rules->containsStrict('required') || $rules->containsStrict('present'));
+
+        if ($type instanceof Reference) {
+            return [$type, $isRequired];
+        }
+
+        if (! $type instanceof OpenApiUnknownType) {
+            $rules = $rules->reject(fn ($rule) => is_string($rule) && in_array($rule, self::TYPE_RULES, true));
+        }
+
+        $transformed = (new RuleSetToSchemaTransformer($transformer, $transformer->context->config->ruleTransformers))
+            ->transform($rules->values()->all(), $type);
+
+        return [$transformed, $isRequired];
     }
 
     /**

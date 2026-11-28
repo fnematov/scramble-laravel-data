@@ -24,7 +24,7 @@ it('does not require an optional request field', function () {
     $operation = generateForRoute(fn () => RouteFacade::get('api/optional/search', [OptionalLazyTest_Controller::class, 'search']))['paths']['/optional/search']['get'];
 
     expect(collect($operation['parameters'])->mapWithKeys(fn ($p) => [$p['name'] => $p['required'] ?? false])->all())
-        ->toEqual(['id' => true, 'nick' => false, 'age' => false, 'owner' => false, 'label' => false]);
+        ->toEqual(['id' => true, 'nick' => false, 'age' => false, 'owner' => true, 'label' => false]);
 });
 
 class OptionalLazyTest_OwnerData extends Data
