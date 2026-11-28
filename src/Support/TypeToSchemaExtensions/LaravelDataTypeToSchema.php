@@ -6,6 +6,8 @@ use BackedEnum;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
+use Fnematov\ScrambleLaravelData\Diagnostics\GenericDiagnostic;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
@@ -166,7 +168,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         try {
             $schema = new OpenApiObjectType;
             $required = [];
-            $rules = $input && $transformer ? self::validationRules($className) : null;
+            $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 // laravel-data never reads a computed property from the request.
@@ -218,11 +220,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      *
      * @return array<string, array<int, ValidationRule|string>|string>|null null when rules() cannot run without a real request
      */
-    private static function validationRules(string $className): ?array
+    private static function validationRules(string $className, TypeTransformer $transformer): ?array
     {
         try {
             return $className::getValidationRules([]);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            $transformer->context->diagnostics->reportOnce(new GenericDiagnostic(
+                DiagnosticSeverity::Warning,
+                "{$className}: the validation rules could not be resolved without a request ({$exception->getMessage()}); the request schema follows the property types only.",
+            ));
+
             return null;
         }
     }

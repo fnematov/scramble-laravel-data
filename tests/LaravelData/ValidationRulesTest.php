@@ -27,6 +27,14 @@ it('keeps the type based schema when rules() cannot be resolved', function () {
         ->and($schema['required'])->toBe(['code']);
 });
 
+it('reports a warning when rules() cannot be resolved', function () {
+    $result = generateForRoute(fn () => RouteFacade::post('api/rules/broken', [ValidationRulesTest_Controller::class, 'broken']), result: true);
+
+    $warnings = $result->diagnostics()->map(fn ($diagnostic) => $diagnostic->message())->values()->all();
+
+    expect($warnings)->toContain('ValidationRulesTest_BrokenRulesData: the validation rules could not be resolved without a request (Needs a request.); the request schema follows the property types only');
+});
+
 class ValidationRulesTest_SignupData extends Data
 {
     public function __construct(
