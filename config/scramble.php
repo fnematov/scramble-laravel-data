@@ -198,6 +198,19 @@ return [
     'flatten_deep_query_parameters' => true,
 
     /*
+     * Error responses in your application's own shape. With a classifier (an
+     * \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier) every exception it classifies becomes the
+     * response component `components.responses.<code>`, whose body is `envelope`: a class implementing
+     * \Fnematov\ScrambleLaravelData\Contracts\ErrorEnvelope, or any class Scramble documents (a Data class).
+     * An exception it cannot classify keeps Scramble's own response (`default`) or is left out (`omit`).
+     */
+    'errors' => [
+        'classifier' => null,
+        'envelope' => null,
+        'unclassified' => 'default',
+    ],
+
+    /*
      * How Laravel Data properties the export cannot describe exactly are handled.
      */
     'laravel_data' => [

@@ -246,6 +246,40 @@ The docs views load their files with subresource integrity and can put a nonce o
 Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
 the config cacheable (`php artisan config:cache`), a closure does not.
 
+## Extension points
+
+### Error responses in your own shape
+
+When your exception renderer answers every error with one envelope and a code, document it the same way:
+
+```php
+// config/scramble.php
+'errors' => [
+    'classifier' => \App\OpenApi\ErrorClassifier::class,   // implements Contracts\ErrorClassifier
+    'envelope' => \App\Http\ErrorEnvelopeData::class,       // a Data class, or a Contracts\ErrorEnvelope
+    'unclassified' => 'default',                             // or 'omit'
+],
+```
+
+```php
+final class ErrorClassifier implements \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier
+{
+    public function classify(ObjectType $exception): ?ErrorClassification
+    {
+        return match (true) {
+            $exception->isInstanceOf(AuthorizationException::class) => new ErrorClassification(403, 'forbidden'),
+            $exception->isInstanceOf(ValidationException::class) => new ErrorClassification(422, 'validation_failed'),
+            default => null,
+        };
+    }
+}
+```
+
+Each classified error becomes `components.responses.<code>` and every operation that can throw it references
+that component. An exception the classifier returns `null` for keeps Scramble's own response, or with
+`'unclassified' => 'omit'` is left out. An extension adding responses of its own uses
+`$operation->addResponseOnce($response)`, which skips a response the operation already has.
+
 ## Documentation
 
 Everything not listed above behaves exactly like upstream Scramble, whose full documentation lives at

@@ -27,6 +27,7 @@ use Fnematov\ScrambleLaravelData\Support\DevTools;
 use Fnematov\ScrambleLaravelData\Support\DocsAssets;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthenticationExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthorizationExceptionToResponseExtension;
+use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\ErrorEnvelopeExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\HttpExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\NotFoundExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\ValidationExceptionToResponseExtension;
@@ -318,6 +319,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     AuthenticationExceptionToResponseExtension::class,
                     HttpExceptionToResponseExtension::class,
                     NotFoundExceptionToResponseExtension::class,
+                    ErrorEnvelopeExceptionToResponseExtension::class,
                 ], $exceptionToResponseExtensions),
             );
         });
