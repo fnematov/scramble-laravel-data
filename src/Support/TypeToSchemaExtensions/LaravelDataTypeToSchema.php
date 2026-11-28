@@ -372,18 +372,6 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return (new OpenApiStringType)->format('binary')->contentMediaType('application/octet-stream');
         }
 
-        // Enums
-        if (is_subclass_of($className, BackedEnum::class)) {
-            $cases = $className::cases();
-            $values = array_map(fn ($case) => $case->value, $cases);
-            $backingType = (new \ReflectionEnum($className))->getBackingType()?->getName();
-
-            $openApiType = $backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType;
-            $openApiType->enum($values);
-
-            return $openApiType;
-        }
-
         // Nested Data classes
         if (is_subclass_of($className, Data::class)) {
             return self::resolveDataClass($className, $transformer, $components, $input);
@@ -399,7 +387,27 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return self::resolveArrayType($property, $transformer, $components, $input);
         }
 
+        // Every other class goes through the transformer, so enum components and user extensions apply.
+        if ($transformer) {
+            return $transformer->transform(new ObjectType($className));
+        }
+
+        if (is_subclass_of($className, BackedEnum::class)) {
+            return self::inlineEnum($className);
+        }
+
         return new OpenApiObjectType;
+    }
+
+    /**
+     * @param  class-string<BackedEnum>  $className
+     */
+    private static function inlineEnum(string $className): OpenApiType
+    {
+        $values = array_map(fn (BackedEnum $case) => $case->value, $className::cases());
+        $backingType = (new \ReflectionEnum($className))->getBackingType()?->getName();
+
+        return ($backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType)->enum($values);
     }
 
     private static function resolveArrayType(
@@ -448,13 +456,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         // Enum item type
         if ($itemClassName && is_subclass_of($itemClassName, BackedEnum::class)) {
-            $cases = $itemClassName::cases();
-            $values = array_map(fn ($case) => $case->value, $cases);
-            $backingType = (new \ReflectionEnum($itemClassName))->getBackingType()?->getName();
-
-            $enumType = $backingType === 'int' ? new OpenApiIntegerType : new OpenApiStringType;
-            $enumType->enum($values);
-            $arrayType->setItems($enumType);
+            $arrayType->setItems($transformer
+                ? $transformer->transform(new ObjectType($itemClassName))
+                : self::inlineEnum($itemClassName));
 
             return $arrayType;
         }
