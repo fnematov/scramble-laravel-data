@@ -33,6 +33,8 @@ use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\DataConfig;
 use Spatie\LaravelData\Support\DataProperty;
 
@@ -111,7 +113,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $schema->addProperty($propertyName, $openApiType);
 
-                if ($propertyType && ! $propertyType->allowsNull() && ! $property->hasDefaultValue()) {
+                if (
+                    $propertyType
+                    && ! $propertyType->allowsNull()
+                    && ! $property->hasDefaultValue()
+                    && ! $dataProperty->type->isOptional
+                    && $dataProperty->type->lazyType === null
+                ) {
                     $required[] = $propertyName;
                 }
             }
@@ -171,12 +179,12 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     ): OpenApiType {
         $types = $type->getTypes();
 
+        $isNullable = $type->allowsNull();
+
         $nonNullTypes = array_filter(
             $types,
-            fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && $t->getName() === 'null')
+            fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && self::isMarkerType($t->getName()))
         );
-
-        $isNullable = count($nonNullTypes) < count($types);
 
         if (count($nonNullTypes) === 1) {
             $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components, $input);
@@ -189,6 +197,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         return new OpenApiUnknownType;
+    }
+
+    /**
+     * Union members that carry no value type: `null`, and laravel-data's Optional and Lazy wrappers.
+     */
+    private static function isMarkerType(string $typeName): bool
+    {
+        return $typeName === 'null'
+            || is_a($typeName, Optional::class, true)
+            || is_a($typeName, Lazy::class, true);
     }
 
     private static function resolveNamedType(
