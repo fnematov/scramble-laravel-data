@@ -4,6 +4,7 @@ namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
 use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
@@ -15,6 +16,10 @@ use Spatie\LaravelData\Data;
 
 class LaravelDataParameterExtractor implements ParameterExtractor
 {
+    public function __construct(
+        private TypeTransformer $openApiTransformer,
+    ) {}
+
     /**
      * @param  ParametersExtractionResult[]  $parameterExtractionResults
      * @return ParametersExtractionResult[]
@@ -33,7 +38,9 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             ? 'query'
             : 'body';
 
-        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName, input: true);
+        $components = $this->openApiTransformer->getComponents();
+
+        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName, $this->openApiTransformer, $components, input: true);
 
         $parameters = [];
 
@@ -48,9 +55,15 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             $parameters[] = $parameter;
         }
 
+        $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);
+
+        if ($in === 'body' && ! $components->hasSchema($schemaName)) {
+            $components->addSchema($schemaName, Schema::fromType($schema));
+        }
+
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $parameters,
-            schemaName: class_basename($dataClassName),
+            schemaName: $schemaName,
         );
 
         return $parameterExtractionResults;

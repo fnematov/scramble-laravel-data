@@ -5,6 +5,7 @@ namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 use BackedEnum;
 use Carbon\Carbon;
 use DateTimeInterface;
+use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
@@ -26,6 +27,7 @@ use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
@@ -132,6 +134,40 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         } finally {
             unset(self::$buildingClasses[$className]);
         }
+    }
+
+    /**
+     * A reference to the Data class component, registering the component on first use.
+     *
+     * A request reads its own names and rules, so it gets its own component next to the response one.
+     */
+    public static function dataReference(string $className, TypeTransformer $transformer, Components $components, bool $input = false): Reference
+    {
+        $key = $input ? self::inputSchemaKey($className) : $className;
+
+        $reference = $input
+            ? new Reference('schemas', $key, $components)
+            : ClassBasedReference::create('schemas', $className, $components);
+
+        if (! $components->hasSchema($key)) {
+            $components->addSchema($key, Schema::fromType(self::buildSchemaFromDataClass($className, $transformer, $components, $input)));
+        }
+
+        return $reference;
+    }
+
+    /**
+     * The request component key: `#[SchemaName(input: …)]`, or the response name with a `Request` suffix.
+     */
+    public static function inputSchemaKey(string $className): string
+    {
+        $schemaName = ((new ReflectionClass($className))->getAttributes(SchemaName::class)[0] ?? null)?->newInstance();
+
+        if ($schemaName) {
+            return $schemaName->input ?? $schemaName->name.'Request';
+        }
+
+        return $className.'Request';
     }
 
     /**
@@ -265,14 +301,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             }
 
             if ($transformer && $components) {
-                $ref = ClassBasedReference::create('schemas', $className, $components);
-
-                if (! $components->hasSchema($className)) {
-                    $schema = self::buildSchemaFromDataClass($className, $transformer, $components, $input);
-                    $components->addSchema($className, Schema::fromType($schema));
-                }
-
-                return $ref;
+                return self::dataReference($className, $transformer, $components, $input);
             }
 
             return self::buildSchemaFromDataClass($className, $transformer, $components, $input);
@@ -327,14 +356,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             }
 
             if ($transformer && $components) {
-                $ref = ClassBasedReference::create('schemas', $itemClassName, $components);
-
-                if (! $components->hasSchema($itemClassName)) {
-                    $schema = self::buildSchemaFromDataClass($itemClassName, $transformer, $components, $input);
-                    $components->addSchema($itemClassName, Schema::fromType($schema));
-                }
-
-                $arrayType->setItems($ref);
+                $arrayType->setItems(self::dataReference($itemClassName, $transformer, $components, $input));
 
                 return $arrayType;
             }
