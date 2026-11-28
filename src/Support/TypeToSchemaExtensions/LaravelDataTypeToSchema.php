@@ -73,16 +73,39 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     public function toResponse(Type $type): Response
     {
         /** @var ObjectType $type */
+        $schema = $this->openApiTransformer->transform($type);
+
+        if ($wrapKey = self::wrapKey($type->name)) {
+            $schema = (new OpenApiObjectType)
+                ->addProperty($wrapKey, $schema)
+                ->setRequired([$wrapKey]);
+        }
+
         $response = Response::make(200)
             ->setDescription('`'.$this->openApiContext->references->schemas->uniqueName($type->name).'`')
-            ->setContent(
-                'application/json',
-                Schema::fromType($this->openApiTransformer->transform($type)),
-            );
+            ->setContent('application/json', Schema::fromType($schema));
 
         $response->setAttribute('laravelDataClass', $type->name);
 
         return $response;
+    }
+
+    /**
+     * The key laravel-data wraps a top-level response in: the class's defaultWrap(), else config('data.wrap').
+     */
+    public static function wrapKey(string $className): ?string
+    {
+        if (method_exists($className, 'defaultWrap')) {
+            try {
+                return (new ReflectionClass($className))->newInstanceWithoutConstructor()->defaultWrap() ?: null;
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        $globalKey = config('data.wrap');
+
+        return is_string($globalKey) && $globalKey !== '' ? $globalKey : null;
     }
 
     /**
