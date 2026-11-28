@@ -33,7 +33,7 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             ? 'query'
             : 'body';
 
-        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName);
+        $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName, input: true);
 
         $parameters = [];
 

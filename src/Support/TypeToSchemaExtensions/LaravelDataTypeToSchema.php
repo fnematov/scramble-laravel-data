@@ -26,7 +26,6 @@ use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
-use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
@@ -34,6 +33,8 @@ use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
+use Spatie\LaravelData\Support\DataConfig;
+use Spatie\LaravelData\Support\DataProperty;
 
 class LaravelDataTypeToSchema extends TypeToSchemaExtension
 {
@@ -87,6 +88,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         string $className,
         ?TypeTransformer $transformer = null,
         ?Components $components = null,
+        bool $input = false,
     ): OpenApiObjectType {
         // Prevent infinite recursion for self-referencing Data classes
         if (isset(self::$buildingClasses[$className])) {
@@ -96,19 +98,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         self::$buildingClasses[$className] = true;
 
         try {
-            $reflection = new ReflectionClass($className);
             $schema = new OpenApiObjectType;
             $required = [];
 
-            foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-                if ($property->isStatic()) {
-                    continue;
-                }
+            foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
+                $property = new ReflectionProperty($className, $dataProperty->name);
 
-                $propertyName = $property->getName();
+                $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
 
-                $openApiType = self::resolvePropertyType($propertyType, $property, $transformer, $components);
+                $openApiType = self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $schema->addProperty($propertyName, $openApiType);
 
@@ -127,25 +126,34 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
     }
 
+    /**
+     * The key laravel-data reads (input) or writes (output) for the property.
+     */
+    public static function mappedName(DataProperty $property, bool $input): string
+    {
+        return ($input ? $property->inputMappedName : $property->outputMappedName) ?? $property->name;
+    }
+
     private static function resolvePropertyType(
         ?\ReflectionType $type,
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         if ($type === null) {
             return new OpenApiUnknownType;
         }
 
         if ($type instanceof ReflectionUnionType) {
-            return self::resolveUnionType($type, $property, $transformer, $components);
+            return self::resolveUnionType($type, $property, $transformer, $components, $input);
         }
 
         if (! $type instanceof ReflectionNamedType) {
             return new OpenApiUnknownType;
         }
 
-        $openApiType = self::resolveNamedType($type, $property, $transformer, $components);
+        $openApiType = self::resolveNamedType($type, $property, $transformer, $components, $input);
 
         if ($type->allowsNull() && ! ($openApiType instanceof OpenApiUnknownType)) {
             $openApiType->nullable(true);
@@ -159,6 +167,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $types = $type->getTypes();
 
@@ -170,7 +179,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         $isNullable = count($nonNullTypes) < count($types);
 
         if (count($nonNullTypes) === 1) {
-            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components);
+            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components, $input);
 
             if ($isNullable) {
                 $resolved->nullable(true);
@@ -187,6 +196,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $typeName = $type->getName();
 
@@ -195,9 +205,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'int' => new OpenApiIntegerType,
             'float' => new OpenApiNumberType,
             'bool' => new OpenApiBooleanType,
-            'array' => self::resolveArrayType($property, $transformer, $components),
+            'array' => self::resolveArrayType($property, $transformer, $components, $input),
             'mixed' => new OpenApiUnknownType,
-            default => self::resolveClassType($typeName, $property, $transformer, $components),
+            default => self::resolveClassType($typeName, $property, $transformer, $components, $input),
         };
     }
 
@@ -206,6 +216,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         if (! class_exists($className) && ! interface_exists($className) && ! enum_exists($className)) {
             return new OpenApiUnknownType;
@@ -239,14 +250,14 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $ref = ClassBasedReference::create('schemas', $className, $components);
 
                 if (! $components->hasSchema($className)) {
-                    $schema = self::buildSchemaFromDataClass($className, $transformer, $components);
+                    $schema = self::buildSchemaFromDataClass($className, $transformer, $components, $input);
                     $components->addSchema($className, Schema::fromType($schema));
                 }
 
                 return $ref;
             }
 
-            return self::buildSchemaFromDataClass($className, $transformer, $components);
+            return self::buildSchemaFromDataClass($className, $transformer, $components, $input);
         }
 
         // Date/time types
@@ -256,7 +267,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         // Laravel/Spatie collections
         if (is_subclass_of($className, Collection::class) || is_a($className, DataCollection::class, true)) {
-            return self::resolveArrayType($property, $transformer, $components);
+            return self::resolveArrayType($property, $transformer, $components, $input);
         }
 
         return new OpenApiObjectType;
@@ -266,6 +277,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
+        bool $input = false,
     ): OpenApiType {
         $arrayType = new OpenApiArrayType;
 
@@ -300,7 +312,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $ref = ClassBasedReference::create('schemas', $itemClassName, $components);
 
                 if (! $components->hasSchema($itemClassName)) {
-                    $schema = self::buildSchemaFromDataClass($itemClassName, $transformer, $components);
+                    $schema = self::buildSchemaFromDataClass($itemClassName, $transformer, $components, $input);
                     $components->addSchema($itemClassName, Schema::fromType($schema));
                 }
 
@@ -310,7 +322,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             }
 
             $arrayType->setItems(
-                self::buildSchemaFromDataClass($itemClassName, $transformer, $components)
+                self::buildSchemaFromDataClass($itemClassName, $transformer, $components, $input)
             );
 
             return $arrayType;
