@@ -4,7 +4,7 @@ namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
-use Fnematov\ScrambleLaravelData\Infer\Analyzer\MethodQuery;
+use Fnematov\ScrambleLaravelData\Infer\Flow\Node as FlowNode;
 use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
 use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AllOf;
@@ -15,20 +15,21 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType as OpenApiObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\JsonResource\JsonResourceVariantMatcher;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
 use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
-use Fnematov\ScrambleLaravelData\Support\Type\Reference\AbstractReferenceType;
 use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
-use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\TypeManagers\ResourceCollectionTypeManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceResponse;
 use LogicException;
+use PhpParser\Node\Expr\Variable;
 
 class ResourceResponseTypeToSchema extends TypeToSchemaExtension
 {
@@ -81,7 +82,20 @@ class ResourceResponseTypeToSchema extends TypeToSchemaExtension
             return $this->getNonReferencedResourceCollectionDescription($resourceType);
         }
 
-        return '`'.$this->openApiContext->references->schemas->uniqueName($resourceType->name).'`';
+        return '`'.$this->getReferenceUniqueName($resourceType).'`';
+    }
+
+    private function getReferenceUniqueName(ObjectType $type): string
+    {
+        $fullName = (new JsonResourceVariantMatcher(
+            $this->infer->index,
+            $this->openApiContext->config->eagerLoadAnalysis(),
+        ))
+            ->match($type)
+            ?->reference($this->components)
+            ->fullName ?: $type->name;
+
+        return $this->openApiContext->references->schemas->uniqueName($fullName);
     }
 
     private function getMergedAdditionalSchema(ObjectType $resourceType): ?OpenApiType
@@ -116,7 +130,7 @@ class ResourceResponseTypeToSchema extends TypeToSchemaExtension
             return 'Array of items';
         }
 
-        return 'Array of `'.$this->openApiContext->references->schemas->uniqueName($collectedResourceType->name).'`';
+        return 'Array of `'.$this->getReferenceUniqueName($collectedResourceType).'`';
     }
 
     protected function isNonReferencedResourceCollection(ObjectType $resourceType): bool
@@ -157,19 +171,30 @@ class ResourceResponseTypeToSchema extends TypeToSchemaExtension
 
         $responseType = new Generic(JsonResponse::class, [new UnknownType, new LiteralIntegerType(200), new KeyedArrayType]);
 
-        $methodQuery = MethodQuery::make($this->infer)
-            ->withArgumentType([null, 1], $responseType)
-            ->from($definition, 'withResponse');
+        $methodDefinition = $definition->getMethod('withResponse');
+        if (! $methodDefinition instanceof Infer\Definition\FunctionLikeAstDefinition) {
+            return $responseType;
+        }
 
-        $effectTypes = $methodQuery->getTypes(fn ($t) => (bool) (new TypeWalker)->first($t, fn ($t) => $t === $responseType));
+        $responseParameterName = array_keys($methodDefinition->type->arguments)[1] ?? null;
+        if (! is_string($responseParameterName)) {
+            return $responseType;
+        }
 
-        $effectTypes
-            ->filter(fn ($t) => $t instanceof AbstractReferenceType)
-            ->each(function (AbstractReferenceType $t) use ($methodQuery) {
-                ReferenceTypeResolver::getInstance()->resolve($methodQuery->getScope(), $t);
-            });
+        $flow = $methodDefinition->getFlowContainer();
 
-        return $responseType;
+        $responseFinalType = Union::wrap(...array_map(
+            fn (FlowNode $n) => $flow
+                ->withEntryBindings([$responseParameterName => $responseType])
+                ->getTypeAt(new Variable($responseParameterName), $n),
+            $flow->getReachableNodes(fn (FlowNode $n) => $n instanceof Infer\Flow\TerminateNode),
+        ));
+
+        $responseFinalType = ReferenceTypeResolver::getInstance()->resolve($methodDefinition->getScope(), $responseFinalType);
+
+        return $responseFinalType instanceof Generic && $responseFinalType->isInstanceOf(JsonResponse::class)
+            ? $responseFinalType
+            : $responseType;
     }
 
     protected function wrap(?string $wrapKey, OpenApiType $data, ?OpenApiType $additional): OpenApiType

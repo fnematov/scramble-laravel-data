@@ -6,18 +6,11 @@ use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeAstDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
 use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
 use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
-use Fnematov\ScrambleLaravelData\Support\Type\AbstractTypeVisitor;
-use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
-use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
-use Fnematov\ScrambleLaravelData\Support\Type\FloatType;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
-use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
-use Fnematov\ScrambleLaravelData\Support\Type\NullType;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Reference\CallableCallReferenceType;
-use Fnematov\ScrambleLaravelData\Support\Type\StringType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
-use Fnematov\ScrambleLaravelData\Support\Type\TypeTraverser;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
@@ -76,7 +69,8 @@ class RouteResponseTypeRetriever
                 return false;
             }
 
-            return (bool) ($docNode->getVarTagValues()[0]->type ?? null);
+            return $docNode->getAttribute('hasBodyTag')
+                && (bool) ($docNode->getVarTagValues()[0]->type ?? null);
         });
 
         if ($someReturnTypeHasBodyAnnotation) {
@@ -138,8 +132,8 @@ class RouteResponseTypeRetriever
             return $phpDocReturnType;
         }
 
-        $phpDocReturnTypeWeight = $phpDocReturnType ? $this->countKnownTypes($phpDocReturnType) : 0;
-        $inferredReturnTypeWeight = $this->countKnownTypes($inferredReturnType);
+        $phpDocReturnTypeWeight = $phpDocReturnType ? TypeHelper::countKnownTypes($phpDocReturnType) : 0;
+        $inferredReturnTypeWeight = TypeHelper::countKnownTypes($inferredReturnType);
         if ($phpDocReturnTypeWeight > $inferredReturnTypeWeight) {
             return $phpDocReturnType;
         }
@@ -164,38 +158,5 @@ class RouteResponseTypeRetriever
         }
 
         return null;
-    }
-
-    private function countKnownTypes(Type $type): int
-    {
-        $counterVisitor = new class extends AbstractTypeVisitor
-        {
-            public int $count = 0;
-
-            public function leave(Type $type): ?Type
-            {
-                if (
-                    $type instanceof ObjectType
-                    || $type instanceof StringType
-                    || $type instanceof IntegerType
-                    || $type instanceof FloatType
-                    || $type instanceof BooleanType
-                    || $type instanceof NullType
-                    /*
-                     * Give some weight for keyed array item so when comparing `array<mixed>` to `array{foo: unknown}`,
-                     * the keyed array is preferred.
-                     */
-                    || $type instanceof ArrayItemType_ && is_string($type->key)
-                ) {
-                    $this->count++;
-                }
-
-                return null;
-            }
-        };
-
-        (new TypeTraverser([$counterVisitor]))->traverse($type);
-
-        return $counterVisitor->count;
     }
 }

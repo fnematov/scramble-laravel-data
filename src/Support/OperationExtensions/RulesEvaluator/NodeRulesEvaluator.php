@@ -2,14 +2,19 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator;
 
+use Fnematov\ScrambleLaravelData\Diagnostics\CodeLocation;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
+use Fnematov\ScrambleLaravelData\Diagnostics\ValidationRules\Vr002NodeRulesEvaluationDiagnostic;
 use Fnematov\ScrambleLaravelData\Exceptions\RulesEvaluationException;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use Fnematov\ScrambleLaravelData\Infer\Services\ReferenceTypeResolver;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\Request;
-use Illuminate\Support\Optional;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use PhpParser\ConstExprEvaluator;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
@@ -18,6 +23,7 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter;
+use ReflectionClass;
 use stdClass;
 use Throwable;
 
@@ -32,6 +38,8 @@ class NodeRulesEvaluator implements RulesEvaluator
         private string $method,
         private ?string $className,
         private Scope $scope,
+        private DiagnosticsCollector $diagnostics,
+        private RouteInfo $routeInfo,
     ) {}
 
     public function handle(): array
@@ -40,12 +48,17 @@ class NodeRulesEvaluator implements RulesEvaluator
             return [];
         }
 
+        // Temporarily use inferred types only, keeping runtime evaluation below for comparison.
+        //        $rules = (new TypeToRules)->evaluate($this->getType($this->rulesNode));
+
+        //        return is_array($rules) ? $rules : [];
+
         try {
             return $this->rules();
         } catch (Throwable $e) {
             throw RulesEvaluationException::fromExceptions([
                 self::class => $this->lastEvaluationException ?? $e,
-            ]);
+            ])->forClass($this->className);
         }
     }
 
@@ -66,7 +79,7 @@ class NodeRulesEvaluator implements RulesEvaluator
             }
 
             if (is_array($item)) {
-                $item = array_values(array_filter($item));
+                $item = array_values(array_filter(Arr::flatten($item)));
             }
         }
 
@@ -103,15 +116,29 @@ class NodeRulesEvaluator implements RulesEvaluator
                         'string' => '',
                         'float' => 1,
                     ];
-                    $value = $primitives[$type] ?? app($type);
+
+                    $value = match (true) {
+                        array_key_exists($type, $primitives) => $primitives[$type],
+                        class_exists($type) && rescue(fn () => (new ReflectionClass($type))->isInstantiable() === false, report: false) => new DelayedNonInstantiableInstance,
+                        default => app($type),
+                    };
 
                     return [
                         $param->var->name => $value,
                     ];
                 } catch (Throwable $e) {
-                    // @todo communicate warning
                     return [
-                        $param->var->name => new Optional(null),
+                        $param->var->name => new UnevaluatedValue(onUse: fn () => $this->diagnostics->reportOnce(
+                            Vr002NodeRulesEvaluationDiagnostic::fromEvaluationFail(
+                                $e,
+                                "\${$param->var->name}",
+                                'Failed to evaluate parameter',
+                                CodeLocation::from($this->routeInfo->reflectionAction()->getFileName() ?: null, $param->getStartLine()),
+                                Vr002NodeRulesEvaluationDiagnostic::tipForParameter(
+                                    in_array($param->var->name, $this->collectVariableNames(), true),
+                                ),
+                            )
+                        )),
                     ];
                 }
             })
@@ -130,7 +157,12 @@ class NodeRulesEvaluator implements RulesEvaluator
             return [];
         }
 
+        if (! $this->rulesNode) {
+            return [];
+        }
+
         return collect($this->functionLikeNode->getStmts())
+            ->takeUntil(fn (Stmt $stmt) => (bool) (new NodeFinder)->find([$stmt], fn ($n) => $n === $this->rulesNode))
             ->filter(fn (Stmt $stmt) => $stmt instanceof Stmt\Expression && $stmt->expr instanceof Assign)
             ->filter(fn (Stmt $stmt) => isset($stmt->expr->var->name) && in_array($stmt->expr->var->name, $variables))
             ->reduce(fn (array $variables, Stmt $stmt) => [
@@ -177,7 +209,27 @@ class NodeRulesEvaluator implements RulesEvaluator
             return null;
         }
 
-        return (new ConstExprEvaluator(function ($expr) use ($variables) {
+        if ($expression instanceof Node\Expr\Array_) {
+            $values = [];
+            foreach ($expression->items as $item) {
+                if (! $item) {
+                    continue;
+                }
+
+                $value = $this->evaluateExpression($item->value, $variables);
+                if ($item->unpack) {
+                    $values = [...$values, ...$value];
+                } elseif ($item->key) {
+                    $values[$this->evaluateExpression($item->key, $variables)] = $value;
+                } else {
+                    $values[] = $value;
+                }
+            }
+
+            return $values;
+        }
+
+        $evaluate = function ($expr) use ($variables) {
             $default = new stdClass;
 
             $evaluatedConstFetch = (new ConstFetchEvaluator([
@@ -191,13 +243,33 @@ class NodeRulesEvaluator implements RulesEvaluator
 
             $code = $this->printer->prettyPrint([$expr]);
 
-            extract($variables);
-            $request = request();
-            $request->setMethod(strtoupper($this->method));
-
             try {
-                return eval("return $code;");
+                return $this->evaluateWithScopedVariables($code, [
+                    ...$variables,
+                    'request' => tap(request(), fn ($r) => $r->setMethod(strtoupper($this->method))),
+                    'this' => $this->tryCreatingCurrentClassInstance(),
+                ]);
             } catch (Throwable $e) {
+                $noValue = new stdClass;
+
+                $result = $this->attemptStaticAnalysisRecovery($expr, $e, $noValue);
+
+                if ($result !== $noValue) {
+                    return $result;
+                }
+
+                $this->diagnostics->reportOnce(
+                    Vr002NodeRulesEvaluationDiagnostic::fromEvaluationFail(
+                        $e,
+                        $code,
+                        'Failed to evaluate expression',
+                        CodeLocation::from($this->getFileName(), $expr->getStartLine()),
+                        $expr instanceof Assign
+                            ? Vr002NodeRulesEvaluationDiagnostic::tipForAssignment()
+                            : Vr002NodeRulesEvaluationDiagnostic::tipForExpression(),
+                    )
+                );
+
                 $this->lastEvaluationException = $e;
             }
 
@@ -211,11 +283,78 @@ class NodeRulesEvaluator implements RulesEvaluator
             return $exprType instanceof KeyedArrayType || $exprType instanceof ArrayType
                 ? []
                 : null;
-        }))->evaluateDirectly($expression);
+        };
+
+        return $expression instanceof Node\Expr\BinaryOp\Concat
+            ? $evaluate($expression)
+            : (new ConstExprEvaluator($evaluate))->evaluateDirectly($expression);
+    }
+
+    private function attemptStaticAnalysisRecovery(Node\Expr $expr, Throwable $e, stdClass $noValue): mixed
+    {
+        $exprType = $this->getType($expr);
+
+        return (new TypeToRules)->evaluate($exprType) ?: $noValue;
+    }
+
+    /**
+     * @param  array<string, mixed>  $variables
+     */
+    private function evaluateWithScopedVariables(string $code, array $variables): mixed
+    {
+        $runner = static function ($__scramble_code, $__scramble_vars) {
+            $varsMap = [];
+
+            foreach ($__scramble_vars as $varName => $variable) {
+                $varsMap['$'.$varName] = '$'.($newName = $varName.'__');
+                ${$newName} = $variable;
+            }
+
+            /** @var string $__scramble_code */
+            $__scramble_code = Str::replace(array_keys($varsMap), array_values($varsMap), $__scramble_code); // @phpstan-ignore argument.templateType
+
+            return eval("return $__scramble_code;");
+        };
+
+        return $runner($code, $variables);
+    }
+
+    private function tryCreatingCurrentClassInstance(): mixed
+    {
+        if (! $this->className) {
+            return null;
+        }
+
+        $instance = null;
+
+        try {
+            $instance = app($this->className);
+        } catch (\Throwable) {
+            try {
+                $instance = new $this->className;
+            } catch (\Throwable) {
+                // @todo communicate warning
+            }
+        }
+
+        if (! $instance) {
+            return null;
+        }
+
+        return new PublicProxy($instance);
     }
 
     private function getType(Node\Expr $expr): Type
     {
         return ReferenceTypeResolver::getInstance()->resolve($this->scope, $this->scope->getType($expr));
+    }
+
+    private function getFileName(): string
+    {
+        if ($this->className) {
+            return (new ReflectionClass($this->className))->getFileName();
+        }
+
+        return $this->routeInfo->reflectionAction()->getFileName();
     }
 }

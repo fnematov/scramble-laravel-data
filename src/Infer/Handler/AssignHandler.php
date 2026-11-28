@@ -5,8 +5,12 @@ namespace Fnematov\ScrambleLaravelData\Infer\Handler;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
 use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\OffsetAccessType;
 use Fnematov\ScrambleLaravelData\Support\Type\OffsetSetType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\PropertyAssignReferenceType;
 use Fnematov\ScrambleLaravelData\Support\Type\TemplatePlaceholderType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Support\Arr;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -27,6 +31,14 @@ class AssignHandler
         if ($node->var instanceof Node\Expr\ArrayDimFetch) {
             $this->handleArrayKeyAssignment($node, $node->var, $scope);
         }
+
+        if ($node->var instanceof Node\Expr\Array_ || $node->var instanceof Node\Expr\List_) {
+            $this->handleDestructuringAssignment($node, $node->var, $scope);
+        }
+
+        if ($node->var instanceof Node\Expr\PropertyFetch) {
+            $this->handlePropertyAssignment($node, $node->var, $scope);
+        }
     }
 
     private function handleVarAssignment(Node\Expr\Assign $node, Node\Expr\Variable $var, Scope $scope): void
@@ -38,6 +50,60 @@ class AssignHandler
         );
 
         $scope->setType($node, $type);
+    }
+
+    private function handleDestructuringAssignment(
+        Node\Expr\Assign $node,
+        Node\Expr\Array_|Node\Expr\List_ $pattern,
+        Scope $scope,
+    ): void {
+        $rhsType = $scope->getType($node->expr);
+        $line = $node->getStartLine();
+
+        $this->assignFromPattern($rhsType, $pattern, $line, $scope);
+
+        $scope->setType($node, $rhsType);
+    }
+
+    private function assignFromPattern(
+        Type $sourceType,
+        Node\Expr\Array_|Node\Expr\List_ $pattern,
+        int $line,
+        Scope $scope,
+    ): void {
+        $position = 0;
+
+        foreach ($pattern->items as $item) {
+            if (! $item) {
+                $position++;
+
+                continue;
+            }
+
+            if ($item->unpack) {
+                if ($item->key === null) {
+                    $position++;
+                }
+
+                continue;
+            }
+
+            $offsetType = $item->key === null
+                ? new LiteralIntegerType($position)
+                : $scope->getType($item->key);
+
+            $elementType = new OffsetAccessType($sourceType, $offsetType);
+
+            if ($item->value instanceof Node\Expr\Variable && is_string($item->value->name)) {
+                $scope->addVariableType($line, $item->value->name, $elementType);
+            } elseif ($item->value instanceof Node\Expr\Array_ || $item->value instanceof Node\Expr\List_) {
+                $this->assignFromPattern($elementType, $item->value, $line, $scope);
+            }
+
+            if ($item->key === null) {
+                $position++;
+            }
+        }
     }
 
     private function handleArrayKeyAssignment(Node\Expr\Assign $node, Node\Expr\ArrayDimFetch $targetNode, Scope $scope): void
@@ -71,6 +137,31 @@ class AssignHandler
         $scope->addVariableType(
             $node->getAttribute('startLine'), // @phpstan-ignore argument.type
             $var->name,
+            $varType,
+        );
+
+        $scope->setType($node, $varType);
+    }
+
+    private function handlePropertyAssignment(Node\Expr\Assign $node, Node\Expr\PropertyFetch $targetNode, Scope $scope): void
+    {
+        if (! $targetNode->var instanceof Node\Expr\Variable || ! is_string($targetNode->var->name)) {
+            return;
+        }
+
+        if (! $targetNode->name instanceof Node\Identifier) {
+            return;
+        }
+
+        $varType = new PropertyAssignReferenceType(
+            $scope->getType($targetNode->var),
+            $targetNode->name->name,
+            $scope->getType($node->expr),
+        );
+
+        $scope->addVariableType(
+            $node->getAttribute('startLine'),
+            $targetNode->var->name,
             $varType,
         );
 

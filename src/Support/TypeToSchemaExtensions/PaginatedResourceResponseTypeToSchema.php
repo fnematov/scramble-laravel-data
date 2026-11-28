@@ -9,8 +9,8 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType as OpenApiObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
+use Fnematov\ScrambleLaravelData\Support\JsonResource\JsonResourceVariantMatcher;
 use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
-use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
 use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
@@ -21,14 +21,8 @@ use Fnematov\ScrambleLaravelData\Support\Type\StringType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
-use Fnematov\ScrambleLaravelData\Support\TypeManagers\CursorPaginatorTypeManager;
-use Fnematov\ScrambleLaravelData\Support\TypeManagers\LengthAwarePaginatorTypeManager;
-use Fnematov\ScrambleLaravelData\Support\TypeManagers\PaginatorTypeManager;
 use Fnematov\ScrambleLaravelData\Support\TypeManagers\ResourceCollectionTypeManager;
 use Illuminate\Http\Resources\Json\PaginatedResourceResponse;
-use Illuminate\Pagination\CursorPaginator;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
 use LogicException;
 
 class PaginatedResourceResponseTypeToSchema extends ResourceResponseTypeToSchema
@@ -133,18 +127,16 @@ class PaginatedResourceResponseTypeToSchema extends ResourceResponseTypeToSchema
     {
         $normalizedPaginatorType = $this->getPaginatorType($type);
 
-        $typeManager = match ($normalizedPaginatorType->name) {
-            Paginator::class => new PaginatorTypeManager,
-            CursorPaginator::class => new CursorPaginatorTypeManager,
-            LengthAwarePaginator::class => new LengthAwarePaginatorTypeManager,
-            default => null,
-        };
+        $paginatorArray = ReferenceTypeResolver::getInstance()
+            ->resolve(new GlobalScope, new MethodCallReferenceType(
+                $normalizedPaginatorType,
+                'toArray',
+                []
+            ));
 
-        if (! $typeManager) {
-            return new KeyedArrayType;
-        }
-
-        return $typeManager->getToArrayType(new ArrayType($normalizedPaginatorType->templateTypes[1]));
+        return $paginatorArray instanceof KeyedArrayType
+            ? $paginatorArray
+            : new KeyedArrayType;
     }
 
     protected function getDefaultPaginationInformationArray(Generic $type): KeyedArrayType
@@ -179,7 +171,20 @@ class PaginatedResourceResponseTypeToSchema extends ResourceResponseTypeToSchema
             return 'Paginated set';
         }
 
-        return 'Paginated set of `'.$this->openApiContext->references->schemas->uniqueName($collectedType->name).'`';
+        return 'Paginated set of `'.$this->getReferenceUniqueName($collectedType).'`';
+    }
+
+    private function getReferenceUniqueName(ObjectType $type): string
+    {
+        $fullName = (new JsonResourceVariantMatcher(
+            $this->infer->index,
+            $this->openApiContext->config->eagerLoadAnalysis(),
+        ))
+            ->match($type)
+            ?->reference($this->components)
+            ->fullName ?: $type->name;
+
+        return $this->openApiContext->references->schemas->uniqueName($fullName);
     }
 
     private function getCollectingClassType(Generic $type): Generic|UnknownType

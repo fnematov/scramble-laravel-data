@@ -2,11 +2,16 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Generator\Types;
 
+use Fnematov\ScrambleLaravelData\Support\Generator\Contracts\OpenApiSerializable;
+use Fnematov\ScrambleLaravelData\Support\Generator\Discriminator;
+use Fnematov\ScrambleLaravelData\Support\Generator\ExternalDocumentation;
 use Fnematov\ScrambleLaravelData\Support\Generator\MissingValue;
 use Fnematov\ScrambleLaravelData\Support\Generator\WithAttributes;
 use Fnematov\ScrambleLaravelData\Support\Generator\WithExtensions;
+use Fnematov\ScrambleLaravelData\Support\Generator\Xml;
+use JsonSerializable;
 
-abstract class Type
+abstract class Type implements JsonSerializable, OpenApiSerializable
 {
     use WithAttributes;
     use WithExtensions;
@@ -21,7 +26,11 @@ abstract class Type
 
     public string $contentEncoding = '';
 
-    /** @var array|scalar|null|MissingValue */
+    /**
+     * @deprecated
+     *
+     * @var array|scalar|null|MissingValue
+     */
     public $example;
 
     /** @var array|scalar|null|MissingValue */
@@ -32,8 +41,8 @@ abstract class Type
 
     public array $enum = [];
 
-    /** @var scalar|null */
-    public $const = null;
+    /** @var scalar|null|MissingValue */
+    public $const;
 
     public bool $nullable = false;
 
@@ -41,11 +50,23 @@ abstract class Type
 
     public ?string $pattern = null;
 
+    public ?Discriminator $discriminator = null;
+
+    public ?Xml $xml = null;
+
+    public ?ExternalDocumentation $externalDocs = null;
+
     public function __construct(string $type)
     {
         $this->type = $type;
-        $this->example = new MissingValue;
+        $this->example = new MissingValue; // @phpstan-ignore property.deprecated
         $this->default = new MissingValue;
+        $this->const = new MissingValue;
+    }
+
+    public function clone(): static
+    {
+        return clone $this;
     }
 
     /**
@@ -98,7 +119,7 @@ abstract class Type
         $this->description = $fromType->description;
         $this->contentMediaType = $fromType->contentMediaType;
         $this->contentEncoding = $fromType->contentEncoding;
-        $this->example = $fromType->example;
+        $this->example = $fromType->example; // @phpstan-ignore property.deprecated, property.deprecated
         $this->default = $fromType->default;
         $this->examples = $fromType->examples;
         $this->enum = $fromType->enum;
@@ -106,34 +127,16 @@ abstract class Type
         $this->nullable = $fromType->nullable;
         $this->deprecated = $fromType->deprecated;
         $this->pattern = $fromType->pattern;
+        $this->discriminator = $fromType->discriminator;
+        $this->xml = $fromType->xml;
+        $this->externalDocs = $fromType->externalDocs;
 
         return $this;
     }
 
-    public function toArray()
+    public function resolve()
     {
-        return array_merge(
-            array_filter([
-                'type' => $this->nullable ? [$this->type, 'null'] : $this->type,
-                'format' => $this->format,
-                'contentMediaType' => $this->contentMediaType,
-                'contentEncoding' => $this->contentEncoding,
-                'description' => $this->description,
-                'deprecated' => $this->deprecated,
-                'pattern' => $this->pattern,
-                'enum' => count($this->enum) ? $this->enum : null,
-                'const' => ! is_null($this->const) ? $this->const : null,
-            ]),
-            $this->example instanceof MissingValue ? [] : ['example' => $this->example],
-            $this->default instanceof MissingValue ? [] : ['default' => $this->default],
-            count(
-                $examples = collect($this->examples)
-                    ->reject(fn ($example) => $example instanceof MissingValue)
-                    ->values()
-                    ->toArray()
-            ) ? ['examples' => $examples] : [],
-            $this->extensionPropertiesToArray(),
-        );
+        return $this;
     }
 
     /**
@@ -157,7 +160,7 @@ abstract class Type
     }
 
     /**
-     * @param  scalar  $const
+     * @param  scalar|null|MissingValue  $const
      * @return $this
      */
     public function const($const): self
@@ -168,6 +171,8 @@ abstract class Type
     }
 
     /**
+     * @deprecated
+     *
      * @param  array|scalar|null|MissingValue  $example
      * @return $this
      */
@@ -214,5 +219,90 @@ abstract class Type
         $this->pattern = $pattern;
 
         return $this;
+    }
+
+    public function setDiscriminator(?Discriminator $discriminator): self
+    {
+        $this->discriminator = $discriminator;
+
+        return $this;
+    }
+
+    public function setXml(?Xml $xml): self
+    {
+        $this->xml = $xml;
+
+        return $this;
+    }
+
+    public function setExternalDocs(?ExternalDocumentation $externalDocs): self
+    {
+        $this->externalDocs = $externalDocs;
+
+        return $this;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return $this->toArray();
+    }
+
+    public function toArray()
+    {
+        return $this->serializeAs31();
+    }
+
+    public function serializeAs31(): mixed
+    {
+        return $this->serialize(fn (OpenApiSerializable $item) => $item->serializeAs31());
+    }
+
+    public function serializeAs32(): mixed
+    {
+        return $this->serialize(fn (OpenApiSerializable $item) => $item->serializeAs32());
+    }
+
+    /**
+     * @param  callable(OpenApiSerializable): mixed  $serializeItem
+     */
+    private function serialize(callable $serializeItem): array
+    {
+        $enum = $this->enum;
+        $const = $this->const;
+
+        if ($this->nullable && ! $const instanceof MissingValue && $const !== null) {
+            $enum = [$const, null];
+            $const = new MissingValue;
+        }
+
+        if ($this->nullable && count($enum) && ! in_array(null, $enum, true)) {
+            $enum = [...$enum, null];
+        }
+
+        return array_merge(
+            array_filter([
+                'type' => $this->nullable ? [$this->type, 'null'] : $this->type,
+                'format' => $this->format,
+                'contentMediaType' => $this->contentMediaType,
+                'contentEncoding' => $this->contentEncoding,
+                'description' => $this->description,
+                'deprecated' => $this->deprecated,
+                'pattern' => $this->pattern,
+                'enum' => count($enum) ? $enum : null,
+            ]),
+            $const instanceof MissingValue ? [] : ['const' => $const],
+            $this->default instanceof MissingValue ? [] : ['default' => $this->default],
+            count(
+                $examples = collect($this->examples)
+                    ->prepend($this->example) // @phpstan-ignore property.deprecated
+                    ->reject(fn ($example) => $example instanceof MissingValue)
+                    ->values()
+                    ->toArray()
+            ) ? ['examples' => $examples] : [],
+            $this->discriminator !== null ? ['discriminator' => $serializeItem($this->discriminator)] : [],
+            $this->xml !== null ? ['xml' => $serializeItem($this->xml)] : [],
+            $this->externalDocs !== null ? ['externalDocs' => $serializeItem($this->externalDocs)] : [],
+            $this->extensionPropertiesToArray(),
+        );
     }
 }

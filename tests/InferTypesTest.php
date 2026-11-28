@@ -7,6 +7,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Components;
 use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\CarbonInterfaceToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\CollectionToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\ModelToSchema;
 use Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel;
@@ -15,7 +16,6 @@ use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-use function Spatie\Snapshots\assertMatchesSnapshot;
 use function Spatie\Snapshots\assertMatchesTextSnapshot;
 
 uses(RefreshDatabase::class);
@@ -58,6 +58,7 @@ it('infers model type', function () {
 
 it('infers model type when toArray is implemented', function () {
     $transformer = new TypeTransformer($infer = $this->infer, $this->context, [
+        CarbonInterfaceToSchema::class,
         ModelToSchema::class,
         CollectionToSchema::class,
     ]);

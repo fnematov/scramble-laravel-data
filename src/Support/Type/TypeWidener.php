@@ -6,6 +6,10 @@ use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralBooleanType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Illuminate\Http\Resources\MissingValue;
+use Illuminate\Pagination\AbstractCursorPaginator;
+use Illuminate\Pagination\AbstractPaginator;
+use Illuminate\Support\Enumerable;
 
 class TypeWidener
 {
@@ -43,6 +47,12 @@ class TypeWidener
 
     private function widenPair(Type $a, Type $b): ?Type
     {
+        // MissingValue carries property-presence information and must survive widening.
+        // mixed|MissingValue -> mixed|MissingValue
+        if ($a instanceof MixedType && $b->isInstanceOf(MissingValue::class)) {
+            return null;
+        }
+
         // mixed|* -> mixed
         if ($a instanceof MixedType) {
             return new MixedType;
@@ -82,7 +92,7 @@ class TypeWidener
 
         // string|'wow' -> string
         if (
-            ($a instanceof StringType && ! $a instanceof LiteralStringType)
+            $a::class === StringType::class
             && $b instanceof LiteralStringType
         ) {
             return new StringType;
@@ -97,7 +107,9 @@ class TypeWidener
             $a instanceof Generic
             && $b instanceof Generic
             && $a->name === $b->name
-            && $a->isInstanceOf(\Traversable::class)
+            && ($a->isInstanceOf(Enumerable::class)
+                || $a->isInstanceOf(AbstractPaginator::class)
+                || $a->isInstanceOf(AbstractCursorPaginator::class))
         ) {
             return new Generic($a->name, [
                 (new Union([$a->templateTypes[0] ?? new UnknownType, $b->templateTypes[0] ?? new UnknownType]))->widen(),

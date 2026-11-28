@@ -2,12 +2,15 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Helpers;
 
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
+use Fnematov\ScrambleLaravelData\Diagnostics\JsonResource\Jr001UnknownModelDiagnostic;
 use Fnematov\ScrambleLaravelData\Infer\Definition\ClassDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Str;
 
 class JsonResourceHelper
@@ -39,6 +42,26 @@ class JsonResourceHelper
         return $modelType;
     }
 
+    /**
+     * @internal
+     */
+    public static function reportUnknownModelDiagnostic(DiagnosticsCollector $diagnostics, ClassDefinition $jsonClass): void
+    {
+        if (is_a($jsonClass->name, ResourceCollection::class, true)) {
+            return;
+        }
+
+        $modelType = static::modelType($jsonClass);
+
+        if (! $modelType instanceof UnknownType) {
+            return;
+        }
+
+        $diagnostics->reportOnce(
+            Jr001UnknownModelDiagnostic::forResource($jsonClass->name),
+        );
+    }
+
     private static function getModelName(string $jsonResourceClassName, \ReflectionClass $reflectionClass, FileNameResolver $getFqName)
     {
         $phpDoc = $reflectionClass->getDocComment() ?: '';
@@ -46,7 +69,7 @@ class JsonResourceHelper
         $mixinOrPropertyLine = Str::of($phpDoc)
             ->replace(['/**', '*/'], '')
             ->explode("\n")
-            ->first(fn ($str) => Str::is(['*@property*$resource', '*@mixin*'], $str));
+            ->first(fn ($str) => Str::is(['*@property*$resource*', '*@mixin*'], $str));
 
         if ($mixinOrPropertyLine) {
             $modelName = Str::replace(['@property-read', '@property', '$resource', '@mixin', ' ', '*', "\r"], '', $mixinOrPropertyLine);
@@ -58,13 +81,14 @@ class JsonResourceHelper
             }
         }
 
-        $modelName = (string) Str::of(Str::of($jsonResourceClassName)->explode('\\')->last())->replace('Resource', '')->singular();
-
-        $modelClass = 'App\\Models\\'.$modelName;
-        if (! class_exists($modelClass)) {
+        if (! Str::contains($jsonResourceClassName, '\\Http\\Resources\\')) {
             return null;
         }
 
-        return $modelClass;
+        $modelClass = (string) Str::of($jsonResourceClassName)
+            ->replaceFirst('\\Http\\Resources\\', '\\Models\\')
+            ->replaceEnd('Resource', '');
+
+        return class_exists($modelClass) ? $modelClass : null;
     }
 }

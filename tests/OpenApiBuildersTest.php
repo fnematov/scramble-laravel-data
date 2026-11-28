@@ -6,8 +6,6 @@ use Fnematov\ScrambleLaravelData\Support\Generator\SecurityRequirement;
 use Fnematov\ScrambleLaravelData\Support\Generator\SecurityScheme;
 use Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes\OAuthFlow;
 
-use function Spatie\Snapshots\assertMatchesSnapshot;
-
 it('builds security scheme', function () {
     $openApi = (new OpenApi('3.1.0'))
         ->setInfo(InfoObject::make('API')->setVersion('0.0.1'));
