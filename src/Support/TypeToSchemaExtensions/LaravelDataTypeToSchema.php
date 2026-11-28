@@ -31,6 +31,7 @@ use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use LogicException;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprIntegerNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
@@ -169,10 +170,11 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $schema = new OpenApiObjectType;
             $required = [];
             $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
+            $defaultIncludes = $input ? [] : self::defaultIncludes($className);
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
-                // laravel-data never reads a computed property from the request.
-                if ($input && $dataProperty->computed) {
+                // laravel-data never reads a computed property from the request, nor sends a hidden one.
+                if ($input ? $dataProperty->computed : $dataProperty->hidden) {
                     continue;
                 }
 
@@ -188,11 +190,18 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
 
-                $isRequired = $propertyType
-                    && ! $propertyType->allowsNull()
-                    && ! $dataProperty->hasDefaultValue
-                    && ! $dataProperty->type->isOptional
-                    && $dataProperty->type->lazyType === null;
+                $isRequired = $input
+                    ? $propertyType
+                        && ! $propertyType->allowsNull()
+                        && ! $dataProperty->hasDefaultValue
+                        && ! $dataProperty->type->isOptional
+                        && $dataProperty->type->lazyType === null
+                    : ! $dataProperty->type->isOptional
+                        && ($dataProperty->type->lazyType === null || in_array($dataProperty->name, $defaultIncludes, true));
+
+                if (! $input && $dataProperty->computed && ! $openApiType instanceof Reference) {
+                    $openApiType->readOnly();
+                }
 
                 if ($transformer && $rules !== null && array_key_exists($propertyName, $rules)) {
                     [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer);
@@ -213,6 +222,42 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         } finally {
             unset(self::$buildingClasses[$className]);
         }
+    }
+
+    /**
+     * The lazy properties a Data always sends: the plain names `includeProperties()` returns, read off an
+     * uninitialised instance; a conditional include (a closure) or one that reads state is left optional.
+     *
+     * @return list<string>
+     */
+    private static function defaultIncludes(string $className): array
+    {
+        if (! class_exists($className) || ! method_exists($className, 'includeProperties')) {
+            return [];
+        }
+
+        try {
+            $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
+            $includes = (new \ReflectionMethod($instance, 'includeProperties'))->invoke($instance);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach (is_array($includes) ? $includes : [] as $key => $value) {
+            $name = match (true) {
+                is_int($key) && is_string($value) => $value,
+                is_string($key) && $value === true => $key,
+                default => null,
+            };
+
+            if ($name !== null) {
+                $names[] = Str::before($name, '.');
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
     /**

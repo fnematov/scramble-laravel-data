@@ -69,14 +69,18 @@ public function store(CreateUserData $data): UserData
 }
 ```
 
-A response property is marked **required** unless its type allows `null`, it is `Optional` or `Lazy`, or it
-declares a default value (a promoted constructor default included, written to the schema as `default`).
-`Optional` and `Lazy` are dropped from the union, so `string|Optional` is documented as a `string`.
+A response schema marks **required** every key the `Data` always sends: a nullable or defaulted property is
+required (and nullable), an `Optional` one is not, and a `Lazy` one is required only when the class includes
+it by default (a plain name or `true` in `includeProperties()`). A `#[Hidden]` property is left out of the
+response, a `#[Computed]` one is `readOnly` there and left out of the request. A request property is
+required unless its type allows `null`, it is `Optional` or `Lazy`, or it declares a default value (a
+promoted constructor default included, written to the schema as `default`). `Optional` and `Lazy` are
+dropped from the union, so `string|Optional` is documented as a `string`.
 
 A request schema follows the rules laravel-data validates with — the validation attributes, the rules it
 infers from the types and `rules()`, merged the way laravel-data merges them — so `required`, `sometimes`,
 `max:5` and the like reach the schema. When `rules()` cannot run without a real request, the schema falls
-back to the property types. Only one schema is produced: Scramble's form-request path stands down for a
+back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
 `Data` class.
 
 ### Validation attributes become schema constraints

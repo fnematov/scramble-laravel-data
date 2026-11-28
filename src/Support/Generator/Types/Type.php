@@ -48,6 +48,10 @@ abstract class Type implements JsonSerializable, OpenApiSerializable
 
     public bool $deprecated = false;
 
+    public bool $readOnly = false;
+
+    public bool $writeOnly = false;
+
     public ?string $pattern = null;
 
     public ?Discriminator $discriminator = null;
@@ -214,6 +218,22 @@ abstract class Type implements JsonSerializable, OpenApiSerializable
     }
 
     /** @return $this */
+    public function readOnly(bool $readOnly = true): self
+    {
+        $this->readOnly = $readOnly;
+
+        return $this;
+    }
+
+    /** @return $this */
+    public function writeOnly(bool $writeOnly = true): self
+    {
+        $this->writeOnly = $writeOnly;
+
+        return $this;
+    }
+
+    /** @return $this */
     public function pattern(?string $pattern): self
     {
         $this->pattern = $pattern;
@@ -287,6 +307,8 @@ abstract class Type implements JsonSerializable, OpenApiSerializable
                 'contentEncoding' => $this->contentEncoding,
                 'description' => $this->description,
                 'deprecated' => $this->deprecated,
+                'readOnly' => $this->readOnly,
+                'writeOnly' => $this->writeOnly,
                 'pattern' => $this->pattern,
                 'enum' => count($enum) ? $enum : null,
             ]),
