@@ -4,7 +4,9 @@ namespace Fnematov\ScrambleLaravelData\Configuration;
 
 use Fnematov\ScrambleLaravelData\Contracts\OperationTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeprecationExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DescribersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ErrorResponsesExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\GlobalParametersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestEssentialsExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ResponseExtension;
@@ -58,6 +60,8 @@ class OperationTransformers
             ResponseExtension::class,
             ResponseHeadersExtension::class,
             DeprecationExtension::class,
+            DescribersExtension::class,
+            GlobalParametersExtension::class,
         ];
 
         return array_values(array_unique([

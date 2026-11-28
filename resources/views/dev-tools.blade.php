@@ -13,9 +13,9 @@
     <script type="application/json" id="scramble-dev-tools-data">@json($devToolsData)</script>
 
     @if($viteServerUrl = \Fnematov\ScrambleLaravelData\Support\DevTools::viteServerUrl())
-        <script type="module" src="{{ $viteServerUrl }}/@@vite/client"></script>
-        <script type="module" src="{{ $viteServerUrl }}/resources/js/devtools.tsx"></script>
+        <script type="module"{{ isset($config) ? \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config) : "" }} src="{{ $viteServerUrl }}/@@vite/client"></script>
+        <script type="module"{{ isset($config) ? \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config) : "" }} src="{{ $viteServerUrl }}/resources/js/devtools.tsx"></script>
     @else
-        <script type="module" src="{{ route('scramble.dev-tools.asset') }}"></script>
+        <script type="module"{{ isset($config) ? \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config) : "" }} src="{{ route('scramble.dev-tools.asset') }}"></script>
     @endif
 @endif

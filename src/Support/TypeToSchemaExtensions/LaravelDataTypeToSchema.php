@@ -23,12 +23,20 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiSt
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiUnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\PropertyDocs;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use LogicException;
+use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprIntegerNode;
+use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
+use PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode;
+use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -43,6 +51,7 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\DataConfig;
 use Spatie\LaravelData\Support\DataProperty;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class LaravelDataTypeToSchema extends TypeToSchemaExtension
 {
@@ -165,8 +174,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
 
-                $openApiType = self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
+                $openApiType = self::resolveShapeType($property, $transformer, $components, $input)
+                    ?? self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
                     ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
+                self::assertTyped($className, $property, $openApiType, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
 
@@ -302,6 +313,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return null;
         }
 
+        if (PropertyDocs::isTextKeyed($dataProperty, $property)) {
+            return self::textKeyedMap($property, $items, $type->isNullable);
+        }
+
         $array = (new OpenApiArrayType)->setItems($items);
 
         $cursor = in_array($type->kind, [DataTypeKind::DataCursorPaginatedCollection, DataTypeKind::DataCursorPaginator], true);
@@ -316,6 +331,120 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         return $schema;
+    }
+
+    /**
+     * A map keyed by text is a JSON object, except that PHP serialises an empty one as `[]`; set
+     * `scramble.laravel_data.text_keyed_maps` to `fail` to refuse such properties instead of documenting them.
+     */
+    private static function textKeyedMap(ReflectionProperty $property, OpenApiType $values, bool $nullable): OpenApiType
+    {
+        if (config('scramble.laravel_data.text_keyed_maps', 'object') === 'fail') {
+            throw new LogicException(self::propertyLabel($property).': a map keyed by text cannot be exported truthfully — an empty one serialises as [] — so model it as a list of Data that carries its key.');
+        }
+
+        $map = (new OpenApiObjectType)->additionalProperties($values);
+
+        return $nullable ? $map->nullable(true) : $map;
+    }
+
+    /**
+     * `array{…}` on the property's `@var` or the constructor's `@param`, alone or as the element of `list<…>` / `array<…>`.
+     */
+    private static function resolveShapeType(
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        $node = PropertyDocs::type($property);
+        $members = $node instanceof UnionTypeNode ? $node->types : ($node ? [$node] : []);
+        $nullable = $property->getType()?->allowsNull() ?? false;
+
+        foreach ($members as $member) {
+            $schema = match (true) {
+                $member instanceof ArrayShapeNode => self::shapeObject($member, $property, $transformer, $components, $input),
+                $member instanceof GenericTypeNode
+                    && $member->type instanceof IdentifierTypeNode
+                    && in_array($member->type->name, ['list', 'array', 'non-empty-list', 'non-empty-array'], true)
+                    && ($element = $member->genericTypes[count($member->genericTypes) - 1] ?? null) instanceof ArrayShapeNode => (new OpenApiArrayType)->setItems(self::shapeObject($element, $property, $transformer, $components, $input)),
+                default => null,
+            };
+
+            if ($schema) {
+                return $nullable ? $schema->nullable(true) : $schema;
+            }
+        }
+
+        return null;
+    }
+
+    private static function shapeObject(
+        ArrayShapeNode $shape,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): OpenApiObjectType {
+        $object = new OpenApiObjectType;
+        $required = [];
+
+        foreach ($shape->items as $item) {
+            $key = match (true) {
+                $item->keyName instanceof IdentifierTypeNode => $item->keyName->name,
+                $item->keyName instanceof ConstExprStringNode => $item->keyName->value,
+                $item->keyName instanceof ConstExprIntegerNode => $item->keyName->value,
+                default => null,
+            };
+
+            if ($key === null) {
+                continue;
+            }
+
+            $members = $item->valueType instanceof UnionTypeNode ? $item->valueType->types : [$item->valueType];
+            $names = array_map(fn (TypeNode $member) => $member instanceof IdentifierTypeNode ? $member->name : null, $members);
+            $rest = array_values(array_filter($names, fn (?string $name) => $name !== 'null'));
+
+            $value = count($rest) === 1 && $rest[0] !== null
+                ? self::resolveItemType($rest[0], $property, $transformer, $components, $input)
+                : null;
+            $value ??= new OpenApiUnknownType;
+
+            if (count($rest) !== count($names) && ! $value instanceof OpenApiUnknownType) {
+                $value->nullable(true);
+            }
+
+            $object->addProperty($key, $value);
+
+            if (! $item->optional) {
+                $required[] = $key;
+            }
+        }
+
+        return $object->setRequired($required);
+    }
+
+    /**
+     * With `scramble.laravel_data.unresolved_types` = `fail` a property the export cannot type fails it, instead of
+     * shipping an untyped schema. A Data that rebuilds its input in prepareForPipeline() is not checked: its
+     * properties are not the request fields.
+     */
+    private static function assertTyped(string $className, ReflectionProperty $property, OpenApiType $type, bool $input): void
+    {
+        if (
+            ! $type instanceof OpenApiUnknownType
+            || config('scramble.laravel_data.unresolved_types', 'allow') !== 'fail'
+            || PropertyDocs::rebuildsInput($className)
+        ) {
+            return;
+        }
+
+        throw new LogicException(self::propertyLabel($property).': the export cannot type this property; give it a Data, enum, class or scalar type, or a list whose element type #[DataCollectionOf] or @var names.');
+    }
+
+    private static function propertyLabel(ReflectionProperty $property): string
+    {
+        return $property->getDeclaringClass()->getName().'::$'.$property->getName();
     }
 
     private static function resolveItemType(
@@ -477,7 +606,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         // File uploads
-        if ($className === UploadedFile::class || is_subclass_of($className, UploadedFile::class)) {
+        if (is_a($className, UploadedFile::class, true)) {
             return (new OpenApiStringType)->format('binary')->contentMediaType('application/octet-stream');
         }
 
@@ -555,7 +684,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         // File upload item type
-        if ($itemClassName && ($itemClassName === UploadedFile::class || is_subclass_of($itemClassName, UploadedFile::class))) {
+        if ($itemClassName && is_a($itemClassName, UploadedFile::class, true)) {
             $arrayType->setItems(
                 (new OpenApiStringType)->format('binary')->contentMediaType('application/octet-stream')
             );

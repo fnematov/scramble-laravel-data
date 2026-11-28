@@ -153,6 +153,34 @@ public function all()
 `list()` documents and returns `{ "items": [...] }`. The item schema is a `$ref` to the `Data` class, so it
 is not inlined at every call site.
 
+### Your own list envelope
+
+An application that answers lists through its own class (`ListResponse::of(UserData::class, $paginator)`)
+declares its shape once and every endpoint returning it is documented with typed items:
+
+```php
+// config/scramble.php
+'laravel_data' => [
+    'list_envelopes' => [
+        \App\Http\ListResponse::class => [
+            'factory' => 'of',        // the static method naming the item class
+            'data_arg' => 0,          // the position of that class-string argument
+            'items_key' => 'data',
+            'meta_key' => 'meta',     // null: no meta object
+            'meta' => [
+                'current_page' => 'int',
+                'total' => 'int',
+                'next_cursor' => '?string',   // ? makes a value nullable, [] a list
+                'totals' => '?template:1',    // the second template type, from @return ListResponse<UserData, TotalsData>
+            ],
+        ],
+    ],
+],
+```
+
+The item class comes from the factory call or a `@return ListResponse<UserData>` annotation; a
+`template:N` meta value the type does not carry is left out.
+
 ### Property types Scramble now resolves
 
 - **Backed enums** — a `$ref` to the enum component, including arrays of enums (`Status[]`); any class that is
@@ -165,6 +193,158 @@ is not inlined at every call site.
 - **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
+- **Maps keyed by text** — `array<string, T>` becomes `{type: object, additionalProperties: T}`; set
+  `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
+- **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
+  with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
+  cannot type stops the export with its class and name instead of being documented untyped
+
+### Fabric viewer, self-hosted
+
+The Fabric renderer (`'renderer' => 'fabric'`) loads a copy of upstream's Fabric build shipped with this
+package (`resources/dist/fabric/`, hashes in its `manifest.json`), with its SRI hash, instead of the
+unversioned preview build on `fabric-preview.pages.dev`. Publish it once, and again after every update:
+
+```shell
+php artisan vendor:publish --tag=scramble-fabric-assets --force
+```
+
+or let Composer do it:
+
+```json
+"scripts": {
+    "post-update-cmd": [
+        "@php artisan vendor:publish --tag=scramble-fabric-assets --force"
+    ]
+}
+```
+
+The file lands in `public/vendor/scramble/fabric/`; its name carries the first eight hex digits of its
+SHA-256, so a new build never hits a stale browser cache. Until it is published the docs page says so.
+Set `scramble.ui.assets.fabric.source` to `cdn` to load the preview build instead.
+
+### Docs page under a Content-Security-Policy
+
+The docs views load their files with subresource integrity and can put a nonce on their inline scripts:
+
+```php
+// config/scramble.php
+'ui' => [
+    // a literal, or a callable / invokable class receiving the request
+    'csp_nonce' => [\App\Http\Middleware\ContentSecurityPolicy::class, 'nonce'],
+
+    // override a viewer's file; a key left out keeps the pinned default
+    'assets' => [
+        'elements' => [
+            'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
+        ],
+    ],
+],
+```
+
+Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
+the config cacheable (`php artisan config:cache`), a closure does not.
+
+## Extension points
+
+### Error responses in your own shape
+
+When your exception renderer answers every error with one envelope and a code, document it the same way:
+
+```php
+// config/scramble.php
+'errors' => [
+    'classifier' => \App\OpenApi\ErrorClassifier::class,   // implements Contracts\ErrorClassifier
+    'envelope' => \App\Http\ErrorEnvelopeData::class,       // a Data class, or a Contracts\ErrorEnvelope
+    'unclassified' => 'default',                             // or 'omit'
+],
+```
+
+```php
+final class ErrorClassifier implements \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier
+{
+    public function classify(ObjectType $exception): ?ErrorClassification
+    {
+        return match (true) {
+            $exception->isInstanceOf(AuthorizationException::class) => new ErrorClassification(403, 'forbidden'),
+            $exception->isInstanceOf(ValidationException::class) => new ErrorClassification(422, 'validation_failed'),
+            default => null,
+        };
+    }
+}
+```
+
+Each classified error becomes `components.responses.<code>` and every operation that can throw it references
+that component. An exception the classifier returns `null` for keeps Scramble's own response, or with
+`'unclassified' => 'omit'` is left out. An extension adding responses of its own uses
+`$operation->addResponseOnce($response)`, which skips a response the operation already has.
+
+### Middleware describers
+
+A middleware that reads a header or can answer on its own (an idempotency guard, a lock, a stage gate) is
+described once and applies to every route it runs on — set on the route, the controller or a group:
+
+```php
+// config/scramble.php
+'middleware_describers' => [
+    \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+    'locked' => \App\OpenApi\LockedDescriber::class,   // an alias works too
+],
+```
+
+```php
+final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber
+{
+    public function describe(Operation $operation, RouteInfo $routeInfo, array $parameters): void
+    {
+        // `locked:3,minutes` → ['3', 'minutes']
+        $operation->addResponseOnce(Response::json(423, 'Locked', new StringType));
+    }
+}
+```
+
+### Argument describers
+
+The same for a controller argument of a class — an `ExpectedVersion` that reads `If-Match`, a list
+definition that reads `filter[…]` and `sort`:
+
+```php
+'argument_describers' => [
+    \App\Http\ExpectedVersion::class => \App\OpenApi\ExpectedVersionDescriber::class,
+],
+```
+
+The describer (`Contracts\ArgumentDescriber`) gets the operation, the route and the `ReflectionParameter`;
+an argument whose class extends the key matches too.
+
+A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
+`Infer` in its constructor.
+
+### Global parameters and response headers
+
+A header every endpoint reads (`Accept-Language`) or every response carries (`X-Request-Id`) is declared
+once; referenced response components get the header too:
+
+```php
+'global_parameters' => [
+    ['name' => 'Accept-Language', 'in' => 'header', 'description' => '…', 'schema' => ['type' => 'string', 'enum' => ['en', 'fr']]],
+],
+'global_response_headers' => [
+    'X-Request-Id' => ['description' => 'Correlation id.', 'required' => true, 'schema' => ['type' => 'string', 'format' => 'uuid']],
+],
+```
+
+A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
+
+### Typed schema builders
+
+The generator's fluent builders declare what they return, and two shortcuts build the common shapes:
+
+```php
+ObjectType::make(['id' => new IntegerType, 'name' => new StringType], required: ['id']);
+Response::json(422, 'Validation failed', $envelope);
+```
 
 ## Documentation
 

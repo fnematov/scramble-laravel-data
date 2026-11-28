@@ -60,6 +60,33 @@ return [
 
     'ui' => [
         'title' => null,
+
+        /*
+         * The nonce of the docs pages' inline scripts, for a Content-Security-Policy with `'nonce-…'`.
+         * A literal, or a callable / invokable class receiving the request:
+         * `[\App\Http\Middleware\ContentSecurityPolicy::class, 'nonce']`.
+         */
+        'csp_nonce' => null,
+
+        /*
+         * The files a viewer loads, each `['url' => …, 'integrity' => 'sha384-…']`. A key left out keeps
+         * the package default (Elements 8.4.2 from unpkg, pinned with subresource integrity); set
+         * `integrity` to null to load an asset without it.
+         */
+        'assets' => [
+            /*
+             * `local` serves the Fabric build shipped with the package, published with
+             * `php artisan vendor:publish --tag=scramble-fabric-assets --force` and loaded with its SRI hash;
+             * `cdn` loads upstream's unversioned preview build instead.
+             */
+            'fabric' => [
+                'source' => 'local',
+            ],
+            // 'elements' => [
+            //     'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
+            //     'style' => ['url' => '/vendor/elements/styles.min.css', 'integrity' => 'sha384-…'],
+            // ],
+        ],
     ],
 
     /*
@@ -169,6 +196,82 @@ return [
      *  `{"name":"foo", "schema": {"type":"object", "properties":{"bar":{"type": "int"}}, "required": ["bar"]}, "required":true}`.
      */
     'flatten_deep_query_parameters' => true,
+
+    /*
+     * Describers for what a middleware adds to every route it runs on (route, controller and group
+     * middleware alike), keyed by the middleware's class or alias; each implements
+     * \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber and gets the middleware's parameters.
+     *
+     * \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+     */
+    'middleware_describers' => [],
+
+    /*
+     * Describers for what a controller argument of a class brings to the operation (a header it reads, the
+     * responses it fails with), keyed by the argument's class; each implements
+     * \Fnematov\ScrambleLaravelData\Contracts\ArgumentDescriber. A subclass of the key matches too.
+     *
+     * \App\Http\ExpectedVersion::class => \App\OpenApi\ExpectedVersionDescriber::class,
+     */
+    'argument_describers' => [],
+
+    /*
+     * Parameters every operation takes and headers every response carries, written as arrays so the config
+     * stays cacheable. A parameter the operation already documents is kept.
+     *
+     * 'global_parameters' => [
+     *     ['name' => 'Accept-Language', 'in' => 'header', 'schema' => ['type' => 'string', 'enum' => ['en', 'fr']]],
+     * ],
+     * 'global_response_headers' => [
+     *     'X-Request-Id' => ['description' => 'Correlation id.', 'required' => true, 'schema' => ['type' => 'string']],
+     * ],
+     */
+    'global_parameters' => [],
+
+    'global_response_headers' => [],
+
+    /*
+     * Error responses in your application's own shape. With a classifier (an
+     * \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier) every exception it classifies becomes the
+     * response component `components.responses.<code>`, whose body is `envelope`: a class implementing
+     * \Fnematov\ScrambleLaravelData\Contracts\ErrorEnvelope, or any class Scramble documents (a Data class).
+     * An exception it cannot classify keeps Scramble's own response (`default`) or is left out (`omit`).
+     */
+    'errors' => [
+        'classifier' => null,
+        'envelope' => null,
+        'unclassified' => 'default',
+    ],
+
+    /*
+     * How Laravel Data properties the export cannot describe exactly are handled.
+     */
+    'laravel_data' => [
+        /*
+         * `array<string, T>`: `object` documents a JSON object of T (`additionalProperties`); `fail` stops the
+         * export, since PHP serialises an empty map as `[]`, not `{}`.
+         */
+        'text_keyed_maps' => 'object',
+
+        /*
+         * A property whose type cannot be read (`mixed`, a union of several value types): `allow` documents it
+         * untyped; `fail` stops the export and names the property.
+         */
+        'unresolved_types' => 'allow',
+
+        /*
+         * Your own list response classes, documented from a static factory that names the item class:
+         *
+         * \App\Http\ListResponse::class => [
+         *     'factory' => 'of',
+         *     'data_arg' => 0,
+         *     'items_key' => 'data',
+         *     'meta_key' => 'meta',
+         *     'meta' => ['current_page' => 'int', 'total' => 'int', 'next_cursor' => '?string', 'totals' => '?template:1'],
+         * ],
+         */
+        'list_envelopes' => [],
+    ],
 
     'middleware' => [
         'web',

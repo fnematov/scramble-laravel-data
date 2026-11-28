@@ -1,3 +1,7 @@
+@php
+    $fabric = \Fnematov\ScrambleLaravelData\Support\DocsAssets::fabric($config);
+    $nonce = \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config);
+@endphp
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,10 +17,17 @@
     @include('scramble::dev-tools', ['renderer' => 'fabric'])
 </head>
 <body>
+@if(! $fabric['published'])
+    <p>
+        The Fabric viewer is not published yet. Run
+        <code>php artisan vendor:publish --tag=scramble-fabric-assets --force</code>,
+        or set <code>scramble.ui.assets.fabric.source</code> to <code>cdn</code>.
+    </p>
+@else
 <div id="fabric"></div>
-<script src="https://main.fabric-preview.pages.dev/fabric.js"></script>
+<script src="{{ $fabric['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($fabric) }}{{ $nonce }}></script>
 
-<script>
+<script{{ $nonce }}>
     const specificationString = @json(json_encode($spec));
 
     const viewer = Fabric.init('#fabric', {
@@ -24,5 +35,6 @@
         openApiDocument: specificationString,
     });
 </script>
+@endif
 </body>
 </html>

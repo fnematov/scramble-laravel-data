@@ -13,27 +13,23 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         php: ['8.2', '8.5']
-        laravel: ['10.*', '12.*', '13.*']
+        laravel: ['12.*', '13.*']
         phpdoc-parser: ['2.*']
         stability: [prefer-stable]
         include:
-          - laravel: 10.*
-            testbench: 8.*
           - laravel: 12.*
             testbench: 10.*
           - laravel: 13.*
             testbench: 11.*
           - php: 8.2
-            laravel: 10.*
-            phpdoc-parser: 1.*
+            laravel: 12.*
+            phpdoc-parser: '^1.10'
             stability: prefer-lowest
-            testbench: 8.*
+            testbench: 10.*
         exclude:
-          - laravel: 10.*
-            php: '8.5'
           - laravel: 13.*
             php: '8.2'
 

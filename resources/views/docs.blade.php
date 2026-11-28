@@ -1,3 +1,8 @@
+@php
+    $elementsScript = \Fnematov\ScrambleLaravelData\Support\DocsAssets::asset($config, 'elements', 'script');
+    $elementsStyle = \Fnematov\ScrambleLaravelData\Support\DocsAssets::asset($config, 'elements', 'style');
+    $nonce = \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config);
+@endphp
 <!doctype html>
 <html lang="en" data-theme="{{ $config->renderer()->get('theme', 'light') }}">
 <head>
@@ -6,12 +11,12 @@
     <meta name="color-scheme" content="{{ $config->renderer()->get('theme', 'light') }}">
     <title>{{ $config->get('ui.title') ?? config('app.name') . ' - API Docs' }}</title>
 
-    <script src="https://unpkg.com/@stoplight/elements@8.4.2/web-components.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements@8.4.2/styles.min.css">
+    <script src="{{ $elementsScript['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsScript) }}></script>
+    <link rel="stylesheet" href="{{ $elementsStyle['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsStyle) }}>
 
     @include('scramble::dev-tools', ['renderer' => 'elements'])
 
-    <script>
+    <script{{ $nonce }}>
         const originalFetch = window.fetch;
 
         // intercept TryIt requests and add the XSRF-TOKEN header,
@@ -85,7 +90,7 @@
         {{ $key }}="{{ $value === true ? 'true' : ($value === false ? 'false' : $value) }}"
     @endforeach
 />
-<script>
+<script{{ $nonce }}>
     (async () => {
         const docs = document.getElementById('docs');
         docs.apiDescriptionDocument = @json($spec);
@@ -93,7 +98,7 @@
 </script>
 
 @if($config->renderer()->get('theme', 'light') === 'system')
-    <script>
+    <script{{ $nonce }}>
         var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
         function updateTheme(e) {
