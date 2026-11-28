@@ -136,6 +136,9 @@ class SecurityScheme implements JsonSerializable, OpenApiSerializable
         return array_merge($result, $this->extensionPropertiesToArray());
     }
 
+    /**
+     * @param  array<string, mixed>  $properties
+     */
     public static function __set_state(array $properties): static
     {
         $scheme = (new ReflectionClass(static::class))->newInstanceWithoutConstructor();
