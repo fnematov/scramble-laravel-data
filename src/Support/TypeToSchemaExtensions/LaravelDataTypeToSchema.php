@@ -169,6 +169,11 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $rules = $input && $transformer ? self::validationRules($className) : null;
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
+                // laravel-data never reads a computed property from the request.
+                if ($input && $dataProperty->computed) {
+                    continue;
+                }
+
                 $property = new ReflectionProperty($className, $dataProperty->name);
 
                 $propertyName = self::mappedName($dataProperty, $input);
