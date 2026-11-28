@@ -19,6 +19,7 @@ use Fnematov\ScrambleLaravelData\Support\JsonResource\AppliesWithRelationsAttrib
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
 use Illuminate\Support\Collection;
 use ReflectionAttribute;
 
@@ -76,6 +77,7 @@ class ResponseExtension extends OperationExtension
             })
             ->map($this->openApiTransformer->toResponse(...))
             ->filter()
+            ->map(fn (Response|Reference $response) => $this->applyLaravelDataStatus($response, $routeInfo))
             ->unique(fn ($response) => ($response instanceof Response ? $response->code : 'ref').':'.json_encode($response->toArray()))
             ->values();
 
@@ -89,6 +91,17 @@ class ResponseExtension extends OperationExtension
             ->values()
             ->concat($references)
             ->values();
+    }
+
+    private function applyLaravelDataStatus(Response|Reference $response, RouteInfo $routeInfo): Response|Reference
+    {
+        $dataClass = $response instanceof Response ? $response->getAttribute('laravelDataClass') : null;
+
+        if ($dataClass && $response->code === 200) {
+            $response->code = LaravelDataTypeToSchema::responseStatus($dataClass, $routeInfo->method);
+        }
+
+        return $response;
     }
 
     private function applyResponseTypeModifyingAttributes(Type $returnType, RouteInfo $routeInfo): Type

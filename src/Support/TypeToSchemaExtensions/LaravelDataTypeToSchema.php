@@ -28,6 +28,7 @@ use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
@@ -72,12 +73,28 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     public function toResponse(Type $type): Response
     {
         /** @var ObjectType $type */
-        return Response::make(200)
+        $response = Response::make(200)
             ->setDescription('`'.$this->openApiContext->references->schemas->uniqueName($type->name).'`')
             ->setContent(
                 'application/json',
                 Schema::fromType($this->openApiTransformer->transform($type)),
             );
+
+        $response->setAttribute('laravelDataClass', $type->name);
+
+        return $response;
+    }
+
+    /**
+     * laravel-data answers a POST with 201 unless the class overrides calculateResponseStatus(), whose result is not known statically.
+     */
+    public static function responseStatus(string $className, string $method): int
+    {
+        $declaringClass = (new ReflectionMethod($className, 'calculateResponseStatus'))->getDeclaringClass()->getName();
+
+        $usesDefault = str_starts_with($declaringClass, 'Spatie\\LaravelData\\');
+
+        return $usesDefault && strtolower($method) === 'post' ? 201 : 200;
     }
 
     public function reference(ObjectType $type): Reference
