@@ -111,7 +111,8 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
 
-                $openApiType = self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
+                $openApiType = self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
+                    ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
                 $schema->addProperty($propertyName, $openApiType);
@@ -162,19 +163,88 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      *
      * A request reads its own names and rules, so it gets its own component next to the response one.
      */
-    public static function dataReference(string $className, TypeTransformer $transformer, Components $components, bool $input = false): Reference
+    public static function dataReference(string $className, TypeTransformer $transformer, Components $components, bool $input = false): OpenApiType
     {
-        $key = $input ? self::inputSchemaKey($className) : $className;
+        if (! $input) {
+            return $transformer->transform(new ObjectType($className));
+        }
 
-        $reference = $input
-            ? new Reference('schemas', $key, $components)
-            : ClassBasedReference::create('schemas', $className, $components);
+        $key = self::inputSchemaKey($className);
 
         if (! $components->hasSchema($key)) {
+            // Placeholder first, so a self-referencing class resolves to its own reference.
+            $components->addSchema($key, Schema::fromType(new OpenApiUnknownType));
             $components->addSchema($key, Schema::fromType(self::buildSchemaFromDataClass($className, $transformer, $components, $input)));
         }
 
-        return $reference;
+        return new Reference('schemas', $key, $components);
+    }
+
+    /**
+     * A collection property typed by laravel-data's own reading of it: `#[DataCollectionOf]`, `list<T>`, `Collection<int, T>`, `T[]`.
+     */
+    private static function resolveIterableType(
+        DataProperty $dataProperty,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        $type = $dataProperty->type;
+
+        $items = match (true) {
+            $type->kind->isDataCollectable() && $type->dataClass !== null => self::resolveDataClass($type->dataClass, $transformer, $components, $input),
+            $type->kind->isNonDataIteratable() && $type->iterableItemType !== null => self::resolveItemType($type->iterableItemType, $property, $transformer, $components, $input),
+            default => null,
+        };
+
+        if (! $items) {
+            return null;
+        }
+
+        $array = (new OpenApiArrayType)->setItems($items);
+
+        if ($type->isNullable) {
+            $array->nullable(true);
+        }
+
+        return $array;
+    }
+
+    private static function resolveItemType(
+        string $typeName,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        if ($primitive = self::resolvePrimitiveType($typeName)) {
+            return $primitive;
+        }
+
+        if (! class_exists($typeName) && ! interface_exists($typeName) && ! enum_exists($typeName)) {
+            return null;
+        }
+
+        return self::resolveClassType($typeName, $property, $transformer, $components, $input);
+    }
+
+    private static function resolveDataClass(
+        string $className,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): OpenApiType {
+        if ($transformer && $components) {
+            return self::dataReference($className, $transformer, $components, $input);
+        }
+
+        // Inline schemas cannot reference themselves.
+        if (isset(self::$buildingClasses[$className])) {
+            return new OpenApiObjectType;
+        }
+
+        return self::buildSchemaFromDataClass($className, $transformer, $components, $input);
     }
 
     /**
@@ -316,16 +386,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         // Nested Data classes
         if (is_subclass_of($className, Data::class)) {
-            // Self-referencing: return plain object to avoid infinite nesting
-            if (isset(self::$buildingClasses[$className])) {
-                return new OpenApiObjectType;
-            }
-
-            if ($transformer && $components) {
-                return self::dataReference($className, $transformer, $components, $input);
-            }
-
-            return self::buildSchemaFromDataClass($className, $transformer, $components, $input);
+            return self::resolveDataClass($className, $transformer, $components, $input);
         }
 
         // Date/time types
@@ -371,20 +432,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         $itemClassName = self::resolveClassName($itemType, $property);
 
         if ($itemClassName && is_subclass_of($itemClassName, Data::class)) {
-            // Self-referencing: return plain array to avoid infinite nesting
-            if (isset(self::$buildingClasses[$itemClassName])) {
-                return $arrayType;
-            }
-
-            if ($transformer && $components) {
-                $arrayType->setItems(self::dataReference($itemClassName, $transformer, $components, $input));
-
-                return $arrayType;
-            }
-
-            $arrayType->setItems(
-                self::buildSchemaFromDataClass($itemClassName, $transformer, $components, $input)
-            );
+            $arrayType->setItems(self::resolveDataClass($itemClassName, $transformer, $components, $input));
 
             return $arrayType;
         }

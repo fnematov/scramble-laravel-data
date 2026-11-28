@@ -3,7 +3,12 @@
 namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
 use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
+use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
@@ -39,8 +44,21 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             : 'body';
 
         $components = $this->openApiTransformer->getComponents();
+        $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);
+        $registered = $components->hasSchema($schemaName);
+
+        if (! $registered) {
+            // Placeholder first, so a self-referencing class resolves to its own reference.
+            $components->addSchema($schemaName, Schema::fromType(new UnknownType));
+        }
 
         $schema = LaravelDataTypeToSchema::buildSchemaFromDataClass($dataClassName, $this->openApiTransformer, $components, input: true);
+
+        if (! $registered) {
+            $in === 'body' || $this->references($schema, $schemaName)
+                ? $components->addSchema($schemaName, Schema::fromType($schema))
+                : $components->removeSchema($schemaName);
+        }
 
         $parameters = [];
 
@@ -55,18 +73,22 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             $parameters[] = $parameter;
         }
 
-        $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);
-
-        if ($in === 'body' && ! $components->hasSchema($schemaName)) {
-            $components->addSchema($schemaName, Schema::fromType($schema));
-        }
-
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $parameters,
             schemaName: $schemaName,
         );
 
         return $parameterExtractionResults;
+    }
+
+    private function references(Type $type, string $schemaName): bool
+    {
+        return match (true) {
+            $type instanceof Reference => $type->fullName === $schemaName,
+            $type instanceof ObjectType => collect($type->properties)->contains(fn (Type $property) => $this->references($property, $schemaName)),
+            $type instanceof ArrayType => $type->items instanceof Type && $this->references($type->items, $schemaName),
+            default => false,
+        };
     }
 
     private function getDataClassName(RouteInfo $routeInfo): ?string
