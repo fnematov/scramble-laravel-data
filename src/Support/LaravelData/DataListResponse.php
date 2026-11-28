@@ -12,6 +12,9 @@ use Spatie\LaravelData\Data;
  *
  * Returns a standardized format: { items: [...] }
  *
+ * @deprecated Return laravel-data's own `Data::collect()` (documented as its `{data, links, meta}` envelope)
+ *             or declare your envelope in `scramble.laravel_data.list_envelopes`. Removed in the next major.
+ *
  * @template T of Data
  */
 class DataListResponse implements Responsable

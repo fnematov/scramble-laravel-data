@@ -110,7 +110,11 @@ overrides `calculateResponseStatus()`. A top-level response is wrapped under the
 into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
 `{data, links, meta}` envelope; from a Laravel paginator, the paginator itself.
 
-### List and paginated responses (fork helpers)
+### List and paginated responses (fork helpers, deprecated)
+
+> **Deprecated.** These helpers answer a camelCase envelope laravel-data does not know. Return
+> `Data::collect($paginator, PaginatedDataCollection::class)` (laravel-data's `{data, links, meta}`, documented
+> above) or declare your own envelope (next section). The helpers keep working until the next major.
 
 Add the `HasPaginatedResponse` trait to a `Data` class to return documented collection responses:
 
