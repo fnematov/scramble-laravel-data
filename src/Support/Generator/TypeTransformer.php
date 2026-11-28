@@ -2,7 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Generator;
 
-use Carbon\CarbonInterface;
+use Fnematov\ScrambleLaravelData\Diagnostics\PhpDoc\Pd001RedundantTypeAnnotationDiagnostic;
 use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
@@ -26,9 +26,13 @@ use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType as InferObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType as InferUnknownType;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\PhpDoc\DeprecatedTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
@@ -40,6 +44,9 @@ use function DeepCopy\deep_copy;
  */
 class TypeTransformer
 {
+    /** @var array<string, OpenApiType> */
+    private array $cache = [];
+
     /** @var TypeToSchemaExtension[] */
     private array $typeToSchemaExtensions;
 
@@ -74,52 +81,149 @@ class TypeTransformer
         return $this->context->openApi->components;
     }
 
+    /**
+     * @param  callable(): (?OpenApiType)  $schemaFactory
+     */
+    public function getOrCreateSchemaReference(?Reference $reference, callable $schemaFactory): OpenApiType
+    {
+        if (! $reference) {
+            return $schemaFactory() ?: new UnknownType;
+        }
+
+        if ($this->context->references->schemas->has($reference->fullName)) {
+            return $this->context->references->schemas->add($reference->fullName, $reference);
+        }
+
+        $reference = $this->context->references->schemas->add($reference->fullName, $reference);
+
+        $this->getComponents()->addSchema($reference->fullName, Schema::fromType(new UnknownType));
+
+        $handledType = $schemaFactory();
+
+        if ($handledType) {
+            $this->getComponents()->addSchema($reference->fullName, Schema::fromType($handledType));
+        } else {
+            $this->getComponents()->removeSchema($reference->fullName);
+        }
+
+        return $reference;
+    }
+
     public function transform(Type $type): OpenApiType
     {
-        $openApiType = new UnknownType;
-
         if ($type instanceof TemplateType && $type->is) {
             $type = $type->is;
         }
+
+        $openApiType = $this->shouldCache($type)
+            ? $this->transformCached($type)
+            : $this->transformUncached($type);
+
+        return $this->applyTypeAttributes($openApiType, $type);
+    }
+
+    private function getCacheKey(Type $type): string
+    {
+        if ($type instanceof TemplateType && $type->is) {
+            $type = $type->is;
+        }
+
+        return $type::class.'|'.$type->toString();
+    }
+
+    private function shouldCache(Type $type): bool
+    {
+        $attributesHandledAfterCache = array_flip(['docNode', 'format', 'file', 'line']);
+
+        return ! array_diff_key($type->attributes(), $attributesHandledAfterCache)
+            && ! $type instanceof ArrayItemType_
+            && ! $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType
+            && ! $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType
+            && ! $type instanceof Union
+            && ! $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntersectionType
+            && ! $this->isJsonResourceType($type);
+    }
+
+    private function isJsonResourceType(Type $type): bool
+    {
+        return $type instanceof InferObjectType && $type->isInstanceOf(JsonResource::class);
+    }
+
+    private function transformCached(Type $type): OpenApiType
+    {
+        if ($type instanceof TemplateType && $type->is) {
+            $type = $type->is;
+        }
+
+        $key = $this->getCacheKey($type);
+
+        if (isset($this->cache[$key])) {
+            $openApiType = $this->cache[$key]->clone();
+            $this->registerReferences($openApiType);
+
+            return $openApiType;
+        }
+
+        $openApiType = $this->transformUncached($type);
+        $this->cache[$key] = $openApiType->clone();
+
+        return $openApiType;
+    }
+
+    private function registerReferences(OpenApiType $type): void
+    {
+        if ($type instanceof Reference) {
+            $this->context->references->schemas->add($type->fullName, $type);
+
+            return;
+        }
+
+        if ($type instanceof ArrayType) {
+            $this->registerReferences($type->items);
+
+            foreach ($type->prefixItems as $item) {
+                $this->registerReferences($item);
+            }
+
+            return;
+        }
+
+        if ($type instanceof ObjectType) {
+            foreach ($type->properties as $property) {
+                if ($property) {
+                    $this->registerReferences($property);
+                }
+            }
+
+            if ($type->additionalProperties) {
+                $this->registerReferences($type->additionalProperties);
+            }
+
+            return;
+        }
+
+        if ($type instanceof AnyOf || $type instanceof AllOf) {
+            foreach ($type->items as $item) {
+                $this->registerReferences($item);
+            }
+        }
+    }
+
+    private function transformUncached(Type $type): OpenApiType
+    {
+        if ($type instanceof TemplateType && $type->is) {
+            $type = $type->is;
+        }
+
+        $openApiType = new UnknownType;
 
         if (
             $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType
             && $type->isList
         ) {
-            $visibleItems = collect($type->items)->reject(fn (ArrayItemType_ $item) => $this->isHiddenArrayItem($item))->values()->all();
-            /** @see https://stackoverflow.com/questions/57464633/how-to-define-a-json-array-with-concrete-item-definition-for-every-index-i-e-a */
-            $openApiType = (new ArrayType)
-                ->setMin(count($visibleItems))
-                ->setMax(count($visibleItems))
-                ->setPrefixItems(
-                    array_map(
-                        fn ($item) => $this->transform($item->value),
-                        $visibleItems
-                    )
-                )
-                ->setAdditionalItems(false);
-        } elseif (
-            $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType
-            && ! $type->isList
-        ) {
-            $openApiType = new ObjectType;
-            $requiredKeys = [];
-
-            $props = collect($type->items)
-                ->reject(fn (ArrayItemType_ $item) => $this->isHiddenArrayItem($item))
-                ->mapWithKeys(function (ArrayItemType_ $item) use (&$requiredKeys) {
-                    if (! $item->isOptional) {
-                        $requiredKeys[] = $item->key;
-                    }
-
-                    return [
-                        (string) $item->key => $this->transform($item),
-                    ];
-                });
-
-            $openApiType->properties = $props->all();
-
-            $openApiType->setRequired($requiredKeys);
+            $openApiType = $this->transformListType($type);
+        } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType) {
+            $openApiType = $this->transformKeyedArrayType($type);
         } elseif (
             $type instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType
         ) {
@@ -132,9 +236,7 @@ class TypeTransformer
                     ->additionalProperties($this->transform($type->value));
             }
         } elseif ($type instanceof ArrayItemType_) {
-            $openApiType = $this->transform($type->value);
-
-            // @todo use PhpDocSchemaTransformer
+            $typeValue = clone $type->value;
 
             /** @var PhpDocNode|null $valueDocNode */
             $valueDocNode = $type->value->getAttribute('docNode');
@@ -148,12 +250,26 @@ class TypeTransformer
                 ]);
                 PhpDoc::addSummaryAttributes($docNode);
 
-                /** @var PhpDocNode $docNode */
+                $typeValue->setAttribute('docNode', $docNode);
+            }
+
+            $openApiType = $this->transform($typeValue);
+
+            // @todo use PhpDocSchemaTransformer
+
+            /** @var PhpDocNode|null $docNode */
+            $docNode = $typeValue->getAttribute('docNode');
+
+            if ($docNode) {
                 $varNode = array_values($docNode->getVarTagValues())[0] ?? null;
 
-                $openApiType = $varNode
-                    ? $this->transform(PhpDocTypeHelper::toType($varNode->type))
-                    : $openApiType;
+                if ($varNode) {
+                    $phpDocType = PhpDocTypeHelper::toType($varNode->type);
+
+                    $this->reportRedundantArrayItemPhpDoc($type, $phpDocType);
+
+                    $openApiType = $this->transform($phpDocType);
+                }
 
                 $commentDescription = trim($docNode->getAttribute('summary').' '.$docNode->getAttribute('description')); // @phpstan-ignore binaryOp.invalid, binaryOp.invalid
                 $varNodeDescription = $varNode && $varNode->description ? trim($varNode->description) : '';
@@ -220,21 +336,18 @@ class TypeTransformer
                 // In case $otherTypes consist just of null and there is string or integer literals, make type nullable
                 $otherTypesIsNullable = count($otherTypes) === 1 && collect($otherTypes)->contains(fn ($t) => $t instanceof \Fnematov\ScrambleLaravelData\Support\Type\NullType);
                 if ($otherTypesIsNullable && ($stringLiterals->count() || $integerLiterals->count())) {
-                    $items = array_map(function ($s) {
-                        $s->nullable(true);
-                        // Per JSON Schema type and enum are independent constraints.
-                        // When type allows null, enum must also include null or it will reject valid null values.
-                        if (count($s->enum) > 0) {
-                            $s->enum(array_merge($s->enum, [null]));
-                        }
-
-                        return $s;
-                    }, $literalSchemas);
+                    $items = array_map(fn ($s) => $s->nullable(true), $literalSchemas);
                 }
 
                 // Removing duplicated schemas before making a resulting AnyOf type.
                 $uniqueItems = collect($items)->unique(fn ($i) => json_encode($i->toArray()))->values()->all();
-                $openApiType = count($uniqueItems) === 1 ? $uniqueItems[0] : (new AnyOf)->setItems($uniqueItems);
+                $nonNullUniqueItems = array_values(array_filter($uniqueItems, fn ($i) => ! $i instanceof NullType));
+
+                if (count($uniqueItems) === 2 && count($nonNullUniqueItems) === 1) {
+                    $openApiType = $nonNullUniqueItems[0]->nullable(true);
+                } else {
+                    $openApiType = count($uniqueItems) === 1 ? $uniqueItems[0] : (new AnyOf)->setItems($uniqueItems);
+                }
             }
         } elseif ($type instanceof LiteralStringType) {
             $openApiType = (new StringType)->const($type->value);
@@ -265,11 +378,7 @@ class TypeTransformer
         } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\MixedType) {
             $openApiType = new MixedType;
         } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\ObjectType) {
-            if ($type->isInstanceOf(CarbonInterface::class)) {
-                $openApiType = (new StringType)->format('date-time');
-            } else {
-                $openApiType = new ObjectType;
-            }
+            $openApiType = new ObjectType;
         } elseif ($type instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntersectionType) {
             $openApiType = (new AllOf)->setItems(array_map(
                 fn ($t) => $this->transform($t),
@@ -281,6 +390,11 @@ class TypeTransformer
             $openApiType = $typeHandledByExtension;
         }
 
+        return $openApiType;
+    }
+
+    private function applyTypeAttributes(OpenApiType $openApiType, Type $type): OpenApiType
+    {
         if ($type->hasAttribute('format')) {
             $openApiType->format($type->getAttribute('format'));
         }
@@ -359,18 +473,31 @@ class TypeTransformer
                 );
         }
 
-        if ($docNode = $type->getAttribute('docNode')) {
+        if (
+            ($docNode = $type->getAttribute('docNode'))
+            && (
+                $docNode->getTagsByName('@description')
+                || $docNode->getTagsByName('@status')
+                || $docNode->getAttribute('hasBodyTag')
+            )
+        ) {
             /** @var PhpDocNode $docNode */
-            $description = (string) Str::of($docNode->getAttribute('summary') ?: '') // @phpstan-ignore argument.type
-                ->append("\n\n".($docNode->getAttribute('description') ?: '')) // @phpstan-ignore binaryOp.invalid
-                ->append("\n\n".$response->description)
-                ->trim();
-            $response->description($description);
+            $descriptionTag = array_values($docNode->getTagsByName('@description'))[0] ?? null;
+            $description = $descriptionTag
+                ? trim((string) $descriptionTag->value)
+                : (string) Str::of($docNode->getAttribute('summary') ?: '') // @phpstan-ignore argument.type
+                    ->append("\n\n".($docNode->getAttribute('description') ?: '')) // @phpstan-ignore binaryOp.invalid
+                    ->trim();
 
-            $code = (int) (array_values($docNode->getTagsByName('@status'))[0]->value->value ?? $response->code ?? 200);
-            $response->code = $code;
+            if ($descriptionTag || $description !== '') {
+                $response->setDescription(Str::replace('$0', $response->description, $description));
+            }
 
-            if ($varType = $docNode->getVarTagValues()[0]->type ?? null) {
+            if ($statusTag = array_values($docNode->getTagsByName('@status'))[0] ?? null) {
+                $response->code = (int) $statusTag->value->value;
+            }
+
+            if ($docNode->getAttribute('hasBodyTag') && ($varType = $docNode->getVarTagValues()[0]->type ?? null)) {
                 $type = PhpDocTypeHelper::toType($varType);
 
                 $typeResponse = $this->toResponse($type);
@@ -434,6 +561,173 @@ class TypeTransformer
         }
 
         return null;
+    }
+
+    private function reportRedundantArrayItemPhpDoc(ArrayItemType_ $item, Type $phpDocType): void
+    {
+        if (! $this->shouldReportRedundantPhpDocType($item->value, $phpDocType)) {
+            return;
+        }
+
+        $this->context->diagnostics->reportOnce(
+            Pd001RedundantTypeAnnotationDiagnostic::fromArrayItemType($item)
+        );
+    }
+
+    private function shouldReportRedundantPhpDocType(Type $inferred, Type $phpDoc): bool
+    {
+        if ($inferred instanceof TemplateType && $inferred->is) {
+            $inferred = $inferred->is;
+        }
+
+        if ($inferred instanceof InferUnknownType) {
+            return false;
+        }
+
+        return $phpDoc->isSame($inferred)
+            || $inferred->toString() === $phpDoc->toString()
+            || (
+                TypeHelper::countKnownTypes($phpDoc) === TypeHelper::countKnownTypes($inferred)
+                && $phpDoc->accepts($inferred)
+            );
+    }
+
+    private function transformListType(\Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType $type): ArrayType
+    {
+        $visibleItems = collect($type->items)
+            ->reject(fn (ArrayItemType_ $item) => $this->isHiddenArrayItem($item))
+            ->values();
+
+        $schema = (new ArrayType)
+            ->setPrefixItems($visibleItems->map(fn (ArrayItemType_ $item) => $this->transform($item->value))->all());
+
+        if ($type->unsealed instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType) {
+            $schema->setItems($this->transform($type->unsealed->value));
+            $minimumItems = $visibleItems->reject(fn (ArrayItemType_ $item) => $item->isOptional)->count();
+
+            return $minimumItems ? $schema->setMin($minimumItems) : $schema;
+        }
+
+        return $schema->setMin($visibleItems->count())->setMax($visibleItems->count());
+    }
+
+    private function transformKeyedArrayType(\Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType $type): OpenApiType
+    {
+        /** @var array<string, Type[]> $propertyTypes */
+        $propertyTypes = [];
+        $stringPropertyKeys = [];
+        $requiredKeys = [];
+        $additionalPropertiesTypes = $type->unsealed instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType
+            ? [$type->unsealed->value]
+            : [];
+        $nextNumericKey = null;
+        $hasUnknownNumericKeys = false;
+
+        foreach ($type->items as $item) {
+            $hidden = $this->isHiddenArrayItem($item);
+
+            if ($item->shouldUnpack) {
+                $this->applySpread($item, $hidden, $propertyTypes, $stringPropertyKeys, $additionalPropertiesTypes, $hasUnknownNumericKeys);
+
+                continue;
+            }
+
+            $key = $this->nextItemKey($item, $nextNumericKey, $hasUnknownNumericKeys);
+
+            if ($key === null) {
+                if (! $hidden) {
+                    $additionalPropertiesTypes[] = $item->value;
+                }
+
+                continue;
+            }
+
+            // Hidden items still consume numeric keys (above), then leave the schema.
+            if ($hidden) {
+                continue;
+            }
+
+            $key = (string) $key;
+            $propertyTypes[$key] = [$item];
+            if (! $item->isOptional) {
+                $requiredKeys[] = $key;
+            }
+            if (is_string($item->key)) {
+                $stringPropertyKeys[$key] = $key;
+            }
+        }
+
+        $openApiType = new ObjectType;
+        $openApiType->properties = array_map(
+            fn (array $types) => $this->transform(Union::wrap($types)),
+            $propertyTypes,
+        );
+        $openApiType->setRequired($requiredKeys);
+
+        if ($additionalPropertiesTypes) {
+            $openApiType->additionalProperties(
+                $this->transform(Union::wrap($additionalPropertiesTypes))
+            );
+        }
+
+        return $openApiType;
+    }
+
+    /**
+     * @param  array<string, Type[]>  $propertyTypes
+     * @param  array<string, string>  $stringPropertyKeys
+     * @param  Type[]  $additionalPropertiesTypes
+     */
+    private function applySpread(
+        ArrayItemType_ $item,
+        bool $hidden,
+        array &$propertyTypes,
+        array $stringPropertyKeys,
+        array &$additionalPropertiesTypes,
+        bool &$hasUnknownNumericKeys,
+    ): void {
+        $itemValue = $item->value instanceof TemplateType && $item->value->is
+            ? $item->value->is
+            : $item->value;
+        $spread = $itemValue instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType ? $itemValue : null;
+
+        $hasUnknownNumericKeys = $hasUnknownNumericKeys
+            || ! $spread?->key instanceof \Fnematov\ScrambleLaravelData\Support\Type\StringType;
+
+        if ($hidden) {
+            return;
+        }
+
+        $additionalPropertyType = $spread?->value ?? new \Fnematov\ScrambleLaravelData\Support\Type\MixedType;
+        $additionalPropertiesTypes[] = $additionalPropertyType;
+
+        if (! $spread?->key instanceof \Fnematov\ScrambleLaravelData\Support\Type\IntegerType) {
+            foreach ($stringPropertyKeys as $key) {
+                $propertyTypes[$key][] = $additionalPropertyType;
+            }
+        }
+    }
+
+    private function nextItemKey(ArrayItemType_ $item, ?int &$nextNumericKey, bool $hasUnknownNumericKeys): string|int|null
+    {
+        $key = $item->key;
+
+        if ($key === null) {
+            if ($item->keyType || $hasUnknownNumericKeys) {
+                return null;
+            }
+
+            $key = $nextNumericKey ?? 0;
+            $nextNumericKey = $key + 1;
+
+            return $key;
+        }
+
+        if (is_int($key) && ($nextNumericKey === null || $key >= $nextNumericKey)) {
+            $nextNumericKey = $key + 1;
+        }
+
+        return $key;
     }
 
     private function isHiddenArrayItem(ArrayItemType_ $item): bool

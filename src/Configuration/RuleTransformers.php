@@ -4,9 +4,12 @@ namespace Fnematov\ScrambleLaravelData\Configuration;
 
 use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
 use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\RuleTransformers\AcceptedRule;
 use Fnematov\ScrambleLaravelData\RuleTransformers\ConfirmedRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\DistinctRule;
 use Fnematov\ScrambleLaravelData\RuleTransformers\EnumRule;
 use Fnematov\ScrambleLaravelData\RuleTransformers\ExistsRule;
+use Fnematov\ScrambleLaravelData\RuleTransformers\FileRule;
 use Fnematov\ScrambleLaravelData\RuleTransformers\InRule;
 use Fnematov\ScrambleLaravelData\RuleTransformers\RegexRule;
 use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
@@ -81,9 +84,12 @@ class RuleTransformers
     public function all(): array
     {
         $base = $this->transformers ?: [
+            AcceptedRule::class,
             EnumRule::class,
             InRule::class,
+            FileRule::class,
             ConfirmedRule::class,
+            DistinctRule::class,
             ExistsRule::class,
             RegexRule::class,
         ];

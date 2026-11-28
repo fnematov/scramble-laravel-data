@@ -6,7 +6,7 @@ class StringType extends AbstractType
 {
     public function isSame(Type $type)
     {
-        return $type instanceof static;
+        return $type::class === static::class;
     }
 
     public function toString(): string
@@ -14,9 +14,9 @@ class StringType extends AbstractType
         return 'string';
     }
 
-    public function accepts(Type $otherType): bool
+    protected function acceptsAtomic(Type $otherType): bool
     {
-        return parent::accepts($otherType)
+        return parent::acceptsAtomic($otherType)
             || $otherType instanceof GenericClassStringType;
     }
 }

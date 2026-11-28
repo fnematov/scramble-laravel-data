@@ -24,7 +24,7 @@ class TypeWalker
             }
 
             $publicChildren = collect($type->nodes())
-                ->flatMap(fn ($node) => is_array($type->$node) ? array_values($type->$node) : [$type->$node]);
+                ->flatMap(fn ($node) => is_array($type->$node) ? array_values($type->$node) : ($type->$node ? [$type->$node] : []));
 
             foreach ($publicChildren as $child) {
                 if ($child && $foundType = $this->first($child, $lookup)) {
@@ -50,7 +50,7 @@ class TypeWalker
             }
 
             $publicChildren = collect($type->nodes())
-                ->flatMap(fn ($node) => is_array($type->$node) ? array_values($type->$node) : [$type->$node]);
+                ->flatMap(fn ($node) => is_array($type->$node) ? array_values($type->$node) : ($type->$node ? [$type->$node] : []));
 
             foreach ($publicChildren as $child) {
                 if ($child && $allFoundTypes = $this->findAll($child, $lookup)) {
@@ -81,15 +81,15 @@ class TypeWalker
                 continue;
             }
             if (! is_array($node)) {
-                $subject->$propertyWithNode = TypeHelper::unpackIfArray($this->replace($node, $replacer));
+                $subject->$propertyWithNode = $this->replace($node, $replacer);
             } else {
                 foreach ($node as $index => $item) {
-                    $subject->$propertyWithNode[$index] = TypeHelper::unpackIfArray($this->replace($item, $replacer));
+                    $subject->$propertyWithNode[$index] = $this->replace($item, $replacer);
                 }
             }
         }
 
-        return TypeHelper::unpackIfArray($subject);
+        return $subject;
     }
 
     /**
@@ -122,6 +122,8 @@ class TypeWalker
         }
 
         if ($subjectToMap !== $mappedSubject) { // type was changed during the mapping
+            $this->visitedNodesWeakMap->offsetSet($subject, $mappedSubject);
+
             return $mappedSubject;
         }
 
@@ -129,6 +131,9 @@ class TypeWalker
 
         foreach ($nodesNamesGetter($mappedSubject) as $propertyWithNode) {
             $node = $mappedSubject->$propertyWithNode;
+            if (! $node) {
+                continue;
+            }
             if (! is_array($node)) {
                 $mappedSubject->$propertyWithNode = $this->map($node, $cb, $nodesNamesGetter, $preserveAttributes);
             } else {
@@ -161,8 +166,11 @@ class TypeWalker
         $this->visitedNodesWeakMap->offsetSet($subject, $subject);
 
         foreach ($nodesNamesGetter($subject) as $propertyWithNode) {
-            /** @var Type[]|Type $node */
+            /** @var Type[]|Type|null $node */
             $node = $subject->$propertyWithNode;
+            if (! $node) {
+                continue;
+            }
             if (! is_array($node)) {
                 $this->walk($node, $cb, $nodesNamesGetter);
             } else {

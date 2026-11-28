@@ -2,6 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Generator\Combined;
 
+use Fnematov\ScrambleLaravelData\Support\Generator\Contracts\OpenApiSerializable;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use InvalidArgumentException;
@@ -17,19 +18,15 @@ class AllOf extends Type
         $this->items = [new StringType];
     }
 
-    public function toArray()
+    public function clone(): static
     {
-        $parentArray = parent::toArray();
+        $clone = parent::clone();
+        $clone->items = array_map(
+            fn (Type $item) => $item->clone(),
+            $clone->items,
+        );
 
-        unset($parentArray['type']);
-
-        return [
-            ...$parentArray,
-            'allOf' => array_map(
-                fn ($item) => $item->toArray(),
-                $this->items,
-            ),
-        ];
+        return $clone;
     }
 
     public function setItems($items)
@@ -41,5 +38,31 @@ class AllOf extends Type
         $this->items = $items;
 
         return $this;
+    }
+
+    public function serializeAs31(): mixed
+    {
+        return $this->serialize(parent::serializeAs31(), fn (OpenApiSerializable $item) => $item->serializeAs31());
+    }
+
+    public function serializeAs32(): mixed
+    {
+        return $this->serialize(parent::serializeAs32(), fn (OpenApiSerializable $item) => $item->serializeAs32());
+    }
+
+    /**
+     * @param  callable(OpenApiSerializable): mixed  $serializeItem
+     */
+    private function serialize(array $parentArray, callable $serializeItem): mixed
+    {
+        unset($parentArray['type']);
+
+        return [
+            ...$parentArray,
+            'allOf' => array_map(
+                $serializeItem,
+                $this->items,
+            ),
+        ];
     }
 }

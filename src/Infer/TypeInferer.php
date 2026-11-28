@@ -13,6 +13,8 @@ use Fnematov\ScrambleLaravelData\Infer\Handler\CreatesScope;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ExceptionInferringExtensions;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ExpressionTypeInferringExtensions;
 use Fnematov\ScrambleLaravelData\Infer\Handler\FunctionLikeHandler;
+use Fnematov\ScrambleLaravelData\Infer\Handler\IncrementDecrementHandler;
+use Fnematov\ScrambleLaravelData\Infer\Handler\MethodCallHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\PhpDocHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\PropertyHandler;
 use Fnematov\ScrambleLaravelData\Infer\Handler\ReturnHandler;
@@ -46,6 +48,8 @@ class TypeInferer extends NodeVisitorAbstract
         $this->handlers = [
             new FunctionLikeHandler,
             new AssignHandler,
+            new IncrementDecrementHandler,
+            new MethodCallHandler,
             new UnsetHandler,
             new ClassHandler,
             new PropertyHandler,

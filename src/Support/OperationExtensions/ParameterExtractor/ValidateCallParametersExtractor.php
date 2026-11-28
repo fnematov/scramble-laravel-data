@@ -2,6 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesEvaluator\NodeRulesEvaluator;
@@ -23,6 +24,7 @@ class ValidateCallParametersExtractor implements ParameterExtractor
     public function __construct(
         private PrettyPrinter $printer,
         private TypeTransformer $openApiTransformer,
+        private DiagnosticsCollector $diagnostics,
     ) {}
 
     public function handle(RouteInfo $routeInfo, array $parameterExtractionResults): array
@@ -43,7 +45,7 @@ class ValidateCallParametersExtractor implements ParameterExtractor
 
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $this->makeParameters(
-                rules: (new NodeRulesEvaluator($this->printer, $astNode, $validationRulesNode, $routeInfo->method, $routeInfo->className(), $routeInfo->getScope()))->handle(),
+                rules: (new NodeRulesEvaluator($this->printer, $astNode, $validationRulesNode, $routeInfo->method, $routeInfo->className(), $routeInfo->getScope(), $this->diagnostics, $routeInfo))->handle(),
                 typeTransformer: $this->openApiTransformer,
                 rulesDocsRetriever: new TypeBasedRulesDocumentationRetriever(
                     $routeInfo->getScope(),
@@ -97,12 +99,28 @@ class ValidateCallParametersExtractor implements ParameterExtractor
                     && count($node->args) >= 2
                     && $node->class instanceof Node\Name && is_a($node->class->toString(), \Illuminate\Support\Facades\Validator::class, true)
                     && $node->name instanceof Node\Identifier && $node->name->name === 'make'
-                    && $node->args[0]->value instanceof Node\Expr\MethodCall && is_a($this->getPossibleParamType($methodNode, $node->args[0]->value->var), Request::class, true)
+                    && $node->args[0]->value instanceof Node\Expr\MethodCall
+                    && ($requestVariable = $this->getMethodCallChainRoot($node->args[0]->value)) instanceof Node\Expr\Variable
+                    && is_a($this->getPossibleParamType($methodNode, $requestVariable), Request::class, true)
             );
             $validationRules = $callToValidate->args[1] ?? null;
         }
 
         return [$callToValidate, $validationRules];
+    }
+
+    /**
+     * Returns the expression a method call chain starts from: `$request` for `$request->json()->all()`.
+     */
+    private function getMethodCallChainRoot(Node\Expr\MethodCall $call): Node\Expr
+    {
+        $var = $call->var;
+
+        while ($var instanceof Node\Expr\MethodCall) {
+            $var = $var->var;
+        }
+
+        return $var;
     }
 
     private function getPossibleParamType(FunctionLike $methodNode, Node\Expr\Variable $node): ?string

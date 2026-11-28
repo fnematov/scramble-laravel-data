@@ -2,6 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Generator\SecuritySchemes;
 
+use Fnematov\ScrambleLaravelData\Support\Generator\Contracts\OpenApiSerializable;
 use Fnematov\ScrambleLaravelData\Support\Generator\SecurityScheme;
 
 class ApiKeySecurityScheme extends SecurityScheme
@@ -18,9 +19,22 @@ class ApiKeySecurityScheme extends SecurityScheme
         $this->name = $name;
     }
 
-    public function toArray()
+    public function serializeAs31(): mixed
     {
-        return array_merge(parent::toArray(), [
+        return $this->serialize(parent::serializeAs31(), fn (OpenApiSerializable $item) => $item->serializeAs31());
+    }
+
+    public function serializeAs32(): mixed
+    {
+        return $this->serialize(parent::serializeAs32(), fn (OpenApiSerializable $item) => $item->serializeAs32());
+    }
+
+    /**
+     * @param  callable(OpenApiSerializable): mixed  $serializeItem
+     */
+    private function serialize(array $parentArray, callable $serializeItem): mixed
+    {
+        return array_merge($parentArray, [
             'in' => $this->in,
             'name' => $this->name,
         ]);
