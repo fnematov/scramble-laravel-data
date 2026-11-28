@@ -212,6 +212,19 @@ return [
          * untyped; `fail` stops the export and names the property.
          */
         'unresolved_types' => 'allow',
+
+        /*
+         * Your own list response classes, documented from a static factory that names the item class:
+         *
+         * \App\Http\ListResponse::class => [
+         *     'factory' => 'of',
+         *     'data_arg' => 0,
+         *     'items_key' => 'data',
+         *     'meta_key' => 'meta',
+         *     'meta' => ['current_page' => 'int', 'total' => 'int', 'next_cursor' => '?string', 'totals' => '?template:1'],
+         * ],
+         */
+        'list_envelopes' => [],
     ],
 
     'middleware' => [

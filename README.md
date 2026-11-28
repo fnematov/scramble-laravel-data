@@ -153,6 +153,34 @@ public function all()
 `list()` documents and returns `{ "items": [...] }`. The item schema is a `$ref` to the `Data` class, so it
 is not inlined at every call site.
 
+### Your own list envelope
+
+An application that answers lists through its own class (`ListResponse::of(UserData::class, $paginator)`)
+declares its shape once and every endpoint returning it is documented with typed items:
+
+```php
+// config/scramble.php
+'laravel_data' => [
+    'list_envelopes' => [
+        \App\Http\ListResponse::class => [
+            'factory' => 'of',        // the static method naming the item class
+            'data_arg' => 0,          // the position of that class-string argument
+            'items_key' => 'data',
+            'meta_key' => 'meta',     // null: no meta object
+            'meta' => [
+                'current_page' => 'int',
+                'total' => 'int',
+                'next_cursor' => '?string',   // ? makes a value nullable, [] a list
+                'totals' => '?template:1',    // the second template type, from @return ListResponse<UserData, TotalsData>
+            ],
+        ],
+    ],
+],
+```
+
+The item class comes from the factory call or a `@return ListResponse<UserData>` annotation; a
+`template:N` meta value the type does not carry is left out.
+
 ### Property types Scramble now resolves
 
 - **Backed enums** — a `$ref` to the enum component, including arrays of enums (`Status[]`); any class that is

@@ -58,6 +58,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonApiResourceMethodRe
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonResourceExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonResponseMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\LaravelDataPaginatedInferExtension;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\ListEnvelopeInferExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ModelExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\PossibleExceptionInfer;
@@ -95,6 +96,7 @@ use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataListT
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataPaginatedTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LengthAwarePaginatorTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\ListEnvelopeTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PaginatedResourceResponseTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PaginatorTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PlainObjectToSchema;
@@ -217,6 +219,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     AfterEnumRuleDefinitionCreatedExtension::class,
                     AfterInRuleDefinitionCreatedExtension::class,
                     LaravelDataPaginatedInferExtension::class,
+                    ListEnvelopeInferExtension::class,
                 ]);
 
                 return array_merge(
@@ -306,6 +309,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     LaravelDataCollectionTypeToSchema::class,
                     LaravelDataListTypeToSchema::class,
                     LaravelDataPaginatedTypeToSchema::class,
+                    ListEnvelopeTypeToSchema::class,
                     VoidTypeToSchema::class,
                 ], $typesToSchemaExtensions),
                 exceptionToResponseExtensionsClasses: $parameters['exceptionToResponseExtensions'] ?? array_merge([
