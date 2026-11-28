@@ -5,7 +5,6 @@ namespace Fnematov\ScrambleLaravelData;
 use Fnematov\ScrambleLaravelData\Configuration\GeneratorConfigCollection;
 use Fnematov\ScrambleLaravelData\Configuration\InferConfig;
 use Fnematov\ScrambleLaravelData\Configuration\OperationTransformers;
-use Fnematov\ScrambleLaravelData\Configuration\ParametersExtractors;
 use Fnematov\ScrambleLaravelData\Console\Commands\AnalyzeDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\CacheDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ClearDocumentationCache;
@@ -72,8 +71,6 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\TransformsToResourceCol
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TranslationReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TypeTraceInfer;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ValidatorTypeInfer;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\LaravelDataRequestBodyNudgeExtractor;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\LaravelDataReturnTypeNudgeExtension;
 use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\QueryBuilderUsageNudgeExtension;
 use Fnematov\ScrambleLaravelData\Support\RouteProviders\RouteProvider;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
@@ -361,14 +358,11 @@ class ScrambleServiceProvider extends PackageServiceProvider
             return;
         }
 
+        // Laravel Data is documented by this package itself, so only Query Builder usage is nudged.
         Scramble::configure()
             ->withOperationTransformers([
-                LaravelDataReturnTypeNudgeExtension::class,
                 QueryBuilderUsageNudgeExtension::class,
-            ])
-            ->withParametersExtractors(function (ParametersExtractors $extractors) {
-                $extractors->append(LaravelDataRequestBodyNudgeExtractor::class);
-            });
+            ]);
     }
 
     private function registerRoutes(): void

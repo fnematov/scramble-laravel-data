@@ -15,13 +15,12 @@ it('records unique endpoints per signal', function () {
     $routeInfo = new RouteInfo(new Route('GET', 'users', ['uses' => 'UsersController@index']), 'GET');
     $otherRouteInfo = new RouteInfo(new Route('POST', 'users', ['uses' => 'UsersController@store']), 'POST');
 
-    $collector->record(ProNudgeSignal::LaravelDataReturn, $routeInfo);
-    $collector->record(ProNudgeSignal::LaravelDataReturn, $routeInfo);
-    $collector->record(ProNudgeSignal::LaravelDataReturn, $otherRouteInfo);
     $collector->record(ProNudgeSignal::QueryBuilder, $routeInfo);
+    $collector->record(ProNudgeSignal::QueryBuilder, $routeInfo);
+    $collector->record(ProNudgeSignal::QueryBuilder, $otherRouteInfo);
 
     expect($collector->message())->toBe([
-        'title' => '1 endpoint uses Spatie Query Builder, and 2 endpoints return Laravel Data objects',
+        'title' => '2 endpoints use Spatie Query Builder',
         'description' => 'Scramble PRO will document these endpoints accurately.',
     ]);
 });
