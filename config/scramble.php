@@ -197,6 +197,23 @@ return [
      */
     'flatten_deep_query_parameters' => true,
 
+    /*
+     * How Laravel Data properties the export cannot describe exactly are handled.
+     */
+    'laravel_data' => [
+        /*
+         * `array<string, T>`: `object` documents a JSON object of T (`additionalProperties`); `fail` stops the
+         * export, since PHP serialises an empty map as `[]`, not `{}`.
+         */
+        'text_keyed_maps' => 'object',
+
+        /*
+         * A property whose type cannot be read (`mixed`, a union of several value types): `allow` documents it
+         * untyped; `fail` stops the export and names the property.
+         */
+        'unresolved_types' => 'allow',
+    ],
+
     'middleware' => [
         'web',
         RestrictedDocsAccess::class,

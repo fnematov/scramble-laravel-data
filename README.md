@@ -165,6 +165,12 @@ is not inlined at every call site.
 - **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
+- **Maps keyed by text** — `array<string, T>` becomes `{type: object, additionalProperties: T}`; set
+  `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
+- **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
+  with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
+  cannot type stops the export with its class and name instead of being documented untyped
 
 ### Fabric viewer, self-hosted
 
