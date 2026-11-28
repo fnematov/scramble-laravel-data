@@ -198,6 +198,15 @@ return [
     'flatten_deep_query_parameters' => true,
 
     /*
+     * Describers for what a middleware adds to every route it runs on (route, controller and group
+     * middleware alike), keyed by the middleware's class or alias; each implements
+     * \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber and gets the middleware's parameters.
+     *
+     * \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+     */
+    'middleware_describers' => [],
+
+    /*
      * Error responses in your application's own shape. With a classifier (an
      * \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier) every exception it classifies becomes the
      * response component `components.responses.<code>`, whose body is `envelope`: a class implementing

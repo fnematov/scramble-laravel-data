@@ -280,6 +280,33 @@ that component. An exception the classifier returns `null` for keeps Scramble's 
 `'unclassified' => 'omit'` is left out. An extension adding responses of its own uses
 `$operation->addResponseOnce($response)`, which skips a response the operation already has.
 
+### Middleware describers
+
+A middleware that reads a header or can answer on its own (an idempotency guard, a lock, a stage gate) is
+described once and applies to every route it runs on — set on the route, the controller or a group:
+
+```php
+// config/scramble.php
+'middleware_describers' => [
+    \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+    'locked' => \App\OpenApi\LockedDescriber::class,   // an alias works too
+],
+```
+
+```php
+final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber
+{
+    public function describe(Operation $operation, RouteInfo $routeInfo, array $parameters): void
+    {
+        // `locked:3,minutes` → ['3', 'minutes']
+        $operation->addResponseOnce(Response::json(423, 'Locked', new StringType));
+    }
+}
+```
+
+A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
+`Infer` in its constructor.
+
 ## Documentation
 
 Everything not listed above behaves exactly like upstream Scramble, whose full documentation lives at
