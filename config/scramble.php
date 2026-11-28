@@ -207,6 +207,15 @@ return [
     'middleware_describers' => [],
 
     /*
+     * Describers for what a controller argument of a class brings to the operation (a header it reads, the
+     * responses it fails with), keyed by the argument's class; each implements
+     * \Fnematov\ScrambleLaravelData\Contracts\ArgumentDescriber. A subclass of the key matches too.
+     *
+     * \App\Http\ExpectedVersion::class => \App\OpenApi\ExpectedVersionDescriber::class,
+     */
+    'argument_describers' => [],
+
+    /*
      * Error responses in your application's own shape. With a classifier (an
      * \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier) every exception it classifies becomes the
      * response component `components.responses.<code>`, whose body is `envelope`: a class implementing

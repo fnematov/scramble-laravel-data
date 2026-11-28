@@ -2,6 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
+use Fnematov\ScrambleLaravelData\Contracts\ArgumentDescriber;
 use Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber;
 use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
 use Fnematov\ScrambleLaravelData\GeneratorConfig;
@@ -11,14 +12,22 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Routing\Router;
+use ReflectionNamedType;
 
 /**
  * Runs the describers registered in `scramble.middleware_describers` for the middleware a route runs
- * through: its own, its controller's and its groups', resolved the way the router resolves them.
+ * through (its own, its controller's and its groups', resolved the way the router resolves them) and in
+ * `scramble.argument_describers` for the controller arguments of a registered class.
  */
 class DescribersExtension extends OperationExtension
 {
     public function handle(Operation $operation, RouteInfo $routeInfo): void
+    {
+        $this->describeMiddleware($operation, $routeInfo);
+        $this->describeArguments($operation, $routeInfo);
+    }
+
+    private function describeMiddleware(Operation $operation, RouteInfo $routeInfo): void
     {
         $describers = $this->setting('middleware_describers');
 
@@ -41,15 +50,44 @@ class DescribersExtension extends OperationExtension
                 $target = $aliases[$key] ?? $key;
 
                 if (is_string($target) && is_a($class, $target, true)) {
-                    $this->describer($describerClass)?->describe($operation, $routeInfo, $parameters);
+                    $this->make($describerClass, MiddlewareDescriber::class)?->describe($operation, $routeInfo, $parameters);
                 }
             }
         }
     }
 
-    private function describer(string $class): ?MiddlewareDescriber
+    private function describeArguments(Operation $operation, RouteInfo $routeInfo): void
     {
-        if (! is_a($class, MiddlewareDescriber::class, true)) {
+        $describers = $this->setting('argument_describers');
+
+        if ($describers === []) {
+            return;
+        }
+
+        foreach ($routeInfo->reflectionAction()?->getParameters() ?? [] as $parameter) {
+            $type = $parameter->getType();
+
+            if (! $type instanceof ReflectionNamedType || $type->isBuiltin()) {
+                continue;
+            }
+
+            foreach ($describers as $argumentClass => $describerClass) {
+                if (is_a($type->getName(), $argumentClass, true)) {
+                    $this->make($describerClass, ArgumentDescriber::class)?->describe($operation, $routeInfo, $parameter);
+                }
+            }
+        }
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $contract
+     * @return T|null
+     */
+    private function make(string $class, string $contract): ?object
+    {
+        if (! is_a($class, $contract, true)) {
             return null;
         }
 
@@ -61,7 +99,7 @@ class DescribersExtension extends OperationExtension
     }
 
     /**
-     * @return array<string, class-string>
+     * @return array<string, string>
      */
     private function setting(string $key): array
     {

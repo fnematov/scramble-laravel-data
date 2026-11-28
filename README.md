@@ -304,6 +304,20 @@ final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\M
 }
 ```
 
+### Argument describers
+
+The same for a controller argument of a class — an `ExpectedVersion` that reads `If-Match`, a list
+definition that reads `filter[…]` and `sort`:
+
+```php
+'argument_describers' => [
+    \App\Http\ExpectedVersion::class => \App\OpenApi\ExpectedVersionDescriber::class,
+],
+```
+
+The describer (`Contracts\ArgumentDescriber`) gets the operation, the route and the `ReflectionParameter`;
+an argument whose class extends the key matches too.
+
 A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
 `Infer` in its constructor.
 
