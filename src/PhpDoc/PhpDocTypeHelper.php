@@ -156,6 +156,7 @@ class PhpDocTypeHelper
                 $literal = $type->constExpr->value;
 
                 return self::parseHexLiteralType($literal)
+                    ?? self::parseDecimalLiteralType($literal)
                     ?? new LiteralIntegerType(self::parseIntegerLiteral($literal));
             }
 
@@ -320,6 +321,21 @@ class PhpDocTypeHelper
         };
 
         return $isNegative ? -(int) $value : (int) $value;
+    }
+
+    /**
+     * phpdoc-parser 2.4+ hands every integer literal over in decimal, and `(int)` saturates one beyond the int range
+     * to PHP_INT_MAX instead of rejecting it.
+     */
+    private static function parseDecimalLiteralType(string $literal): ?IntegerType
+    {
+        if (! preg_match('/^[+-]?(0|[1-9][0-9]*)$/', $literal)) {
+            return null;
+        }
+
+        $value = filter_var(ltrim($literal, '+'), FILTER_VALIDATE_INT);
+
+        return $value === false ? new IntegerType : new LiteralIntegerType($value);
     }
 
     private static function parseHexLiteralType(string $literal): ?IntegerType
