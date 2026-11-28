@@ -26,7 +26,7 @@ jobs:
             testbench: 11.*
           - php: 8.2
             laravel: 12.*
-            phpdoc-parser: 1.*
+            phpdoc-parser: '^1.10'
             stability: prefer-lowest
             testbench: 10.*
         exclude:
