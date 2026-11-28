@@ -40,7 +40,7 @@ class LaravelDataCollectionTypeToSchema extends TypeToSchemaExtension
     public function toSchema(Type $type): OpenApiType
     {
         $items = (new OpenApiArrayType)->setItems(
-            $this->openApiTransformer->transform(new ObjectType($this->itemClass($type))),
+            $this->openApiTransformer->transform(new ObjectType($this->itemClass($type) ?? Data::class)),
         );
 
         if ($type->isInstanceOf(DataCollection::class)) {
@@ -49,7 +49,7 @@ class LaravelDataCollectionTypeToSchema extends TypeToSchemaExtension
 
         return self::paginatedEnvelope(
             $items,
-            config('data.wrap') ?: 'data',
+            LaravelDataTypeToSchema::globalWrapKey() ?? 'data',
             $type->isInstanceOf(CursorPaginatedDataCollection::class),
         );
     }
@@ -62,12 +62,12 @@ class LaravelDataCollectionTypeToSchema extends TypeToSchemaExtension
         $schema = $this->toSchema($type);
 
         // A DataCollection is wrapped by the global key only; a paginated one carries its key inside the envelope.
-        if ($type->isInstanceOf(DataCollection::class) && ($wrapKey = config('data.wrap'))) {
+        if ($type->isInstanceOf(DataCollection::class) && ($wrapKey = LaravelDataTypeToSchema::globalWrapKey())) {
             $schema = (new OpenApiObjectType)->addProperty($wrapKey, $schema)->setRequired([$wrapKey]);
         }
 
         return Response::make(200)
-            ->setDescription('Collection of `'.class_basename($this->itemClass($type)).'`')
+            ->setDescription('Collection of `'.class_basename($this->itemClass($type) ?? Data::class).'`')
             ->setContent('application/json', Schema::fromType($schema));
     }
 

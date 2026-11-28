@@ -97,7 +97,7 @@ class ResponseExtension extends OperationExtension
     {
         $dataClass = $response instanceof Response ? $response->getAttribute('laravelDataClass') : null;
 
-        if ($dataClass && $response->code === 200) {
+        if (is_string($dataClass) && $response->code === 200) {
             $response->code = LaravelDataTypeToSchema::responseStatus($dataClass, $routeInfo->method);
         }
 

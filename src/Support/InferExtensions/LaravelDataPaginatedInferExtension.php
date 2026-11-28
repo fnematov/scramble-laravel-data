@@ -84,7 +84,7 @@ class LaravelDataPaginatedInferExtension implements MethodReturnTypeExtension, S
 
         // Handle UserData::collect($items, $into)
         if ($event->name === 'collect' && is_a($callee, Data::class, true)) {
-            return $this->collectReturnType($callee, $event->getArg('items', 0), $event->getArg('into', 1));
+            return $this->collectReturnType(is_string($callee) ? $callee : $callee::class, $event->getArg('items', 0), $event->getArg('into', 1));
         }
 
         // Handle DataPaginatedResponse::from(UserData::class, $paginator)

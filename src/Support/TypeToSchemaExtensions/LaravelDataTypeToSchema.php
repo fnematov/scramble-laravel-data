@@ -26,6 +26,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use ReflectionClass;
@@ -99,17 +100,25 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      */
     public static function wrapKey(string $className): ?string
     {
-        if (method_exists($className, 'defaultWrap')) {
+        if (class_exists($className) && method_exists($className, 'defaultWrap')) {
             try {
-                return (new ReflectionClass($className))->newInstanceWithoutConstructor()->defaultWrap() ?: null;
+                $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
+                $key = method_exists($instance, 'defaultWrap') ? $instance->defaultWrap() : null;
             } catch (\Throwable) {
                 return null;
             }
+
+            return is_string($key) && $key !== '' ? $key : null;
         }
 
-        $globalKey = config('data.wrap');
+        return self::globalWrapKey();
+    }
 
-        return is_string($globalKey) && $globalKey !== '' ? $globalKey : null;
+    public static function globalWrapKey(): ?string
+    {
+        $key = config('data.wrap');
+
+        return is_string($key) && $key !== '' ? $key : null;
     }
 
     /**
@@ -139,7 +148,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         bool $input = false,
     ): OpenApiObjectType {
         // Prevent infinite recursion for self-referencing Data classes
-        if (isset(self::$buildingClasses[$className])) {
+        if (isset(self::$buildingClasses[$className]) || ! class_exists($className)) {
             return new OpenApiObjectType;
         }
 
@@ -191,7 +200,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     /**
      * The rules laravel-data validates a request with: attributes, inferred rules and rules(), keyed by input name.
      *
-     * @return array<string, mixed>|null null when rules() cannot run without a real request
+     * @return array<string, array<int, ValidationRule|string>|string>|null null when rules() cannot run without a real request
      */
     private static function validationRules(string $className): ?array
     {
@@ -205,9 +214,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     /**
      * The type rules are dropped once the property's own type is known: `array` would erase the item type.
      *
+     * @param  array<int, ValidationRule|string>|string  $rules
      * @return array{OpenApiType, bool}
      */
-    private static function applyRules(mixed $rules, OpenApiType $type, TypeTransformer $transformer): array
+    private static function applyRules(array|string $rules, OpenApiType $type, TypeTransformer $transformer): array
     {
         $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules($rules);
 
@@ -298,7 +308,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         $paginated = $cursor || in_array($type->kind, [DataTypeKind::DataPaginatedCollection, DataTypeKind::DataPaginator], true);
 
         $schema = $paginated && ! $input
-            ? LaravelDataCollectionTypeToSchema::paginatedEnvelope($array, config('data.wrap') ?: 'data', $cursor)
+            ? LaravelDataCollectionTypeToSchema::paginatedEnvelope($array, self::globalWrapKey() ?? 'data', $cursor)
             : $array;
 
         if ($type->isNullable) {
@@ -349,7 +359,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      */
     public static function inputSchemaKey(string $className): string
     {
-        $schemaName = ((new ReflectionClass($className))->getAttributes(SchemaName::class)[0] ?? null)?->newInstance();
+        $schemaName = class_exists($className)
+            ? ((new ReflectionClass($className))->getAttributes(SchemaName::class)[0] ?? null)?->newInstance()
+            : null;
 
         if ($schemaName) {
             return $schemaName->input ?? $schemaName->name.'Request';

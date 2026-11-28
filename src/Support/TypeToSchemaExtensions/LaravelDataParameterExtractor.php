@@ -85,12 +85,23 @@ class LaravelDataParameterExtractor implements ParameterExtractor
 
     private function references(Type $type, string $schemaName): bool
     {
-        return match (true) {
-            $type instanceof Reference => $type->fullName === $schemaName,
-            $type instanceof ObjectType => collect($type->properties)->contains(fn (Type $property) => $this->references($property, $schemaName)),
-            $type instanceof ArrayType => $type->items instanceof Type && $this->references($type->items, $schemaName),
-            default => false,
-        };
+        if ($type instanceof Reference) {
+            return $type->fullName === $schemaName;
+        }
+
+        if ($type instanceof ArrayType) {
+            return $this->references($type->items, $schemaName);
+        }
+
+        if ($type instanceof ObjectType) {
+            foreach ($type->properties as $property) {
+                if ($property && $this->references($property, $schemaName)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function getDataClassName(RouteInfo $routeInfo): ?string
