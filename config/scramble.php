@@ -74,6 +74,14 @@ return [
          * `integrity` to null to load an asset without it.
          */
         'assets' => [
+            /*
+             * `local` serves the Fabric build shipped with the package, published with
+             * `php artisan vendor:publish --tag=scramble-fabric-assets --force` and loaded with its SRI hash;
+             * `cdn` loads upstream's unversioned preview build instead.
+             */
+            'fabric' => [
+                'source' => 'local',
+            ],
             // 'elements' => [
             //     'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
             //     'style' => ['url' => '/vendor/elements/styles.min.css', 'integrity' => 'sha384-…'],

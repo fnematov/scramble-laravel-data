@@ -166,6 +166,30 @@ is not inlined at every call site.
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
 
+### Fabric viewer, self-hosted
+
+The Fabric renderer (`'renderer' => 'fabric'`) loads a copy of upstream's Fabric build shipped with this
+package (`resources/dist/fabric/`, hashes in its `manifest.json`), with its SRI hash, instead of the
+unversioned preview build on `fabric-preview.pages.dev`. Publish it once, and again after every update:
+
+```shell
+php artisan vendor:publish --tag=scramble-fabric-assets --force
+```
+
+or let Composer do it:
+
+```json
+"scripts": {
+    "post-update-cmd": [
+        "@php artisan vendor:publish --tag=scramble-fabric-assets --force"
+    ]
+}
+```
+
+The file lands in `public/vendor/scramble/fabric/`; its name carries the first eight hex digits of its
+SHA-256, so a new build never hits a stale browser cache. Until it is published the docs page says so.
+Set `scramble.ui.assets.fabric.source` to `cdn` to load the preview build instead.
+
 ### Docs page under a Content-Security-Policy
 
 The docs views load their files with subresource integrity and can put a nonce on their inline scripts:

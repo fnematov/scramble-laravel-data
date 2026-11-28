@@ -27,6 +27,52 @@ class DocsAssets
         ],
     ];
 
+    public const FABRIC_CDN = 'https://main.fabric-preview.pages.dev/fabric.js';
+
+    public const FABRIC_PUBLIC_DIRECTORY = 'vendor/scramble/fabric';
+
+    public static function fabricDistPath(): string
+    {
+        return dirname(__DIR__, 2).'/resources/dist/fabric';
+    }
+
+    /**
+     * @return array{file: string, integrity: string}
+     */
+    public static function fabricManifest(): array
+    {
+        /** @var array{file: string, integrity: string} */
+        return json_decode((string) file_get_contents(self::fabricDistPath().'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The Fabric bundle: the copy shipped with the package and published to the public directory
+     * (`ui.assets.fabric.source` = `local`, the default), or upstream's unversioned preview build (`cdn`).
+     *
+     * @return array{url: string, integrity: ?string, published: bool}
+     */
+    public static function fabric(GeneratorConfig $config): array
+    {
+        $configured = $config->get('ui.assets.fabric.script');
+
+        if (is_array($configured)) {
+            return [...self::asset($config, 'fabric', 'script'), 'published' => true];
+        }
+
+        if ($config->get('ui.assets.fabric.source', 'local') === 'cdn') {
+            return ['url' => self::FABRIC_CDN, 'integrity' => null, 'published' => true];
+        }
+
+        $manifest = self::fabricManifest();
+        $path = self::FABRIC_PUBLIC_DIRECTORY.'/'.$manifest['file'];
+
+        return [
+            'url' => asset($path),
+            'integrity' => $manifest['integrity'],
+            'published' => is_file(public_path($path)),
+        ];
+    }
+
     public static function nonce(GeneratorConfig $config): ?string
     {
         $resolver = $config->get('ui.csp_nonce');

@@ -24,6 +24,7 @@ use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\Infer\Scope\LazyShallowReflectionIndex;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
 use Fnematov\ScrambleLaravelData\Support\DevTools;
+use Fnematov\ScrambleLaravelData\Support\DocsAssets;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthenticationExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthorizationExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\HttpExceptionToResponseExtension;
@@ -320,6 +321,10 @@ class ScrambleServiceProvider extends PackageServiceProvider
 
     public function bootingPackage()
     {
+        $this->publishes([
+            DocsAssets::fabricDistPath() => public_path(DocsAssets::FABRIC_PUBLIC_DIRECTORY),
+        ], 'scramble-fabric-assets');
+
         Scramble::configure()
             ->useConfig(config('scramble'))
             ->withOperationTransformers(function (OperationTransformers $transformers) {
