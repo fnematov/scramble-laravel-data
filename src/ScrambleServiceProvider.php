@@ -91,6 +91,7 @@ use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiPaginated
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiResourceResponseToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiResourceTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonResourceTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataCollectionTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataListTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataPaginatedTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
@@ -302,6 +303,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     JsonApiPaginatedResourceResponseToSchemaExtension::class,
                     CarbonInterfaceToSchema::class,
                     LaravelDataTypeToSchema::class,
+                    LaravelDataCollectionTypeToSchema::class,
                     LaravelDataListTypeToSchema::class,
                     LaravelDataPaginatedTypeToSchema::class,
                     VoidTypeToSchema::class,

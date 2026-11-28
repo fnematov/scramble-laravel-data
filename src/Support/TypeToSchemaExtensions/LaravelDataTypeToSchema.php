@@ -36,6 +36,7 @@ use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
+use Spatie\LaravelData\Enums\DataTypeKind;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\DataConfig;
@@ -244,11 +245,18 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
         $array = (new OpenApiArrayType)->setItems($items);
 
+        $cursor = in_array($type->kind, [DataTypeKind::DataCursorPaginatedCollection, DataTypeKind::DataCursorPaginator], true);
+        $paginated = $cursor || in_array($type->kind, [DataTypeKind::DataPaginatedCollection, DataTypeKind::DataPaginator], true);
+
+        $schema = $paginated && ! $input
+            ? LaravelDataCollectionTypeToSchema::paginatedEnvelope($array, config('data.wrap') ?: 'data', $cursor)
+            : $array;
+
         if ($type->isNullable) {
-            $array->nullable(true);
+            $schema->nullable(true);
         }
 
-        return $array;
+        return $schema;
     }
 
     private static function resolveItemType(
