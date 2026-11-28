@@ -216,6 +216,21 @@ return [
     'argument_describers' => [],
 
     /*
+     * Parameters every operation takes and headers every response carries, written as arrays so the config
+     * stays cacheable. A parameter the operation already documents is kept.
+     *
+     * 'global_parameters' => [
+     *     ['name' => 'Accept-Language', 'in' => 'header', 'schema' => ['type' => 'string', 'enum' => ['en', 'fr']]],
+     * ],
+     * 'global_response_headers' => [
+     *     'X-Request-Id' => ['description' => 'Correlation id.', 'required' => true, 'schema' => ['type' => 'string']],
+     * ],
+     */
+    'global_parameters' => [],
+
+    'global_response_headers' => [],
+
+    /*
      * Error responses in your application's own shape. With a classifier (an
      * \Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier) every exception it classifies becomes the
      * response component `components.responses.<code>`, whose body is `envelope`: a class implementing

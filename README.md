@@ -318,6 +318,22 @@ definition that reads `filter[…]` and `sort`:
 The describer (`Contracts\ArgumentDescriber`) gets the operation, the route and the `ReflectionParameter`;
 an argument whose class extends the key matches too.
 
+### Global parameters and response headers
+
+A header every endpoint reads (`Accept-Language`) or every response carries (`X-Request-Id`) is declared
+once; referenced response components get the header too:
+
+```php
+'global_parameters' => [
+    ['name' => 'Accept-Language', 'in' => 'header', 'description' => '…', 'schema' => ['type' => 'string', 'enum' => ['en', 'fr']]],
+],
+'global_response_headers' => [
+    'X-Request-Id' => ['description' => 'Correlation id.', 'required' => true, 'schema' => ['type' => 'string', 'format' => 'uuid']],
+],
+```
+
+A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
+
 A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
 `Infer` in its constructor.
 
