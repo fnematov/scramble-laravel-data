@@ -113,12 +113,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
                 $openApiType = self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
+                $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
                 $schema->addProperty($propertyName, $openApiType);
 
                 if (
                     $propertyType
                     && ! $propertyType->allowsNull()
-                    && ! $property->hasDefaultValue()
+                    && ! $dataProperty->hasDefaultValue
                     && ! $dataProperty->type->isOptional
                     && $dataProperty->type->lazyType === null
                 ) {
@@ -134,6 +135,26 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         } finally {
             unset(self::$buildingClasses[$className]);
         }
+    }
+
+    /**
+     * laravel-data reads a promoted property's default from the constructor parameter, which reflection on the property misses.
+     */
+    private static function applyDefaultValue(DataProperty $dataProperty, OpenApiType $openApiType): OpenApiType
+    {
+        if (! $dataProperty->hasDefaultValue || $openApiType instanceof Reference) {
+            return $openApiType;
+        }
+
+        $default = $dataProperty->defaultValue instanceof BackedEnum
+            ? $dataProperty->defaultValue->value
+            : $dataProperty->defaultValue;
+
+        if (is_scalar($default) || is_array($default)) {
+            $openApiType->default($default);
+        }
+
+        return $openApiType;
     }
 
     /**
