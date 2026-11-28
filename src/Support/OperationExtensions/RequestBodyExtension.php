@@ -78,7 +78,11 @@ class RequestBodyExtension implements OperationTransformer
             return;
         }
 
-        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY)) {
+        // A DELETE keeps a body when an extractor put parameters there explicitly, as laravel-data does.
+        $deleteWithBody = $operation->method === 'delete'
+            && collect($allParams)->contains(fn (Parameter $p) => $p->in === 'body');
+
+        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY) && ! $deleteWithBody) {
             $operation->addParameters($this->prepareQueryParams($allParams));
 
             return;
