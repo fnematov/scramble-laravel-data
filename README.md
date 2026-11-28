@@ -318,6 +318,9 @@ definition that reads `filter[…]` and `sort`:
 The describer (`Contracts\ArgumentDescriber`) gets the operation, the route and the `ReflectionParameter`;
 an argument whose class extends the key matches too.
 
+A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
+`Infer` in its constructor.
+
 ### Global parameters and response headers
 
 A header every endpoint reads (`Accept-Language`) or every response carries (`X-Request-Id`) is declared
@@ -334,8 +337,14 @@ once; referenced response components get the header too:
 
 A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
 
-A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
-`Infer` in its constructor.
+### Typed schema builders
+
+The generator's fluent builders declare what they return, and two shortcuts build the common shapes:
+
+```php
+ObjectType::make(['id' => new IntegerType, 'name' => new StringType], required: ['id']);
+Response::json(422, 'Validation failed', $envelope);
+```
 
 ## Documentation
 
