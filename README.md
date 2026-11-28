@@ -166,6 +166,28 @@ is not inlined at every call site.
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
 
+### Docs page under a Content-Security-Policy
+
+The docs views load their files with subresource integrity and can put a nonce on their inline scripts:
+
+```php
+// config/scramble.php
+'ui' => [
+    // a literal, or a callable / invokable class receiving the request
+    'csp_nonce' => [\App\Http\Middleware\ContentSecurityPolicy::class, 'nonce'],
+
+    // override a viewer's file; a key left out keeps the pinned default
+    'assets' => [
+        'elements' => [
+            'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
+        ],
+    ],
+],
+```
+
+Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
+the config cacheable (`php artisan config:cache`), a closure does not.
+
 ## Documentation
 
 Everything not listed above behaves exactly like upstream Scramble, whose full documentation lives at

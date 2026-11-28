@@ -60,6 +60,25 @@ return [
 
     'ui' => [
         'title' => null,
+
+        /*
+         * The nonce of the docs pages' inline scripts, for a Content-Security-Policy with `'nonce-…'`.
+         * A literal, or a callable / invokable class receiving the request:
+         * `[\App\Http\Middleware\ContentSecurityPolicy::class, 'nonce']`.
+         */
+        'csp_nonce' => null,
+
+        /*
+         * The files a viewer loads, each `['url' => …, 'integrity' => 'sha384-…']`. A key left out keeps
+         * the package default (Elements 8.4.2 from unpkg, pinned with subresource integrity); set
+         * `integrity` to null to load an asset without it.
+         */
+        'assets' => [
+            // 'elements' => [
+            //     'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
+            //     'style' => ['url' => '/vendor/elements/styles.min.css', 'integrity' => 'sha384-…'],
+            // ],
+        ],
     ],
 
     /*
