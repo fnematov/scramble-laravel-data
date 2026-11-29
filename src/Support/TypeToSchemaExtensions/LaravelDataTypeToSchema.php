@@ -665,11 +665,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ?Components $components,
         bool $input,
     ): ?OpenApiType {
-        $members = array_values(array_filter(
+        $isMarker = fn (TypeNode $member) => $member instanceof IdentifierTypeNode && self::isMarkerType(ltrim($member->name, '\\'));
+        $members = array_values(array_filter($node->types, fn (TypeNode $member) => ! $isMarker($member)));
+        $nullable = (bool) array_filter(
             $node->types,
-            fn (TypeNode $member) => ! ($member instanceof IdentifierTypeNode && $member->name === 'null'),
-        ));
-        $nullable = count($members) !== count($node->types);
+            fn (TypeNode $member) => $member instanceof IdentifierTypeNode && $member->name === 'null',
+        );
+
+        if ($members === []) {
+            return null;
+        }
 
         $schemas = [];
 
