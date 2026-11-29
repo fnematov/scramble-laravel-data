@@ -3,10 +3,10 @@
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Spatie\LaravelData\Data;
 
-it('does not require a promoted property with a default value', function () {
+it('requires a defaulted property in the response, which always sends it', function () {
     $schema = generateForRoute(fn () => RouteFacade::get('api/defaults/show', [DefaultValueTest_Controller::class, 'show']))['components']['schemas']['DefaultValueTest_PageData'];
 
-    expect($schema['required'])->toBe(['query']);
+    expect($schema['required'])->toBe(['query', 'perPage', 'fullName']);
 });
 
 it('documents the default value of a promoted property', function () {

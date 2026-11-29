@@ -6,6 +6,8 @@ use BackedEnum;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
+use Fnematov\ScrambleLaravelData\Diagnostics\GenericDiagnostic;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
@@ -29,6 +31,7 @@ use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use LogicException;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprIntegerNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
@@ -100,6 +103,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             ->setContent('application/json', Schema::fromType($schema));
 
         $response->setAttribute('laravelDataClass', $type->name);
+        $response->setAttribute('laravelDataPartials', $type->name);
 
         return $response;
     }
@@ -166,9 +170,15 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         try {
             $schema = new OpenApiObjectType;
             $required = [];
-            $rules = $input && $transformer ? self::validationRules($className) : null;
+            $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
+            $defaultIncludes = $input ? [] : self::defaultIncludes($className);
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
+                // laravel-data never reads a computed property from the request, nor sends a hidden one.
+                if ($input ? $dataProperty->computed : $dataProperty->hidden) {
+                    continue;
+                }
+
                 $property = new ReflectionProperty($className, $dataProperty->name);
 
                 $propertyName = self::mappedName($dataProperty, $input);
@@ -181,11 +191,18 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
 
-                $isRequired = $propertyType
-                    && ! $propertyType->allowsNull()
-                    && ! $dataProperty->hasDefaultValue
-                    && ! $dataProperty->type->isOptional
-                    && $dataProperty->type->lazyType === null;
+                $isRequired = $input
+                    ? $propertyType
+                        && ! $propertyType->allowsNull()
+                        && ! $dataProperty->hasDefaultValue
+                        && ! $dataProperty->type->isOptional
+                        && $dataProperty->type->lazyType === null
+                    : ! $dataProperty->type->isOptional
+                        && ($dataProperty->type->lazyType === null || in_array($dataProperty->name, $defaultIncludes, true));
+
+                if (! $input && $dataProperty->computed && ! $openApiType instanceof Reference) {
+                    $openApiType->readOnly();
+                }
 
                 if ($transformer && $rules !== null && array_key_exists($propertyName, $rules)) {
                     [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer);
@@ -209,15 +226,56 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     }
 
     /**
+     * The lazy properties a Data always sends: the plain names `includeProperties()` returns, read off an
+     * uninitialised instance; a conditional include (a closure) or one that reads state is left optional.
+     *
+     * @return list<string>
+     */
+    private static function defaultIncludes(string $className): array
+    {
+        if (! class_exists($className) || ! method_exists($className, 'includeProperties')) {
+            return [];
+        }
+
+        try {
+            $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
+            $includes = (new \ReflectionMethod($instance, 'includeProperties'))->invoke($instance);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $names = [];
+
+        foreach (is_array($includes) ? $includes : [] as $key => $value) {
+            $name = match (true) {
+                is_int($key) && is_string($value) => $value,
+                is_string($key) && $value === true => $key,
+                default => null,
+            };
+
+            if ($name !== null) {
+                $names[] = Str::before($name, '.');
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
      * The rules laravel-data validates a request with: attributes, inferred rules and rules(), keyed by input name.
      *
      * @return array<string, array<int, ValidationRule|string>|string>|null null when rules() cannot run without a real request
      */
-    private static function validationRules(string $className): ?array
+    private static function validationRules(string $className, TypeTransformer $transformer): ?array
     {
         try {
             return $className::getValidationRules([]);
-        } catch (\Throwable) {
+        } catch (\Throwable $exception) {
+            $transformer->context->diagnostics->reportOnce(new GenericDiagnostic(
+                DiagnosticSeverity::Warning,
+                "{$className}: the validation rules could not be resolved without a request ({$exception->getMessage()}); the request schema follows the property types only.",
+            ));
+
             return null;
         }
     }

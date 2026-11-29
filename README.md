@@ -69,14 +69,18 @@ public function store(CreateUserData $data): UserData
 }
 ```
 
-A response property is marked **required** unless its type allows `null`, it is `Optional` or `Lazy`, or it
-declares a default value (a promoted constructor default included, written to the schema as `default`).
-`Optional` and `Lazy` are dropped from the union, so `string|Optional` is documented as a `string`.
+A response schema marks **required** every key the `Data` always sends: a nullable or defaulted property is
+required (and nullable), an `Optional` one is not, and a `Lazy` one is required only when the class includes
+it by default (a plain name or `true` in `includeProperties()`). A `#[Hidden]` property is left out of the
+response, a `#[Computed]` one is `readOnly` there and left out of the request. A request property is
+required unless its type allows `null`, it is `Optional` or `Lazy`, or it declares a default value (a
+promoted constructor default included, written to the schema as `default`). `Optional` and `Lazy` are
+dropped from the union, so `string|Optional` is documented as a `string`.
 
 A request schema follows the rules laravel-data validates with — the validation attributes, the rules it
 infers from the types and `rules()`, merged the way laravel-data merges them — so `required`, `sometimes`,
 `max:5` and the like reach the schema. When `rules()` cannot run without a real request, the schema falls
-back to the property types. Only one schema is produced: Scramble's form-request path stands down for a
+back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
 `Data` class.
 
 ### Validation attributes become schema constraints
@@ -102,11 +106,21 @@ A `Data` returned from a `POST` route is documented as `201 Created`, as laravel
 overrides `calculateResponseStatus()`. A top-level response is wrapped under the class's `defaultWrap()` key, or
 `config('data.wrap')`; nested `Data` is never wrapped.
 
+A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
+`include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
+`allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
+returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
+cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
+
 `Data::collect()` is documented from its arguments: into `DataCollection` or from an array, an array of items;
 into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
 `{data, links, meta}` envelope; from a Laravel paginator, the paginator itself.
 
-### List and paginated responses (fork helpers)
+### List and paginated responses (fork helpers, deprecated)
+
+> **Deprecated.** These helpers answer a camelCase envelope laravel-data does not know. Return
+> `Data::collect($paginator, PaginatedDataCollection::class)` (laravel-data's `{data, links, meta}`, documented
+> above) or declare your own envelope (next section). The helpers keep working until the next major.
 
 Add the `HasPaginatedResponse` trait to a `Data` class to return documented collection responses:
 

@@ -66,9 +66,13 @@ class LaravelDataCollectionTypeToSchema extends TypeToSchemaExtension
             $schema = (new OpenApiObjectType)->addProperty($wrapKey, $schema)->setRequired([$wrapKey]);
         }
 
-        return Response::make(200)
+        $response = Response::make(200)
             ->setDescription('Collection of `'.class_basename($this->itemClass($type) ?? Data::class).'`')
             ->setContent('application/json', Schema::fromType($schema));
+
+        $response->setAttribute('laravelDataPartials', $this->itemClass($type));
+
+        return $response;
     }
 
     public static function paginatedEnvelope(OpenApiArrayType $items, string $dataKey, bool $cursor): OpenApiObjectType
