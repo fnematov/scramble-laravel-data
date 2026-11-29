@@ -177,6 +177,15 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return new OpenApiObjectType;
         }
 
+        if ($input && PropertyDocs::rebuildsInput($className)) {
+            $transformer?->context->diagnostics->report(new GenericDiagnostic(
+                DiagnosticSeverity::Warning,
+                "{$className} rebuilds its input in prepareForPipeline(), so its request fields are not its properties and are left undocumented; document the request body explicitly.",
+            ));
+
+            return new OpenApiObjectType;
+        }
+
         self::$buildingClasses[$className] = true;
 
         try {

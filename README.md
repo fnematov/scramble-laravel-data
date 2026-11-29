@@ -83,7 +83,9 @@ A request schema follows the rules laravel-data validates with — the validatio
 infers from the types and `rules()`, merged the way laravel-data merges them — so `required`, `sometimes`,
 `max:5` and the like reach the schema. When `rules()` cannot run without a real request, the schema falls
 back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
-`Data` class.
+`Data` class. A `Data` that rebuilds its input in `prepareForPipeline()` reads request fields that are not its
+properties, so its request schema is left untyped with a warning — document that body explicitly; its response
+schema is typed as usual.
 
 ### Validation attributes become schema constraints
 
