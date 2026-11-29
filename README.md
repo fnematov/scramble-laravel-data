@@ -531,6 +531,13 @@ each, and exits 1 when anything was removed:
 `scramble.diff.append_only_paths` lists paths no agreed line may name (`components.schemas.ErrorCode`). Exit 2 when
 a document is not a JSON object or an agreed line cannot be honoured.
 
+An operation's response that is a `$ref` to `components.responses.<name>` is read as that component's body in both
+documents: a referenced response and the inline one that replaces it when a second response joins its status
+compare by content, headers and extensions, so a code dropped from an `x-error-codes` list is a removal and a
+reference turned inline is not. `scramble.diff.prose_extensions` names `x-*` keys read as prose (endpoint
+documentation), and `scramble.diff.ticket_pattern` is what an agreed line's ticket must match
+(`'/^[A-Z][A-Z0-9]*-\d+$/'` for a Jira key; any non-blank word by default).
+
 ### Relative server URLs
 
 With `'servers_relative' => true` a server given without a scheme and host, the default one built from

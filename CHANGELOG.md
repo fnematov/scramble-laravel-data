@@ -4,6 +4,7 @@ All notable changes to `scramble` will be documented in this file.
 
 ## Unreleased
 
+- `scramble:diff` reads a `$ref` to `components.responses` as that component's body in both documents (a referenced response turned inline at a shared status is not a removal, a dropped `x-error-codes` entry is), and takes `diff.prose_extensions` (`x-*` keys read as prose) and `diff.ticket_pattern`.
 - Responses that share a status keep their `x-*` extensions when merged: lists join without repeats (`x-error-codes`), maps keep every key, a scalar keeps the first value.
 
 - `#[ResponseStatus]` on a Data class or controller method and `scramble.laravel_data.status_resolver` set the status of a Data response (e.g. 202).

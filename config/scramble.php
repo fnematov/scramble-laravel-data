@@ -354,6 +354,12 @@ return [
     'diff' => [
         // Paths an agreed-removals line may never name, nor anything beneath them (an error-code enum, say).
         'append_only_paths' => [],
+
+        // `x-*` keys read as prose (endpoint documentation), not as contract paths.
+        'prose_extensions' => [],
+
+        // What an agreed line's ticket must match, e.g. '/^[A-Z][A-Z0-9]*-\d+$/' for a Jira key.
+        'ticket_pattern' => '/^\S+$/',
     ],
 
     'relations' => [
