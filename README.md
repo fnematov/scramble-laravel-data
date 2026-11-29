@@ -106,6 +106,12 @@ A `Data` returned from a `POST` route is documented as `201 Created`, as laravel
 overrides `calculateResponseStatus()`. A top-level response is wrapped under the class's `defaultWrap()` key, or
 `config('data.wrap')`; nested `Data` is never wrapped.
 
+A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
+`include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
+`allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
+returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
+cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
+
 `Data::collect()` is documented from its arguments: into `DataCollection` or from an array, an array of items;
 into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
 `{data, links, meta}` envelope; from a Laravel paginator, the paginator itself.

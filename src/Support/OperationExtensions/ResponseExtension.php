@@ -11,6 +11,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
 use Fnematov\ScrambleLaravelData\Support\Generator\Header;
 use Fnematov\ScrambleLaravelData\Support\Generator\Link;
 use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
@@ -22,6 +23,8 @@ use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
 use Illuminate\Support\Collection;
 use ReflectionAttribute;
+use Spatie\LaravelData\Support\DataConfig;
+use Spatie\LaravelData\Support\Partials\PartialType;
 
 class ResponseExtension extends OperationExtension
 {
@@ -41,6 +44,53 @@ class ResponseExtension extends OperationExtension
             }
 
             $operation->addResponse($response);
+        }
+
+        $this->addLaravelDataPartials($operation, $responses);
+    }
+
+    /**
+     * The include/exclude/only/except query parameters laravel-data reads for the response Data, as it allows them.
+     *
+     * @param  Collection<int, Response|Reference>  $responses
+     */
+    private function addLaravelDataPartials(Operation $operation, Collection $responses): void
+    {
+        $dataClasses = $responses
+            ->map(fn ($response) => $response instanceof Response ? $response->getAttribute('laravelDataPartials') : null)
+            ->filter(fn ($class) => is_string($class) && class_exists($class))
+            ->unique();
+
+        $className = $dataClasses->first();
+
+        if ($dataClasses->count() !== 1 || ! is_string($className)) {
+            return;
+        }
+
+        $dataClass = app(DataConfig::class)->getDataClass($className);
+        $existing = array_map(fn ($parameter) => $parameter instanceof Parameter ? $parameter->name : null, $operation->parameters);
+
+        foreach (PartialType::cases() as $partialType) {
+            $allowed = $partialType->getAllowedPartials($dataClass);
+            $name = $partialType->getRequestParameterName();
+
+            if ($allowed === [] || in_array($name, $existing, true)) {
+                continue;
+            }
+
+            $items = new OpenApiTypes\StringType;
+
+            if ($allowed !== null && ! in_array('*', $allowed, true)) {
+                $items->enum(array_values($allowed));
+            }
+
+            $operation->addParameters([
+                Parameter::make($name, 'query')
+                    ->description("Comma-separated lazy properties to {$partialType->getVerb()} in the response.")
+                    ->setSchema(Schema::fromType((new OpenApiTypes\ArrayType)->setItems($items)))
+                    ->setStyle('form')
+                    ->setExplode(false),
+            ]);
         }
     }
 

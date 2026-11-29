@@ -103,6 +103,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             ->setContent('application/json', Schema::fromType($schema));
 
         $response->setAttribute('laravelDataClass', $type->name);
+        $response->setAttribute('laravelDataPartials', $type->name);
 
         return $response;
     }
