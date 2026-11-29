@@ -27,7 +27,8 @@ it('renders a relations panel when the document has relations', function () {
     expect($html)
         ->toContain('<aside id="scramble-relations"')
         ->toContain('<style nonce="n0nce">#scramble-relations')
-        ->toContain('scrambleRelationsPanel(');
+        ->toContain('scrambleRelationsPanel(')
+        ->toContain("link.href = '#operations/' + encodeURIComponent(entry.operationId)");
 });
 
 it('renders no relations panel for a document without relations', function () {

@@ -56,7 +56,7 @@
 
                         if (entry.operationId) {
                             const link = document.createElement('a');
-                            link.href = '#/operations/' + encodeURIComponent(entry.operationId);
+                            link.href = '#operations/' + encodeURIComponent(entry.operationId);
                             link.textContent = entry.operationId;
                             row.append(key === 'input_from' ? '← ' : '', link);
                         }

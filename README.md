@@ -376,7 +376,9 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
   `{operationId, path}`; a field of a shared component lists the sources of every operation that uses it;
 - an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
-  `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
+  anchor — `#/operations/<operationId>` for Stoplight Elements, `#operations/<operationId>` when
+  `scramble.renderer` is `fabric` (the Fabric relations panel uses the same) — for viewers that render neither
+  (`scramble.relations.markdown`).
 
 `php artisan scramble:export --arazzo=api.arazzo.json` also writes the declared flows as an
 [Arazzo 1.0](https://spec.openapis.org/arazzo/latest.html) document over the exported OpenAPI file: every

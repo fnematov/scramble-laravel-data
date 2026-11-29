@@ -73,6 +73,14 @@ it('adds a Markdown section for viewers that do not render x-relations', functio
         ->toContain("**Next**\n\n- [`orders.approve`](#/operations/orders.approve) — Send the order for approval.");
 });
 
+it('links operations in the Markdown section by the anchor Fabric routes to when Fabric renders the docs', function () {
+    config()->set('scramble.renderer', 'fabric');
+
+    expect(declaredRelationsTestOperation(declaredRelationsTestSpec(), '/rel/orders', 'post')['description'])
+        ->toContain("\n- `company_id` ← [`companies.index`](#operations/companies.index) `data[].id`")
+        ->not->toContain('(#/operations/');
+});
+
 it('reads relations from a configured provider', function () {
     config()->set('scramble.relations.providers', [DeclaredRelationsTest_Provider::class]);
 
