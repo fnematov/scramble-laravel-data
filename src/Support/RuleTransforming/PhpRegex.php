@@ -23,9 +23,13 @@ final class PhpRegex
      */
     public static function toPattern(string $regex): array
     {
-        if (! [$body, $modifiers] = self::split($regex)) {
+        $parts = self::split($regex);
+
+        if ($parts === null) {
             return ['pattern' => null, 'problem' => "the regex {$regex} has no PHP delimiters; the pattern is left out"];
         }
+
+        [$body, $modifiers] = $parts;
 
         foreach (self::UNSUPPORTED as $token) {
             if (str_contains($body, $token)) {

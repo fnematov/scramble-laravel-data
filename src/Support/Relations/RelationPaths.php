@@ -103,7 +103,11 @@ class RelationPaths
 
         $body = $this->resolve($operation->requestBodyObject);
 
-        foreach ($body instanceof RequestBodyObject ? array_keys($body->content) : [] as $mediaType) {
+        if (! $body instanceof RequestBodyObject) {
+            return $targets;
+        }
+
+        foreach (array_keys($body->content) as $mediaType) {
             $node = $this->locate($this->mediaSchema($body->getContent($mediaType)), $field === '' ? [] : explode('.', $field));
 
             if ($node !== null && ! in_array($node, $targets, true)) {

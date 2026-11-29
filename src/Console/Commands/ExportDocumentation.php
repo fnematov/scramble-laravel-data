@@ -131,7 +131,9 @@ class ExportDocumentation extends Command
             $path = preg_replace('/(\.[^.\/]+)?$/', "-{$api}$1", $path, 1) ?? $path;
         }
 
-        if (! $arazzo = ArazzoDocument::fromOpenApi(json_decode((string) json_encode($openApi), true), $sourceUrl)) {
+        $serialized = json_decode((string) json_encode($openApi), true);
+
+        if (! is_array($serialized) || ! $arazzo = ArazzoDocument::fromOpenApi($serialized, $sourceUrl)) {
             $this->components->warn('No declared flow (#[Next]) to export as Arazzo workflows.');
 
             return;

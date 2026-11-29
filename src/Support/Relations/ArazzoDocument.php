@@ -15,7 +15,7 @@ final class ArazzoDocument
     private const SOURCE = 'api';
 
     /**
-     * @param  array<string, mixed>  $openApi
+     * @param  array<mixed>  $openApi
      * @return array<string, mixed>|null null when the document declares no flow
      */
     public static function fromOpenApi(array $openApi, string $sourceUrl): ?array
@@ -57,8 +57,8 @@ final class ArazzoDocument
     }
 
     /**
-     * @param  array<string, mixed>  $openApi
-     * @return array{array<string, list<array{operationId: string, why: ?string, parameters: array<string, mixed>}>>, array<string, array{path: string, parameters: list<array<string, mixed>>}>}
+     * @param  array<mixed>  $openApi
+     * @return array{array<string, list<array{operationId: string, why: ?string, parameters: array<mixed>}>>, array<string, array{path: string, parameters: list<array<mixed>>}>}
      */
     private static function edges(array $openApi): array
     {
@@ -76,7 +76,9 @@ final class ArazzoDocument
                     'parameters' => array_values(array_filter(is_array($operation['parameters'] ?? null) ? $operation['parameters'] : [], 'is_array')),
                 ];
 
-                foreach (is_array($operation['x-relations']['next'] ?? null) ? $operation['x-relations']['next'] : [] as $next) {
+                $relations = is_array($operation['x-relations'] ?? null) ? $operation['x-relations'] : [];
+
+                foreach (is_array($relations['next'] ?? null) ? $relations['next'] : [] as $next) {
                     if (is_array($next) && is_string($next['operationId'] ?? null) && empty($next['inferred'])) {
                         $edges[$id][] = [
                             'operationId' => $next['operationId'],
@@ -92,7 +94,7 @@ final class ArazzoDocument
     }
 
     /**
-     * @param  array<string, list<array{operationId: string, why: ?string, parameters: array<string, mixed>}>>  $edges
+     * @param  array<string, list<array{operationId: string, why: ?string, parameters: array<mixed>}>>  $edges
      * @param  list<string>  $chain
      * @return list<list<string>>
      */
@@ -111,8 +113,8 @@ final class ArazzoDocument
 
     /**
      * @param  list<string>  $chain
-     * @param  array<string, list<array{operationId: string, why: ?string, parameters: array<string, mixed>}>>  $edges
-     * @param  array<string, array{path: string, parameters: list<array<string, mixed>>}>  $operations
+     * @param  array<string, list<array{operationId: string, why: ?string, parameters: array<mixed>}>>  $edges
+     * @param  array<string, array{path: string, parameters: list<array<mixed>>}>  $operations
      * @return array<string, mixed>
      */
     private static function workflow(array $chain, array $edges, array $operations): array
@@ -161,8 +163,8 @@ final class ArazzoDocument
     }
 
     /**
-     * @param  list<array{operationId: string, why: ?string, parameters: array<string, mixed>}>  $edges
-     * @return array{operationId: string, why: ?string, parameters: array<string, mixed>}
+     * @param  list<array{operationId: string, why: ?string, parameters: array<mixed>}>  $edges
+     * @return array{operationId: string, why: ?string, parameters: array<mixed>}
      */
     private static function edge(array $edges, string $to): array
     {
@@ -176,7 +178,7 @@ final class ArazzoDocument
     }
 
     /**
-     * @param  array{path: string, parameters: list<array<string, mixed>>}|null  $operation
+     * @param  array{path: string, parameters: list<array<mixed>>}|null  $operation
      */
     private static function location(?array $operation, string $name): string
     {

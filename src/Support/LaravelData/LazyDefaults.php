@@ -32,7 +32,7 @@ final class LazyDefaults
         /** @var array<string, bool> $verdicts */
         $verdicts = [];
 
-        foreach (self::constructions($className) as $construction) {
+        foreach (self::constructions(new ReflectionClass($className)) as $construction) {
             foreach ($construction->getArgs() as $position => $arg) {
                 $name = $arg->name?->toString() ?? $parameters[$position] ?? null;
 
@@ -46,21 +46,23 @@ final class LazyDefaults
     }
 
     /**
+     * @param  ReflectionClass<object>  $class
      * @return list<Expr\New_>
      */
-    private static function constructions(string $className): array
+    private static function constructions(ReflectionClass $class): array
     {
+        $className = $class->getName();
         $constructions = [];
 
-        foreach ((new ReflectionClass($className))->getMethods() as $method) {
+        foreach ($class->getMethods() as $method) {
             if ($method->getDeclaringClass()->getName() !== $className || $method->isAbstract() || $method->getName() === '__construct') {
                 continue;
             }
 
             foreach (self::methodNews($className, $method) as $new) {
-                $class = $new->class instanceof Node\Name ? $new->class->toString() : null;
+                $created = $new->class instanceof Node\Name ? $new->class->toString() : null;
 
-                if (in_array($class, ['self', 'static', $className], true)) {
+                if (in_array($created, ['self', 'static', $className], true)) {
                     $constructions[] = $new;
                 }
             }

@@ -95,7 +95,7 @@ class QueryBuilderParametersExtension extends OperationExtension
         foreach ($allowedMethods as $method) {
             $exception = self::INVALID_QUERY_EXCEPTIONS[$method] ?? null;
 
-            if ($exception === null || ! class_exists($exception)) {
+            if ($exception === null) {
                 continue;
             }
 

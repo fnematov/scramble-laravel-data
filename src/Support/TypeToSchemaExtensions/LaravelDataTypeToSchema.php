@@ -240,7 +240,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $schema->setDescription($summary);
             }
 
-            if (! $input && config('scramble.laravel_data.examples', true) && SchemaExample::exists($example = SchemaExample::of($schema))) {
+            if (! $input && config('scramble.laravel_data.examples', true) && ($example = SchemaExample::forComponent($schema)) !== null) {
                 $schema->examples([$example]);
             }
 

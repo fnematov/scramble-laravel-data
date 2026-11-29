@@ -64,6 +64,18 @@ final class SchemaExample
         };
     }
 
+    /**
+     * The example of a Data component: an object of its properties' examples, or null when none can be built.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function forComponent(ObjectType $type): ?array
+    {
+        $example = self::ofObject($type, []);
+
+        return is_array($example) ? $example : null;
+    }
+
     public static function exists(mixed $example): bool
     {
         return $example !== self::NONE;
@@ -121,7 +133,10 @@ final class SchemaExample
      */
     private static function ofFirst(AnyOf|OneOf $type, array $visiting): mixed
     {
-        foreach (is_array($type->items) ? $type->items : [] as $item) {
+        /** @var array<mixed> $items */
+        $items = $type->items;
+
+        foreach ($items as $item) {
             if ($item instanceof Type && self::exists($example = self::of($item, $visiting))) {
                 return $example;
             }
@@ -132,13 +147,14 @@ final class SchemaExample
 
     /**
      * @param  list<string>  $visiting
+     * @return array<string, mixed>|string
      */
-    private static function ofObject(ObjectType $type, array $visiting): mixed
+    private static function ofObject(ObjectType $type, array $visiting): array|string
     {
         $example = [];
 
         foreach ($type->properties as $name => $property) {
-            if ($property instanceof Type && self::exists($value = self::of($property, $visiting))) {
+            if ($property !== null && self::exists($value = self::of($property, $visiting))) {
                 $example[$name] = $value;
             }
         }
@@ -147,7 +163,8 @@ final class SchemaExample
             $example['key'] = $value;
         }
 
-        return $example === [] && $type->properties !== [] ? self::NONE : (object) $example;
+        // An empty object would serialise as a list.
+        return $example === [] ? self::NONE : $example;
     }
 
     /**
@@ -155,7 +172,7 @@ final class SchemaExample
      */
     private static function ofArray(ArrayType $type, array $visiting): mixed
     {
-        $items = $type->items instanceof Type ? self::of($type->items, $visiting) : self::NONE;
+        $items = self::of($type->items, $visiting);
 
         return self::exists($items) ? [$items] : [];
     }
