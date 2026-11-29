@@ -56,6 +56,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
+use Spatie\LaravelData\Attributes\FromRouteParameter;
 use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -196,7 +197,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $schema = new OpenApiObjectType;
             $required = [];
             $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
-            $defaultIncludes = $input ? [] : [...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)];
+            $excluded = $input ? [] : self::permanentPartials($className, 'excludeProperties');
+            $defaultIncludes = $input ? [] : array_diff([...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)], $excluded);
+            $only = $input ? [] : self::permanentPartials($className, 'onlyProperties');
+            $except = $input ? [] : self::permanentPartials($className, 'exceptProperties');
+            $hiddenLazy = ! $input && config('scramble.laravel_data.default_lazy', 'optional') === 'hidden'
+                ? array_values(array_diff(LazyDefaults::defaultLazy($className), $defaultIncludes))
+                : [];
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 // laravel-data never reads a computed property from the request, nor sends a hidden one.
@@ -204,7 +211,24 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                     continue;
                 }
 
+                $names = [$dataProperty->name, self::mappedName($dataProperty, false)];
+
+                if (array_intersect($names, $except) || ($only !== [] && ! in_array('*', $only, true) && ! array_intersect($names, $only))) {
+                    continue;
+                }
+
+                // A default lazy no factory includes and no request may include is never sent.
+                if (in_array($dataProperty->name, $hiddenLazy, true) && ! self::requestIncludable($className, $dataProperty->name)) {
+                    continue;
+                }
+
                 $property = new ReflectionProperty($className, $dataProperty->name);
+                $fromRoute = $input ? self::routeParameterSource($property) : null;
+
+                // A value laravel-data always takes from the route is no request field.
+                if ($fromRoute?->shouldBeReplacedWhenPresentInPayload()) {
+                    continue;
+                }
 
                 $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
@@ -236,7 +260,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
                 $schema->addProperty($propertyName, $openApiType);
 
-                if ($isRequired) {
+                if ($isRequired && ! $fromRoute) {
                     $required[] = $propertyName;
                 }
             }
@@ -259,36 +283,79 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
     }
 
+    private static function routeParameterSource(ReflectionProperty $property): ?FromRouteParameter
+    {
+        $attribute = $property->getAttributes(FromRouteParameter::class, \ReflectionAttribute::IS_INSTANCEOF)[0] ?? null;
+
+        return $attribute?->newInstance();
+    }
+
     /**
-     * The lazy properties a Data always sends: the plain names `includeProperties()` returns, read off an
-     * uninitialised instance; a conditional include (a closure) or one that reads state is left optional.
+     * The lazy properties a Data always sends: the plain names `includeProperties()` returns.
      *
      * @return list<string>
      */
     private static function defaultIncludes(string $className): array
     {
-        if (! class_exists($className) || ! method_exists($className, 'includeProperties')) {
+        return array_values(array_unique(array_map(
+            fn (string $name) => Str::before($name, '.'),
+            self::permanentPartials($className, 'includeProperties', nested: true),
+        )));
+    }
+
+    private static function requestIncludable(string $className, string $property): bool
+    {
+        try {
+            $allowed = method_exists($className, 'allowedRequestIncludes') ? $className::allowedRequestIncludes() : [];
+        } catch (\Throwable) {
+            return true;
+        }
+
+        if ($allowed === null) {
+            return true;
+        }
+
+        foreach (is_array($allowed) ? $allowed : [] as $name) {
+            if (is_string($name) && ($name === '*' || Str::before($name, '.') === $property)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * A permanent partial method's plain names, read off an uninitialised instance; a conditional entry (a
+     * closure) or a method that reads state is left out. Without `$nested`, a dotted path (which targets a
+     * nested Data) is left out too.
+     *
+     * @param  'includeProperties'|'excludeProperties'|'onlyProperties'|'exceptProperties'  $method
+     * @return list<string>
+     */
+    private static function permanentPartials(string $className, string $method, bool $nested = false): array
+    {
+        if (! class_exists($className) || ! method_exists($className, $method)) {
             return [];
         }
 
         try {
             $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
-            $includes = (new \ReflectionMethod($instance, 'includeProperties'))->invoke($instance);
+            $entries = (new \ReflectionMethod($instance, $method))->invoke($instance);
         } catch (\Throwable) {
             return [];
         }
 
         $names = [];
 
-        foreach (is_array($includes) ? $includes : [] as $key => $value) {
+        foreach (is_array($entries) ? $entries : [] as $key => $value) {
             $name = match (true) {
                 is_int($key) && is_string($value) => $value,
                 is_string($key) && $value === true => $key,
                 default => null,
             };
 
-            if ($name !== null) {
-                $names[] = Str::before($name, '.');
+            if ($name !== null && ($nested || ! str_contains($name, '.'))) {
+                $names[] = $name;
             }
         }
 
