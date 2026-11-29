@@ -85,42 +85,6 @@ parameters:
 			path: src/Attributes/QueryParameter.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:append\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:append\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:prepend\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:prepend\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:use\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:\$appends type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -163,42 +127,6 @@ parameters:
 			path: src/Configuration/GeneratorConfigCollection.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:append\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:append\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:prepend\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:prepend\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:use\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:\$appends type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -225,18 +153,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\ServerVariables\:\:set\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Configuration/ServerVariables.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\ServerVariables\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/ServerVariables.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\ServerVariables\:\:use\(\) has parameter \$items with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Configuration/ServerVariables.php
 
