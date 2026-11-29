@@ -290,7 +290,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         try {
             return $className::getValidationRules([]);
         } catch (\Throwable $exception) {
-            $transformer->context->diagnostics->reportOnce(new GenericDiagnostic(
+            $transformer->context->diagnostics->report(new GenericDiagnostic(
                 DiagnosticSeverity::Warning,
                 "{$className}: the validation rules could not be resolved without a request ({$exception->getMessage()}); the request schema follows the property types only.",
             ));
@@ -910,7 +910,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             throw new LogicException($message);
         }
 
-        $transformer?->context->diagnostics->reportOnce(new GenericDiagnostic(DiagnosticSeverity::Warning, $message));
+        $transformer?->context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Warning, $message));
 
         return new OpenApiMixedType;
     }

@@ -34,7 +34,8 @@ it('documents a unit enum laravel-data cannot send as any value, not as an objec
     $warnings = $result->diagnostics()->map(fn ($diagnostic) => $diagnostic->message())->values()->all();
 
     expect(json_encode($schema))->toBe('{}')
-        ->and($warnings)->toContain('UnitEnumTest_PlainData::$size: laravel-data cannot send the unit enum UnitEnumTest_Size without a transformer (it has no value to serialise); declare #[WithTransformer] or a data.transformers entry for it');
+        ->and($warnings)->toContain('UnitEnumTest_PlainData::$size: laravel-data cannot send the unit enum UnitEnumTest_Size without a transformer (it has no value to serialise); declare #[WithTransformer] or a data.transformers entry for it')
+        ->and($warnings)->toContain('UnitEnumTest_PlainData::$fallback: laravel-data cannot send the unit enum UnitEnumTest_Size without a transformer (it has no value to serialise); declare #[WithTransformer] or a data.transformers entry for it');
 });
 
 it('fails the export on a unit enum laravel-data cannot send when unresolved types are refused', function () {
@@ -94,6 +95,7 @@ class UnitEnumTest_PlainData extends Data
 {
     public function __construct(
         public UnitEnumTest_Size $size,
+        public UnitEnumTest_Size $fallback,
     ) {}
 }
 
