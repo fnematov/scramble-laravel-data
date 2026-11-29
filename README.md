@@ -205,15 +205,15 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   `Data` too
 - **`UploadedFile`** and `UploadedFile[]` — `string` with `format: binary` and
   `contentMediaType: application/octet-stream`
-- **Array shapes** from `@var` docblocks — `array{name: string, age?: int}` becomes a real object schema with
-  the right required keys, instead of `array[string]`
 - **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
 - **Maps keyed by text** — `array<string, T>` becomes `{type: object, additionalProperties: T}`; set
   `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
-- **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
-  with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Docblock array types** — the property's `@var` or the constructor's `@param` on an `array`, `iterable` or
+  `Collection` property is read as phpdoc AST, class names resolved against the file's imports (aliases and
+  group `use` included): shapes `array{…}` with optional keys (`key?:`) left out of `required`, nested shapes,
+  `list<…>`, `array<K, V>`, `T[]` and unions at any depth
 - **Dates** — any `DateTimeInterface` (the interface itself included) is a `string`, `format: date` when the
   format laravel-data writes (`#[WithTransformer(DateTimeInterfaceTransformer::class, format: …)]`, else
   `data.date_format`) has no time part, `date-time` otherwise; a request reads `#[WithCast]`'s format instead
