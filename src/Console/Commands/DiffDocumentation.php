@@ -26,8 +26,8 @@ class DiffDocumentation extends Command
     {
         try {
             $result = (new OpenApiDiff($this->appendOnlyPaths()))->compare(
-                $this->read((string) $this->argument('base')),
-                $this->read((string) $this->argument('current')),
+                $this->read($this->argument('base')),
+                $this->read($this->argument('current')),
                 $this->lines($this->option('agreed')),
                 $this->lines($this->option('agreed-base')),
             );
@@ -56,8 +56,9 @@ class DiffDocumentation extends Command
         return $result->breaking() ? self::FAILURE : self::SUCCESS;
     }
 
-    private function read(string $file): string
+    private function read(mixed $file): string
     {
+        $file = is_string($file) ? $file : '';
         $text = is_file($file) ? file_get_contents($file) : false;
 
         if ($text === false) {
@@ -82,7 +83,7 @@ class DiffDocumentation extends Command
             throw new DiffException("the agreed-removals list {$file} is unreadable");
         }
 
-        return array_values($lines);
+        return $lines;
     }
 
     /**

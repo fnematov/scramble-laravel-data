@@ -79,7 +79,7 @@ class DeclaredRequestDataExtension extends OperationExtension
         $parameters = [];
 
         foreach ($schema->properties as $name => $property) {
-            if (in_array('query.'.$name, $documented, true)) {
+            if ($property === null || in_array('query.'.$name, $documented, true)) {
                 continue;
             }
 

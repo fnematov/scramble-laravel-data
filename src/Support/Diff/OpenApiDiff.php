@@ -291,7 +291,8 @@ class OpenApiDiff
             }
 
             if (($match[1] ?? '') !== '') {
-                $keys[] = str_starts_with($match[1], '"') ? (string) json_decode($match[1]) : $match[1];
+                $decoded = str_starts_with($match[1], '"') ? json_decode($match[1]) : $match[1];
+                $keys[] = is_string($decoded) ? $decoded : $match[1];
             }
 
             $offset += strlen($match[0]);

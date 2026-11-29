@@ -180,7 +180,7 @@ class RelationsDocumentTransformer implements DocumentTransformer
     /**
      * A declared source names a field the request has and, when its route is documented, a path its response has.
      */
-    private function verify(object $relation, Operation $operation, string $self, RelationPaths $paths, OpenApiContext $context): void
+    private function verify(mixed $relation, Operation $operation, string $self, RelationPaths $paths, OpenApiContext $context): void
     {
         if (! $relation instanceof InputFrom && ! $relation instanceof UserInput) {
             return;
@@ -194,9 +194,11 @@ class RelationsDocumentTransformer implements DocumentTransformer
             $this->report("{$self}: the relation names the field '{$relation->field}', which the request does not have", $context);
         }
 
-        $source = $relation instanceof InputFrom ? ($this->index[$relation->route] ?? null) : null;
+        if (! $relation instanceof InputFrom || ! $source = $this->index[$relation->route] ?? null) {
+            return;
+        }
 
-        if ($source && $relation instanceof InputFrom && $paths->responseHas($source, $relation->path) === false) {
+        if ($paths->responseHas($source, $relation->path) === false) {
             $this->report("{$self}: the source path '{$relation->path}' of '{$relation->field}' is not in the response of {$this->label($source)}", $context);
         }
     }
