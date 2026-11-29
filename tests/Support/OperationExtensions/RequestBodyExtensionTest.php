@@ -52,7 +52,7 @@ it('generates request body only for certain http methods', function (string $met
     ['patch', true],
     ['get', false],
     ['head', false],
-    ['delete', false],
+    ['delete', true],
 ]);
 class RequestBodyExtensionTest__generates_request_body_only_for_certain_http_methods
 {

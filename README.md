@@ -38,7 +38,9 @@ By default these are available only in the `local` environment. You can change t
 
 Type-hint a `Data` class on a controller action and its properties are documented as the request body — or
 as query parameters for `GET` and `HEAD` routes. A `DELETE` route keeps a body, since Laravel reads it and a
-field such as a password must not end up in the URL.
+field such as a password must not end up in the URL — for a `FormRequest` and an inline `validate()` call too.
+Set `scramble.delete_body` to `query` to document a `DELETE` route's validated input as query parameters
+instead.
 
 The request gets its own component, named after the response one with a `Request` suffix
 (`CreateUserDataRequest`), or after `#[SchemaName('...', input: '...')]`; nested `Data` in a request points to

@@ -51,9 +51,7 @@ class ValidateCallParametersExtractor implements ParameterExtractor
                     $routeInfo->getScope(),
                     $routeInfo->getScope()->getType($validationRulesNode),
                 ),
-                in: in_array(mb_strtolower($routeInfo->method), RequestBodyExtension::HTTP_METHODS_WITHOUT_REQUEST_BODY)
-                    ? 'query'
-                    : 'body',
+                in: RequestBodyExtension::validatedInputLocation($routeInfo->method),
             ),
             schemaName: $phpDocReflector->getSchemaName(),
             description: $phpDocReflector->getDescription(),

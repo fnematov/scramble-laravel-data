@@ -12,6 +12,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use ReflectionNamedType;
@@ -20,8 +21,6 @@ use Spatie\LaravelData\Data;
 
 class LaravelDataParameterExtractor implements ParameterExtractor
 {
-    private const QUERY_METHODS = ['get', 'head'];
-
     public function __construct(
         private TypeTransformer $openApiTransformer,
     ) {}
@@ -40,10 +39,7 @@ class LaravelDataParameterExtractor implements ParameterExtractor
         // Tell it to skip this class since we handle it here with better type resolution.
         FormRequestParametersExtractor::ignoreInstanceOf($dataClassName);
 
-        // Laravel reads a DELETE body, and a field like a password must not end up in the URL.
-        $in = in_array(mb_strtolower($routeInfo->method), self::QUERY_METHODS, true)
-            ? 'query'
-            : 'body';
+        $in = RequestBodyExtension::validatedInputLocation($routeInfo->method);
 
         $components = $this->openApiTransformer->getComponents();
         $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);

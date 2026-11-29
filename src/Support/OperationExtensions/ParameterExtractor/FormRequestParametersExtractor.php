@@ -131,9 +131,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
                     $routeInfo->getScope(),
                     new MethodCallReferenceType(new ObjectType($requestClassName), 'rules', []),
                 ),
-                in: in_array(mb_strtolower($routeInfo->method), RequestBodyExtension::HTTP_METHODS_WITHOUT_REQUEST_BODY)
-                    ? 'query'
-                    : 'body',
+                in: RequestBodyExtension::validatedInputLocation($routeInfo->method),
             ),
             schemaName: $schemaName,
             description: $phpDocReflector->getDescription(),
