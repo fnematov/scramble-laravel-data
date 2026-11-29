@@ -284,6 +284,13 @@ return [
         'examples' => true,
 
         /*
+         * A default lazy property (`Lazy::create()`, `#[AutoLazy]`) is sent only when included: `optional` documents
+         * it as an optional key; `hidden` leaves it out of the response schema unless a factory includes it by
+         * default or `allowedRequestIncludes()` lets the client include it.
+         */
+        'default_lazy' => 'optional',
+
+        /*
          * Your own list response classes, documented from a static factory that names the item class:
          *
          * \App\Http\ListResponse::class => [

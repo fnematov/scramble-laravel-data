@@ -154,8 +154,13 @@ A response `Data` (or a collection of it) that allows request partials documents
 returns `null` or `'*'`). A lazy property is documented as always sent (required) when it is listed in
 `includeProperties()`, or when every `new self(...)` / `new static(...)` in the Data's own factories passes it
 `Lazy::…()->defaultIncluded()` (or a plain value); `Lazy::when()`, a lazy without `defaultIncluded()`, or a
-`defaultIncluded($condition)` leaves it optional. A Data built only outside its own class is read from
-`includeProperties()` alone. The other permanent partials apply to the response schema too:
+`defaultIncluded($condition)` leaves it optional. Under `#[AutoLazy]` (property or class) a plain value is a
+default lazy, under `#[AutoWhenLoadedLazy]` a conditional one. A Data built only outside its own class is read
+from `includeProperties()` and these attributes alone. A default lazy — `Lazy::create()` / `closure()` /
+`inertia()`, `#[AutoLazy]` — is sent only when included: with `scramble.laravel_data.default_lazy` set to
+`hidden` it is left out of the response schema unless a factory includes it by default or
+`allowedRequestIncludes()` lets the client include it; a conditional lazy (`when()`, `whenLoaded()`) always
+stays, optional. The other permanent partials apply to the response schema too:
 `exceptProperties()` removes properties, `onlyProperties()` keeps only those it names, and
 `excludeProperties()` keeps a lazy property optional even when it is included by default. Plain names are read
 (a closure entry is decided at runtime); a dotted path targets a nested Data and is not applied.

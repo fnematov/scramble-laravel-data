@@ -201,6 +201,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $defaultIncludes = $input ? [] : array_diff([...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)], $excluded);
             $only = $input ? [] : self::permanentPartials($className, 'onlyProperties');
             $except = $input ? [] : self::permanentPartials($className, 'exceptProperties');
+            $hiddenLazy = ! $input && config('scramble.laravel_data.default_lazy', 'optional') === 'hidden'
+                ? array_values(array_diff(LazyDefaults::defaultLazy($className), $defaultIncludes))
+                : [];
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 // laravel-data never reads a computed property from the request, nor sends a hidden one.
@@ -211,6 +214,11 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $names = [$dataProperty->name, self::mappedName($dataProperty, false)];
 
                 if (array_intersect($names, $except) || ($only !== [] && ! in_array('*', $only, true) && ! array_intersect($names, $only))) {
+                    continue;
+                }
+
+                // A default lazy no factory includes and no request may include is never sent.
+                if (in_array($dataProperty->name, $hiddenLazy, true) && ! self::requestIncludable($className, $dataProperty->name)) {
                     continue;
                 }
 
@@ -293,6 +301,27 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             fn (string $name) => Str::before($name, '.'),
             self::permanentPartials($className, 'includeProperties', nested: true),
         )));
+    }
+
+    private static function requestIncludable(string $className, string $property): bool
+    {
+        try {
+            $allowed = method_exists($className, 'allowedRequestIncludes') ? $className::allowedRequestIncludes() : [];
+        } catch (\Throwable) {
+            return true;
+        }
+
+        if ($allowed === null) {
+            return true;
+        }
+
+        foreach (is_array($allowed) ? $allowed : [] as $name) {
+            if (is_string($name) && ($name === '*' || Str::before($name, '.') === $property)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
