@@ -75,7 +75,6 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\TransformsToResourceCol
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TranslationReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TypeTraceInfer;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ValidatorTypeInfer;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\QueryBuilderUsageNudgeExtension;
 use Fnematov\ScrambleLaravelData\Support\Relations\RelationsDocumentTransformer;
 use Fnematov\ScrambleLaravelData\Support\RouteProviders\RouteProvider;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
@@ -360,24 +359,9 @@ class ScrambleServiceProvider extends PackageServiceProvider
             Scramble::configure()->expose(false);
         }
 
-        $this->registerProNudge();
-
         $this->app->booted(function () {
             $this->registerRoutes();
         });
-    }
-
-    private function registerProNudge(): void
-    {
-        if (class_exists('Dedoc\ScramblePro\ScrambleProServiceProvider')) {
-            return;
-        }
-
-        // Laravel Data is documented by this package itself, so only Query Builder usage is nudged.
-        Scramble::configure()
-            ->withOperationTransformers([
-                QueryBuilderUsageNudgeExtension::class,
-            ]);
     }
 
     private function registerRoutes(): void
