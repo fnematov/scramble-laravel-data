@@ -69,7 +69,13 @@ class RelationsExtension extends OperationExtension
             }
 
             foreach ($rules as $field => $fieldRules) {
-                foreach (is_array($fieldRules) ? $fieldRules : explode('|', (string) $fieldRules) as $rule) {
+                $fieldRules = match (true) {
+                    is_array($fieldRules) => $fieldRules,
+                    is_string($fieldRules) => explode('|', $fieldRules),
+                    default => [$fieldRules],
+                };
+
+                foreach ($fieldRules as $rule) {
                     $rule = match (true) {
                         is_string($rule) => $rule,
                         $rule instanceof Exists, $rule instanceof ExistsAttribute => (string) $rule,

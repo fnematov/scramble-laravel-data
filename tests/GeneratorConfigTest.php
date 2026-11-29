@@ -7,6 +7,7 @@ use Fnematov\ScrambleLaravelData\DocumentTransformers\AddDocumentTags;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\CleanupUnusedResponseReferencesTransformer;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\ScrambleServiceProvider;
+use Fnematov\ScrambleLaravelData\Support\Relations\RelationsDocumentTransformer;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollectionInterface;
 use Illuminate\Routing\Router;
@@ -107,7 +108,7 @@ class GeneratorConfigTest extends TestCase
         $defaultConfig = Scramble::getConfigurationsInstance()->get('default');
         $v2Config = Scramble::getConfigurationsInstance()->get('v2');
 
-        $this->assertEquals(['common', 'only-default', AddDocumentTags::class, CleanupUnusedResponseReferencesTransformer::class], $defaultConfig->documentTransformers->all());
+        $this->assertEquals(['common', 'only-default', AddDocumentTags::class, RelationsDocumentTransformer::class, CleanupUnusedResponseReferencesTransformer::class], $defaultConfig->documentTransformers->all());
         $this->assertEquals(['common', 'only-v2'], $v2Config->documentTransformers->all());
     }
 }

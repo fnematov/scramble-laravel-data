@@ -76,6 +76,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\TranslationReturnTypeEx
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TypeTraceInfer;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ValidatorTypeInfer;
 use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\QueryBuilderUsageNudgeExtension;
+use Fnematov\ScrambleLaravelData\Support\Relations\RelationsDocumentTransformer;
 use Fnematov\ScrambleLaravelData\Support\RouteProviders\RouteProvider;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
 use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
@@ -345,6 +346,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
             })
             ->withDocumentTransformers([
                 AddDocumentTags::class,
+                RelationsDocumentTransformer::class,
                 CleanupUnusedResponseReferencesTransformer::class,
             ]);
 
