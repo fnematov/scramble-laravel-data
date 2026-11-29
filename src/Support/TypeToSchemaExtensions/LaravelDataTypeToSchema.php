@@ -31,7 +31,9 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiU
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\MorphMap;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\PropertyDocs;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\PhpRegex;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -200,7 +202,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                     ?? self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
                     ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 self::assertTyped($className, $property, $openApiType, $input);
-                $openApiType = self::applyValidationAttributes($property, $openApiType);
+                $openApiType = self::applyValidationAttributes($property, $openApiType, $input ? null : $transformer);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
                 $openApiType = self::applyDocs($property, $openApiType);
 
@@ -218,7 +220,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 }
 
                 if ($transformer && $rules !== null && array_key_exists($propertyName, $rules)) {
-                    [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer);
+                    [$openApiType, $isRequired] = self::applyRules($rules[$propertyName], $openApiType, $transformer, self::propertyLabel($property));
                 }
 
                 $schema->addProperty($propertyName, $openApiType);
@@ -303,7 +305,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      * @param  array<int, ValidationRule|string>|string  $rules
      * @return array{OpenApiType, bool}
      */
-    private static function applyRules(array|string $rules, OpenApiType $type, TypeTransformer $transformer): array
+    private static function applyRules(array|string $rules, OpenApiType $type, TypeTransformer $transformer, string $field): array
     {
         // laravel-data's own object rules (EnsurePropertyMorphable) recurse forever when cast to a string.
         $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules(array_values(array_filter(
@@ -322,8 +324,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $rules = $rules->reject(fn ($rule) => is_string($rule) && in_array($rule, self::TYPE_RULES, true));
         }
 
+        $rules = $rules->values();
+
         $transformed = (new RuleSetToSchemaTransformer($transformer, $transformer->context->config->ruleTransformers))
-            ->transform($rules->values()->all(), $type);
+            ->transform($rules->all(), $type, RuleTransformerContext::makeFromOpenApiContext($transformer->context, [
+                'field' => $field,
+                'fieldRules' => $rules,
+            ]));
 
         return [$transformed, $isRequired];
     }
@@ -985,7 +992,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     /**
      * Apply Spatie Laravel Data validation attributes to the OpenAPI type.
      */
-    private static function applyValidationAttributes(ReflectionProperty $property, OpenApiType $openApiType): OpenApiType
+    private static function applyValidationAttributes(ReflectionProperty $property, OpenApiType $openApiType, ?TypeTransformer $diagnosticsFrom = null): OpenApiType
     {
         $attributes = $property->getAttributes(ValidationAttribute::class, \ReflectionAttribute::IS_INSTANCEOF);
 
@@ -1003,7 +1010,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $keyword = $instance::keyword();
             $params = $instance->parameters();
 
-            $openApiType = self::applyValidationRule($openApiType, $keyword, $params);
+            $openApiType = $keyword === 'regex'
+                ? self::applyRegexPattern($openApiType, $params, $property, $diagnosticsFrom)
+                : self::applyValidationRule($openApiType, $keyword, $params);
         }
 
         return $openApiType;
@@ -1029,7 +1038,6 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'max' => self::applyMaxConstraint($type, $params),
             'size' => self::applySizeConstraint($type, $params),
             'between' => self::applyBetweenConstraint($type, $params),
-            'regex' => self::applyRegexPattern($type, $params),
             'nullable' => $type->nullable(true),
             default => $type,
         };
@@ -1119,21 +1127,20 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     /**
      * @param  array<int, mixed>  $params
      */
-    private static function applyRegexPattern(OpenApiType $type, array $params): OpenApiType
+    private static function applyRegexPattern(OpenApiType $type, array $params, ReflectionProperty $property, ?TypeTransformer $diagnosticsFrom): OpenApiType
     {
-        $pattern = $params[0] ?? null;
+        $regex = $params[0] ?? null;
 
-        if (! is_string($pattern) || ! $type instanceof OpenApiStringType) {
+        if (! is_string($regex) || ! $type instanceof OpenApiStringType) {
             return $type;
         }
 
-        // Strip PHP regex delimiters (e.g., /^[a-z]+$/i → ^[a-z]+$)
-        if (preg_match('#^(.)(.+)\1[a-zA-Z]*$#s', $pattern, $matches)) {
-            $pattern = $matches[2];
+        ['pattern' => $pattern, 'problem' => $problem] = PhpRegex::toPattern($regex);
+
+        if ($problem !== null) {
+            $diagnosticsFrom?->context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Warning, self::propertyLabel($property).": {$problem}."));
         }
 
-        $type->pattern($pattern);
-
-        return $type;
+        return $pattern !== null ? $type->pattern($pattern) : $type;
     }
 }

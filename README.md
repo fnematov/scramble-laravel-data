@@ -114,8 +114,13 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 | `#[DateFormat('Y-m-d')]` | `format: date` |
 | `#[DateFormat('Y-m-d H:i:s')]` | `format: date-time` |
 | `#[Min]`, `#[Max]`, `#[Size]`, `#[Between]` | `minLength`/`maxLength`, `minimum`/`maximum` or `minItems`/`maxItems`, picked from the property type |
-| `#[Regex]` | `pattern`, with the PHP delimiters stripped |
+| `#[Regex]` | `pattern`, with the PHP delimiters stripped (see below) |
 | `#[Nullable]` | nullable type |
+
+A PHP regex — from `#[Regex]` or a `regex:` rule, any delimiter — becomes an ECMA-262 `pattern`. What it cannot
+carry is reported as a warning naming the field: a modifier other than `u` (`/i`, `/x`, `/m`, …) is dropped
+from the pattern, and a pattern using a PCRE-only construct (lookbehind, an atomic group, a conditional, an
+inline modifier such as `(?i)`, a backtracking verb) is left out.
 
 ### Responses
 
