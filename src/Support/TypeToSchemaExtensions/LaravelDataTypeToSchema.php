@@ -303,7 +303,11 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
      */
     private static function applyRules(array|string $rules, OpenApiType $type, TypeTransformer $transformer): array
     {
-        $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules($rules);
+        // laravel-data's own object rules (EnsurePropertyMorphable) recurse forever when cast to a string.
+        $rules = RuleSetToSchemaTransformer::normalizeAndPrioritizeRules(array_values(array_filter(
+            is_string($rules) ? explode('|', $rules) : $rules,
+            fn ($rule) => ! $rule instanceof ValidationAttribute || $rule instanceof StringValidationAttribute,
+        )));
 
         $isRequired = ! $rules->containsStrict('sometimes')
             && ($rules->containsStrict('required') || $rules->containsStrict('present'));
