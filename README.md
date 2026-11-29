@@ -282,6 +282,10 @@ read from the action's source — the package itself is not required:
 Names given as string literals, arrays of them or `AllowedFilter::exact('id')`-style factories are read;
 anything computed is skipped. Renamed parameters in `config('query-builder.parameters')` are followed.
 
+Query Builder rejects a filter, sort, include or field the action does not allow with `400 Bad Request`
+(`InvalidFilterQuery` and its siblings), so such a route documents that `400` — the response Scramble, or your
+`scramble.errors` classifier, gives the exception.
+
 ### Fabric viewer, self-hosted
 
 The Fabric renderer (`'renderer' => 'fabric'`) loads a copy of upstream's Fabric build shipped with this
