@@ -12,10 +12,15 @@ use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
 use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Exists;
 use ReflectionNamedType;
 use ReflectionProperty;
+use Spatie\LaravelData\Attributes\Validation\Exists as ExistsAttribute;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\DataConfig;
+use Throwable;
 
 /**
  * Collects an operation's relations — declared on the action, on its request Data's properties and by the
@@ -37,6 +42,73 @@ class RelationsExtension extends OperationExtension
         $operation->setAttribute('routeName', $routeInfo->route->getName());
         $operation->setAttribute('routeUri', strtoupper($routeInfo->method).' /'.ltrim($routeInfo->route->uri(), '/'));
         $operation->setAttribute(self::ATTRIBUTE, $relations);
+        $operation->setAttribute('existsTables', $this->existsTables($routeInfo));
+        $operation->setAttribute('bindingKeys', $this->bindingKeys($routeInfo));
+    }
+
+    /**
+     * The table and column each request Data field's `exists` rule checks.
+     *
+     * @return array<string, array{string, string}>
+     */
+    private function existsTables(RouteInfo $routeInfo): array
+    {
+        $tables = [];
+
+        foreach ($routeInfo->reflectionAction()?->getParameters() ?? [] as $parameter) {
+            $type = $parameter->getType();
+
+            if (! $type instanceof ReflectionNamedType || ! is_a($dataClass = $type->getName(), Data::class, true)) {
+                continue;
+            }
+
+            try {
+                $rules = $dataClass::getValidationRules([]);
+            } catch (Throwable) {
+                continue;
+            }
+
+            foreach ($rules as $field => $fieldRules) {
+                foreach (is_array($fieldRules) ? $fieldRules : explode('|', (string) $fieldRules) as $rule) {
+                    $rule = match (true) {
+                        is_string($rule) => $rule,
+                        $rule instanceof Exists, $rule instanceof ExistsAttribute => (string) $rule,
+                        default => '',
+                    };
+
+                    if (preg_match('/^exists:([^,]+)(?:,([^,]+))?/', $rule, $match)) {
+                        $table = Str::afterLast($match[1], '.');
+                        $tables[(string) $field] = [$table, ($match[2] ?? 'NULL') === 'NULL' ? 'id' : $match[2]];
+                    }
+                }
+            }
+        }
+
+        return $tables;
+    }
+
+    /**
+     * The route key of each path parameter bound to a model.
+     *
+     * @return array<string, string>
+     */
+    private function bindingKeys(RouteInfo $routeInfo): array
+    {
+        $keys = [];
+
+        foreach ($routeInfo->reflectionAction()?->getParameters() ?? [] as $parameter) {
+            $type = $parameter->getType();
+
+            if ($type instanceof ReflectionNamedType && is_a($model = $type->getName(), Model::class, true)) {
+                try {
+                    $keys[$parameter->getName()] = (new $model)->getRouteKeyName();
+                } catch (Throwable) {
+                    continue;
+                }
+            }
+        }
+
+        return $keys;
     }
 
     /**

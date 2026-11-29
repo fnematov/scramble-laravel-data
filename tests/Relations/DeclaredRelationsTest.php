@@ -14,6 +14,8 @@ use Spatie\LaravelData\Data;
 
 function declaredRelationsTestSpec(): array
 {
+    config()->set('scramble.relations.infer', false);
+
     RouteFacade::get('api/rel/companies', [DeclaredRelationsTest_CompanyController::class, 'index'])->name('companies.index');
     RouteFacade::get('api/rel/companies/{company}', [DeclaredRelationsTest_CompanyController::class, 'show'])->name('companies.show');
     RouteFacade::post('api/rel/orders', [DeclaredRelationsTest_OrderController::class, 'store'])->name('orders.store');

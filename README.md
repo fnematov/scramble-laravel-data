@@ -319,6 +319,15 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
   `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
 
+Without any declaration the export also **infers** relations, marked `inferred: true` and never overriding a
+declared one (`scramble.relations.infer`, on by default):
+
+- a request field's source — the table of its `exists` rule, a route parameter (`{company}`, with the bound
+  model's route key), or an `*_id` / `*_ids` name — is the list operation of that resource
+  (`GET …/companies`), at `data[].id` or `[].id` depending on its response;
+- creating (`POST …/companies`), updating (`PUT|PATCH …/companies/{company}`) or listing a resource leads
+  to its show operation, linked through the created id, the path parameter or the first listed id.
+
 Relations kept outside the controllers come from `RelationProvider` classes listed in
 `scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
 with `scramble.relations.strict`.

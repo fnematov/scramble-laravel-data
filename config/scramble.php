@@ -319,5 +319,9 @@ return [
 
         // Append the relations to the operation description as Markdown.
         'markdown' => true,
+
+        // Infer relations from the document: `*_id` fields, `exists` rules and route parameters point at
+        // the list of their resource; create, update and list lead to the show operation.
+        'infer' => true,
     ],
 ];

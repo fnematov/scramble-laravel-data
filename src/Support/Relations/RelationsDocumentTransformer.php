@@ -30,16 +30,23 @@ class RelationsDocumentTransformer implements DocumentTransformer
 
     public function handle(OpenApi $document, OpenApiContext $context): void
     {
-        $operations = $this->operations($document);
+        $pairs = $this->operations($document);
+        $operations = array_column($pairs, 1);
         $this->index = $this->index($operations);
+        $inference = config('scramble.relations.infer', true) ? new RelationsInference($pairs, $document->components) : null;
 
         /** @var array<string, array<string, list<array<string, mixed>>>> $sections */
         $sections = [];
 
-        foreach ($operations as $operation) {
+        foreach ($pairs as [$path, $operation]) {
             $relations = $operation->getAttribute(RelationsExtension::ATTRIBUTE);
+            $relations = is_array($relations) ? array_values($relations) : [];
 
-            if (! is_array($relations) || ! $relations) {
+            if ($inference) {
+                $relations = [...$relations, ...$inference->infer($path, $operation, $relations)];
+            }
+
+            if (! $relations) {
                 continue;
             }
 
@@ -112,14 +119,16 @@ class RelationsDocumentTransformer implements DocumentTransformer
     }
 
     /**
-     * @return list<Operation>
+     * @return list<array{string, Operation}> the document path and the operation
      */
     private function operations(OpenApi $document): array
     {
         $operations = [];
 
         foreach ($document->paths as $path) {
-            array_push($operations, ...array_values($path->operations));
+            foreach ($path->operations as $operation) {
+                $operations[] = ['/'.ltrim($path->path, '/'), $operation];
+            }
         }
 
         return $operations;
