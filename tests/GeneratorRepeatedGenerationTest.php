@@ -72,8 +72,36 @@ it('preserves inference configuration when scoped instances are flushed', functi
         ->and($fresh->config->shouldAnalyzeAst(RepeatedGenerationController::class))->toBeFalse();
 });
 
+it('documents inferred body and query parameters on a second export in the same container', function () {
+    RouteFacade::get('api/users', [RepeatedGenerationController::class, 'index']);
+    RouteFacade::post('api/users', [RepeatedGenerationController::class, 'store']);
+    Scramble::routes(fn (Route $route) => $route->uri === 'api/users');
+
+    $parameters = function (array $document): array {
+        $index = $document['paths']['/users']['get']['parameters'] ?? [];
+        $store = $document['paths']['/users']['post']['requestBody']['content']['application/json']['schema']['properties'] ?? [];
+
+        return ['query' => array_column($index, 'name'), 'body' => array_keys($store)];
+    };
+
+    $first = $parameters(app(Generator::class)());
+    $second = $parameters(app(Generator::class)());
+
+    expect($first['query'])->toContain('search', 'status', 'per_page')
+        ->and($first['body'])->toContain('name', 'email')
+        ->and($second)->toBe($first);
+});
+
 class RepeatedGenerationController
 {
+    public function store(Request $request)
+    {
+        $name = $request->input('name');
+        $email = $request->string('email');
+
+        return ['name' => $name, 'email' => $email];
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');

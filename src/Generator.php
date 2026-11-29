@@ -8,6 +8,8 @@ use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
 use Fnematov\ScrambleLaravelData\Contracts\RouteProvider;
 use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
 use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\Infer\Context;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\OpenApiVisitor\SchemaEnforceVisitor;
 use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
 use Fnematov\ScrambleLaravelData\Support\Generator\Components;
@@ -45,6 +47,18 @@ class Generator
         return $this;
     }
 
+    /**
+     * Every generation analyses the code from scratch. A method analysed by an earlier generation in the same
+     * container is already in the index, so the index builders that collect the parameters it reads from the
+     * request would not run again, and the inference context would keep extensions bound to an older index.
+     */
+    private function startFreshAnalysis(): void
+    {
+        app()->forgetInstance(Infer::class);
+        app()->forgetInstance(Index::class);
+        Context::reset();
+    }
+
     private function configureInference(DiagnosticsCollector $diagnostics): void
     {
         Scramble::infer()
@@ -57,6 +71,8 @@ class Generator
 
     public function generate(GeneratorConfig $config): GeneratorResult
     {
+        $this->startFreshAnalysis();
+
         $routes = $this->routeProvider->get($config);
         $config = $this->configureSecurityStrategy($routes, $config);
 
