@@ -41,7 +41,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
             return $parameterExtractionResults;
         }
 
-        if ($this->isIgnored($requestClassName)) {
+        if ($this->isIgnored($requestClassName) || $this->isExtracted($requestClassName, $parameterExtractionResults)) {
             return $parameterExtractionResults;
         }
 
@@ -103,6 +103,22 @@ class FormRequestParametersExtractor implements ParameterExtractor
     {
         foreach (self::$ignoredInstancesOf as $ignoredClass) {
             if (is_a($className, $ignoredClass, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * An earlier extractor of this route (the Data one, say) already documented the class.
+     *
+     * @param  ParametersExtractionResult[]  $parameterExtractionResults
+     */
+    private function isExtracted(string $className, array $parameterExtractionResults): bool
+    {
+        foreach ($parameterExtractionResults as $result) {
+            if ($result->sourceClass === $className) {
                 return true;
             }
         }

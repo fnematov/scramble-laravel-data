@@ -10,7 +10,6 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
-use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
@@ -34,10 +33,6 @@ class LaravelDataParameterExtractor implements ParameterExtractor
         if (! $dataClassName = $this->getDataClassName($routeInfo)) {
             return $parameterExtractionResults;
         }
-
-        // Data classes with rules() are also detected by FormRequestParametersExtractor.
-        // Tell it to skip this class since we handle it here with better type resolution.
-        FormRequestParametersExtractor::ignoreInstanceOf($dataClassName);
 
         $in = RequestBodyExtension::validatedInputLocation($routeInfo->method);
 
@@ -71,9 +66,11 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             $parameters[] = $parameter;
         }
 
+        // sourceClass tells the FormRequest extractor, which also sees a Data class with rules(), to stand down.
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $parameters,
             schemaName: $schemaName,
+            sourceClass: $dataClassName,
         );
 
         return $parameterExtractionResults;
