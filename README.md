@@ -83,6 +83,20 @@ infers from the types and `rules()`, merged the way laravel-data merges them —
 back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
 `Data` class.
 
+An action that reads its input from the request instead of taking it as an argument declares it:
+
+```php
+#[RequestBody(ImportData::class, contentType: 'multipart/form-data')]   // one per content type
+#[RequestBody(BulkData::class)]                                        // application/json
+public function import(Request $request) { /* … */ }
+
+#[QueryParametersFrom(ExportFilterData::class)]                        // one query parameter per input property
+public function export(Request $request) { /* … */ }
+```
+
+A declared body replaces the one inferred from the action; a `Data` class is documented as its request component,
+any other class as Scramble documents it. A query parameter the operation already has is kept.
+
 ### Validation attributes become schema constraints
 
 Spatie validation attributes are translated into real OpenAPI keywords instead of being dropped:

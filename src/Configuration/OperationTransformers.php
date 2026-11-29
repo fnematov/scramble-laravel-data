@@ -3,6 +3,7 @@
 namespace Fnematov\ScrambleLaravelData\Configuration;
 
 use Fnematov\ScrambleLaravelData\Contracts\OperationTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeclaredRequestDataExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeprecationExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DescribersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ErrorResponsesExtension;
@@ -58,6 +59,7 @@ class OperationTransformers
         $base = $this->transformers ?: [
             RequestEssentialsExtension::class,
             RequestBodyExtension::class,
+            DeclaredRequestDataExtension::class,
             ErrorResponsesExtension::class,
             ResponseExtension::class,
             ResponseHeadersExtension::class,

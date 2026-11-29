@@ -8,3 +8,4 @@ All notable changes to `scramble` will be documented in this file.
 - `servers_relative` writes a server without a scheme and host as a relative path (`/api/v1`).
 - `ThrottleRequestsDescriber` (registered by default) documents a 429 with a required `Retry-After` on every throttled route, group throttles included; middleware describers now see the HTTP kernel's aliases and groups.
 - `scramble:diff <base> <current> [--agreed=] [--agreed-base=]` lists the breaking changes between two exports (removed paths fail, changed type/format warn, agreed removals waive); `scramble.diff.append_only_paths`.
+- `#[RequestBody(Class, contentType:)]` (repeatable) and `#[QueryParametersFrom(DataClass)]` document input an action reads from the request instead of taking as an argument.
