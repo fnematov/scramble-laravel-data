@@ -40,11 +40,13 @@ class Responses implements JsonSerializable, OpenApiSerializable
      */
     private function serialize(callable $serializeItem): mixed
     {
-        $responses = [];
+        /** @var array<int|string, list<array{item: mixed, resolved: mixed}>> $byStatus */
+        $byStatus = [];
 
         foreach ($this->responses as $response) {
             if ($response instanceof Response) {
-                $responses[$response->code ?: 'default'] = $serializeItem($response);
+                $serialized = $serializeItem($response);
+                $byStatus[$response->code ?: 'default'][] = ['item' => $serialized, 'resolved' => $serialized];
             } elseif ($response instanceof Reference) {
                 try {
                     $referencedResponse = $response->resolve();
@@ -56,10 +58,91 @@ class Responses implements JsonSerializable, OpenApiSerializable
                     continue;
                 }
 
-                $responses[$referencedResponse->code ?: 'default'] = $serializeItem($response);
+                if (! $referencedResponse instanceof Response) {
+                    continue;
+                }
+
+                $byStatus[$referencedResponse->code ?: 'default'][] = [
+                    'item' => $serializeItem($response),
+                    'resolved' => $serializeItem($referencedResponse),
+                ];
             }
         }
 
+        $responses = [];
+
+        foreach ($byStatus as $status => $entries) {
+            $responses[$status] = self::merge($entries);
+        }
+
         return array_replace($responses, $this->extensionPropertiesToArray());
+    }
+
+    /**
+     * OpenAPI keys responses by status, so several responses for one status become one: descriptions joined with
+     * "or", each media type's schemas as `oneOf` (a schema they share listed once), headers and links of all, and
+     * the merged response components under `x-merged-responses`. Responses with the same content stay one.
+     *
+     * @param  list<array{item: mixed, resolved: mixed}>  $entries
+     */
+    private static function merge(array $entries): mixed
+    {
+        $unique = [];
+
+        foreach ($entries as $entry) {
+            $unique[(string) json_encode($entry['resolved'])] ??= $entry;
+        }
+
+        if (count($unique) === 1) {
+            return reset($unique)['item'];
+        }
+
+        $merged = [];
+        $descriptions = [];
+        $schemas = [];
+        $references = [];
+
+        foreach ($unique as $entry) {
+            if (is_array($entry['item']) && is_string($entry['item']['$ref'] ?? null)) {
+                $references[] = $entry['item']['$ref'];
+            }
+
+            $response = is_array($entry['resolved']) ? $entry['resolved'] : [];
+
+            if (is_string($response['description'] ?? null) && $response['description'] !== '') {
+                $descriptions[$response['description']] = true;
+            }
+
+            foreach (is_array($response['content'] ?? null) ? $response['content'] : [] as $mediaType => $media) {
+                $merged['content'][$mediaType] ??= $media;
+
+                if (is_array($media) && array_key_exists('schema', $media)) {
+                    $schemas[$mediaType][(string) json_encode($media['schema'])] = $media['schema'];
+                }
+            }
+
+            foreach (['headers', 'links'] as $key) {
+                if (is_array($response[$key] ?? null)) {
+                    $merged[$key] = ($merged[$key] ?? []) + $response[$key];
+                }
+            }
+        }
+
+        foreach ($schemas as $mediaType => $alternatives) {
+            $merged['content'][$mediaType]['schema'] = count($alternatives) === 1
+                ? reset($alternatives)
+                : ['oneOf' => array_values($alternatives)];
+        }
+
+        // The merged response is inline; naming its components keeps them in the document.
+        if ($references) {
+            $merged['x-merged-responses'] = $references;
+        }
+
+        return array_filter(
+            ['description' => implode(' or ', array_keys($descriptions)), ...$merged],
+            fn ($value, $key) => $key === 'description' || $value !== [],
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 }

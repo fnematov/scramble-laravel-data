@@ -115,6 +115,11 @@ A response `Data` (or a collection of it) that allows request partials documents
 returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
 cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
 
+OpenAPI keys an operation's responses by status, so two responses with one status (two errors that both answer
+`409`, say) are merged into one instead of the last silently replacing the first: the descriptions joined with
+"or", each media type's schemas as `oneOf` (a schema they share listed once), the headers and links of both,
+and the merged response components listed under `x-merged-responses`. Responses with the same content stay one.
+
 `Data::collect()` is documented from its arguments: into `DataCollection` or from an array, an array of items;
 into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
 `{data, links, meta}` envelope; from a Laravel paginator, the paginator itself.
