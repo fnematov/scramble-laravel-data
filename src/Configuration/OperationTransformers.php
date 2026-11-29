@@ -7,6 +7,7 @@ use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeprecationExtensio
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DescribersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ErrorResponsesExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\GlobalParametersExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\QueryBuilderParametersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestEssentialsExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ResponseExtension;
@@ -60,6 +61,7 @@ class OperationTransformers
             ResponseExtension::class,
             ResponseHeadersExtension::class,
             DeprecationExtension::class,
+            QueryBuilderParametersExtension::class,
             DescribersExtension::class,
             GlobalParametersExtension::class,
         ];

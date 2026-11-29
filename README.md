@@ -224,6 +224,20 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
 
+### Spatie Query Builder parameters
+
+A route whose action builds `QueryBuilder::for(...)` (spatie/laravel-query-builder) documents what it allows,
+read from the action's source — the package itself is not required:
+
+- `allowedFilters()` — one `filter[name]` parameter per filter, described by its kind (partial, `exact`,
+  `scope`, …)
+- `allowedSorts()` — `sort`, a comma-separated list whose `enum` holds each field and its `-` descending form
+- `allowedIncludes()` — `include`; `allowedFields()` — one `fields[resource]` per resource, the model's own
+  table for unprefixed fields
+
+Names given as string literals, arrays of them or `AllowedFilter::exact('id')`-style factories are read;
+anything computed is skipped. Renamed parameters in `config('query-builder.parameters')` are followed.
+
 ### Fabric viewer, self-hosted
 
 The Fabric renderer (`'renderer' => 'fabric'`) loads a copy of upstream's Fabric build shipped with this
