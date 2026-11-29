@@ -21,6 +21,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Data;
 
 /**
  * This extension is responsible for adding exceptions to the method return type
@@ -39,6 +40,7 @@ class ErrorResponsesExtension extends OperationExtension
         $this->attachAuthenticationException($routeInfo, $methodType);
         $this->attachThrottleException($routeInfo, $methodType);
         $this->attachCustomRequestExceptions($methodType);
+        $this->attachDataValidationException($methodType);
     }
 
     private function attachNotFoundException(Operation $operation, FunctionType $methodType)
@@ -112,6 +114,25 @@ class ErrorResponsesExtension extends OperationExtension
         $methodType->exceptions = [
             ...$methodType->exceptions,
             new ObjectType(ThrottleRequestsException::class),
+        ];
+    }
+
+    /**
+     * laravel-data validates a Data argument (body or query) before the action runs and answers 422 on failure.
+     */
+    private function attachDataValidationException(FunctionType $methodType): void
+    {
+        $takesData = collect($methodType->arguments)->contains(
+            fn (Type $argument) => ($argument instanceof TemplateType ? $argument->is : $argument)?->isInstanceOf(Data::class) ?? false,
+        );
+
+        if (! $takesData || collect($methodType->exceptions)->contains(fn (Type $e) => $e->isInstanceOf(ValidationException::class))) {
+            return;
+        }
+
+        $methodType->exceptions = [
+            ...$methodType->exceptions,
+            new ObjectType(ValidationException::class),
         ];
     }
 

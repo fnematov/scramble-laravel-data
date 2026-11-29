@@ -85,7 +85,8 @@ infers from the types and `rules()`, merged the way laravel-data merges them —
 back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
 `Data` class. A `Data` that rebuilds its input in `prepareForPipeline()` reads request fields that are not its
 properties, so its request schema is left untyped with a warning — document that body explicitly; its response
-schema is typed as usual.
+schema is typed as usual. A route taking a request `Data` documents the `422` laravel-data answers when
+validation fails, as a `FormRequest` route does.
 
 An action that reads its input from the request instead of taking it as an argument declares it:
 
