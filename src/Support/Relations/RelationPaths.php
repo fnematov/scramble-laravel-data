@@ -128,6 +128,17 @@ class RelationPaths
         }
 
         $type = $this->type($node);
+
+        if ($type instanceof AnyOf || $type instanceof OneOf || $type instanceof AllOf) {
+            foreach ($type->items as $member) {
+                if ($found = $this->locate($member, $segments)) {
+                    return $found;
+                }
+            }
+
+            return null;
+        }
+
         $segment = array_shift($segments);
         $items = 0;
 
@@ -136,27 +147,19 @@ class RelationPaths
             $items++;
         }
 
-        if (! $type instanceof ObjectType || ! array_key_exists($segment, $type->properties)) {
-            return null;
-        }
-
-        $node = $type->properties[$segment];
-
-        for ($i = 0; $i < $items; $i++) {
-            $array = $this->type($node);
-
-            if (! $array instanceof ArrayType) {
+        if ($segment !== '') {
+            if (! $type instanceof ObjectType || ! array_key_exists($segment, $type->properties)) {
                 return null;
             }
 
-            $node = $array->items;
+            return $this->locate($type->properties[$segment], self::itemSteps($items, $segments));
         }
 
-        if ($segments === []) {
-            return $node instanceof Type && ! $node instanceof Reference ? $node : null;
+        if ($items === 0) {
+            return $this->locate($node, $segments);
         }
 
-        return $this->locate($node, $segments);
+        return $type instanceof ArrayType ? $this->locate($type->items, self::itemSteps($items - 1, $segments)) : null;
     }
 
     private function mediaSchema(mixed $media): mixed
@@ -224,20 +227,28 @@ class RelationPaths
                 return false;
             }
 
-            $node = $type->properties[$segment];
+            // Recurse, so a union property is entered member by member.
+            return $this->walk($type->properties[$segment], self::itemSteps($items, $segments));
         }
 
-        for ($i = 0; $i < $items; $i++) {
-            $array = $this->type($node);
-
-            if (! $array instanceof ArrayType) {
-                return $array === null ? null : false;
-            }
-
-            $node = $array->items;
+        if ($items === 0) {
+            return $this->walk($node, $segments);
         }
 
-        return $this->walk($node, $segments);
+        if (! $type instanceof ArrayType) {
+            return false;
+        }
+
+        return $this->walk($type->items, self::itemSteps($items - 1, $segments));
+    }
+
+    /**
+     * @param  list<string>  $segments
+     * @return list<string>
+     */
+    private static function itemSteps(int $items, array $segments): array
+    {
+        return $items > 0 ? [str_repeat('[]', $items), ...$segments] : $segments;
     }
 
     private function type(mixed $node): ?Type

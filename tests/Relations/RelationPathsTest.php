@@ -53,6 +53,28 @@ it('fails on a missing field in strict mode', function () {
     relationPathsTestGenerate('unknownField');
 })->throws(LogicException::class, "orders.store: the relation names the field 'manager_id', which the request does not have.");
 
+it('follows a field and a source path into anyOf members', function () {
+    config()->set('scramble.relations.strict', true);
+
+    $result = relationPathsTestGenerate('unionLines');
+
+    expect($result['spec']['components']['schemas']['RelationPathsTest_UnionOrderDataRequest']['properties']['lines'])->toHaveKey('anyOf')
+        ->and($result['spec']['paths']['/paths/orders']['post']['x-relations']['input_from'])->toHaveCount(1);
+});
+
+it('still reports a field no anyOf member has', function () {
+    expect(relationPathsTestGenerate('unionUnknown')['diagnostics'])
+        ->toContain("orders.store: the relation names the field 'lines[].sku', which the request does not have; it is kept as written");
+});
+
+class RelationPathsTest_UnionOrderData extends Data
+{
+    /**
+     * @param  list<RelationPathsTest_LineData>|list<RelationPathsTest_CompanyData>  $lines
+     */
+    public function __construct(public array $lines) {}
+}
+
 class RelationPathsTest_LineData extends Data
 {
     public function __construct(public int $product_id) {}
@@ -115,4 +137,16 @@ class RelationPathsTest_OrderController
      */
     #[InputFrom('company_id', 'companies.index', 'data[].uuid')]
     public function unknownPath(RelationPathsTest_OrderData $data): void {}
+
+    /**
+     * @operationId orders.store
+     */
+    #[InputFrom('lines[].product_id', 'companies.index', 'data[].id')]
+    public function unionLines(RelationPathsTest_UnionOrderData $data): void {}
+
+    /**
+     * @operationId orders.store
+     */
+    #[InputFrom('lines[].sku', 'companies.index', 'data[].id')]
+    public function unionUnknown(RelationPathsTest_UnionOrderData $data): void {}
 }
