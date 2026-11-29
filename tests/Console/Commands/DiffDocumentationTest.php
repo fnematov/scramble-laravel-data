@@ -381,3 +381,68 @@ it('lets an agreed line name an error code when no path is append-only', functio
     expect($result['exit'])->toBe(0)
         ->and($result['agreed'])->toBe(['components.schemas.ErrorCode.enum[="stale_update"] — API-9: retired']);
 });
+
+function scrambleDiffDocumentWithCodes(): array
+{
+    return scrambleDiffDocument(function (array $d) {
+        $d['components']['responses']['forbidden']['x-error-codes'] = ['forbidden'];
+
+        return $d;
+    });
+}
+
+it('reads a referenced response and its inline replacement at a shared status as the same response', function () {
+    $current = scrambleDiffDocumentWithCodes();
+    $current['paths']['/api/v1/staff']['get']['responses']['403'] = [
+        'description' => '`forbidden` or `two_factor_required`',
+        'x-error-codes' => ['forbidden', 'two_factor_required'],
+    ];
+
+    $result = scrambleDiff(scrambleDiffDocument(), $current);
+
+    expect($result['removed'])->toBe([])
+        ->and($result['exit'])->toBe(0);
+});
+
+it('names a code a merged response no longer lists', function () {
+    $current = scrambleDiffDocumentWithCodes();
+    $current['paths']['/api/v1/staff']['get']['responses']['403'] = [
+        'description' => '`two_factor_required`',
+        'x-error-codes' => ['two_factor_required'],
+    ];
+
+    $result = scrambleDiff(scrambleDiffDocumentWithCodes(), $current);
+
+    expect($result['removed'])->toBe(['paths."/api/v1/staff".get.responses.403.x-error-codes[="forbidden"]'])
+        ->and($result['exit'])->toBe(1);
+});
+
+it('reads a configured extension as prose', function () {
+    config()->set('scramble.diff.prose_extensions', ['x-endpoint-doc']);
+    $baseline = scrambleDiffDocument(function (array $d) {
+        $d['paths']['/api/v1/staff']['get']['x-endpoint-doc'] = ['route' => 'staff.index', 'after' => [['route' => 'staff.show']]];
+        $d['components']['schemas']['StaffData']['properties']['x-endpoint-doc'] = ['type' => 'string'];
+
+        return $d;
+    });
+    $current = scrambleDiffDocument(function (array $d) {
+        $d['components']['schemas']['StaffData']['properties']['x-endpoint-doc'] = ['type' => 'string'];
+
+        return $d;
+    });
+
+    $result = scrambleDiff($baseline, $current);
+
+    expect($result['removed'])->toBe([])
+        ->and($result['exit'])->toBe(0)
+        ->and(scrambleDiff($baseline, scrambleDiffDocument())['removed'])->toBe(['components.schemas.StaffData.properties.x-endpoint-doc']);
+});
+
+it('refuses an agreed ticket the configured pattern does not match', function () {
+    config()->set('scramble.diff.ticket_pattern', '/^[A-Z][A-Z0-9]*-\d+$/');
+
+    $result = scrambleDiff('{}', '{}', "paths.\"/api/v1/staff\" | later | the screen moved\n");
+
+    expect($result['exit'])->toBe(2)
+        ->and($result['output'])->toContain('line 1 is not `<path> | <ticket> | <reason>`');
+});

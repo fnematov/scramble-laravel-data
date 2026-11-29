@@ -44,6 +44,11 @@ class PropertyReflector
         );
     }
 
+    public static function flushCache(): void
+    {
+        self::$cache = [];
+    }
+
     public function getPropertyCode(): string
     {
         return $this->getPropertyNodeDeclarationSource();

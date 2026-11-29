@@ -17,6 +17,11 @@ class FacadeStaticMethodReturnTypeExtension implements StaticMethodReturnTypeExt
     /** @var array<string, string|null> */
     private static array $rootClassCache = [];
 
+    public static function flushCache(): void
+    {
+        self::$rootClassCache = [];
+    }
+
     public function shouldHandle(string $name): bool
     {
         return is_a($name, Facade::class, true);

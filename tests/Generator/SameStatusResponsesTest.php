@@ -84,3 +84,26 @@ it('lists a schema both responses share once', function () {
         ->and($serialized[422]['content']['application/json']['schema'])
         ->toBe(['type' => 'object', 'properties' => ['message' => ['type' => 'string']], 'required' => ['message']]);
 });
+
+it('merges the extensions of responses that share a status', function () {
+    $components = new Components;
+    $stale = sameStatusTestResponse(409, '`stale_update`', 'version');
+    $stale->setExtensionProperty('error-codes', ['stale_update']);
+    $stale->setExtensionProperty('owner', 'kernel');
+    $conflict = sameStatusTestResponse(409, '`idempotency_conflict`', 'key');
+    $conflict->setExtensionProperty('error-codes', ['idempotency_conflict', 'stale_update']);
+    $conflict->setExtensionProperty('owner', 'other');
+    $conflict->setExtensionProperty('meta', ['retry' => false]);
+    $components->add(new Reference('responses', 'stale_update', $components), $stale);
+    $components->add(new Reference('responses', 'idempotency_conflict', $components), $conflict);
+
+    $serialized = (new Responses([
+        new Reference('responses', 'stale_update', $components),
+        new Reference('responses', 'idempotency_conflict', $components),
+    ]))->toArray();
+
+    expect($serialized[409]['x-error-codes'])->toBe(['stale_update', 'idempotency_conflict'])
+        ->and($serialized[409]['x-owner'])->toBe('kernel')
+        ->and($serialized[409]['x-meta'])->toBe(['retry' => false])
+        ->and($serialized[409]['x-merged-responses'])->toBe(['#/components/responses/stale_update', '#/components/responses/idempotency_conflict']);
+});

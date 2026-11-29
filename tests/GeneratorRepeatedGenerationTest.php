@@ -2,9 +2,15 @@
 
 namespace Fnematov\ScrambleLaravelData\Tests;
 
+use Closure;
 use Fnematov\ScrambleLaravelData\Generator;
 use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\ClassReflector;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\MethodReflector;
+use Fnematov\ScrambleLaravelData\Infer\Reflector\PropertyReflector;
+use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Helpers\JsonResourceHelper;
 use Fnematov\ScrambleLaravelData\Tests\Files\SampleUserModel;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -72,8 +78,52 @@ it('preserves inference configuration when scoped instances are flushed', functi
         ->and($fresh->config->shouldAnalyzeAst(RepeatedGenerationController::class))->toBeFalse();
 });
 
+it('documents inferred body and query parameters on a second export in the same container', function () {
+    RouteFacade::get('api/users', [RepeatedGenerationController::class, 'index']);
+    RouteFacade::post('api/users', [RepeatedGenerationController::class, 'store']);
+    Scramble::routes(fn (Route $route) => $route->uri === 'api/users');
+
+    $parameters = function (array $document): array {
+        $index = $document['paths']['/users']['get']['parameters'] ?? [];
+        $store = $document['paths']['/users']['post']['requestBody']['content']['application/json']['schema']['properties'] ?? [];
+
+        return ['query' => array_column($index, 'name'), 'body' => array_keys($store)];
+    };
+
+    $first = $parameters(app(Generator::class)());
+    $second = $parameters(app(Generator::class)());
+
+    expect($first['query'])->toContain('search', 'status', 'per_page')
+        ->and($first['body'])->toContain('name', 'email')
+        ->and($second)->toBe($first);
+});
+
+it('leaves no analysis cached in static state once an export ends', function () {
+    RouteFacade::get('api/users', [RepeatedGenerationController::class, 'index']);
+    Scramble::routes(fn (Route $route) => $route->uri === 'api/users');
+
+    app(Generator::class)();
+
+    $cached = [];
+    foreach ([ClassReflector::class, MethodReflector::class, PropertyReflector::class] as $reflector) {
+        $cached[$reflector] = Closure::bind(static fn (): int => count(static::$cache), null, $reflector)();
+    }
+    $cached[FileNameResolver::class] = count(FileNameResolver::$nameContextCache);
+    $cached[JsonResourceHelper::class] = count(JsonResourceHelper::$jsonResourcesModelTypesCache);
+
+    expect(array_filter($cached))->toBe([]);
+});
+
 class RepeatedGenerationController
 {
+    public function store(Request $request)
+    {
+        $name = $request->input('name');
+        $email = $request->string('email');
+
+        return ['name' => $name, 'email' => $email];
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');

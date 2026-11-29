@@ -104,6 +104,12 @@ public function export(Request $request) { /* … */ }
 A declared body replaces the one inferred from the action; a `Data` class is documented as its request component,
 any other class as Scramble documents it. A query parameter the operation already has is kept.
 
+Both attributes also go on a `Data` class — one that rebuilds its input from the body it is sent, say. Every action
+taking that class as its argument documents the declared body or query parameters instead of the class's own schema,
+unless the action declares its own. An extension building operations itself (several routes sharing one action)
+calls `DeclaredRequestDataExtension::documentDeclaredOn($operation, InputData::class, $transformer)`, which
+returns `false` when the class declares nothing.
+
 ### Validation attributes become schema constraints
 
 Spatie validation attributes are translated into real OpenAPI keywords instead of being dropped:
@@ -480,7 +486,10 @@ final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\M
 The package ships one describer, registered by default: `ThrottleRequests` → `ThrottleRequestsDescriber`. Every
 throttled route — the throttle set on the route, the controller or a middleware group such as `api` — gets the 429
 Scramble (or your `errors` classifier) documents for `ThrottleRequestsException`, with a required integer
-`Retry-After` header. Keep the entry when you publish the config with your own describers.
+`Retry-After` header. Keep the entry when you publish the config with your own describers. A route whose 429 is
+not that error — a public endpoint the framework answers itself, outside your error envelope — opts out with
+`#[IgnoreResponse(429)]` on its action, or with a route name or URI pattern in `scramble.throttle.except`
+(`['keys.*', '.well-known/*']`); declare its real 429 with `#[Response(429, …)]` if you want it documented.
 
 ### Argument describers
 
@@ -530,6 +539,13 @@ each, and exits 1 when anything was removed:
 
 `scramble.diff.append_only_paths` lists paths no agreed line may name (`components.schemas.ErrorCode`). Exit 2 when
 a document is not a JSON object or an agreed line cannot be honoured.
+
+An operation's response that is a `$ref` to `components.responses.<name>` is read as that component's body in both
+documents: a referenced response and the inline one that replaces it when a second response joins its status
+compare by content, headers and extensions, so a code dropped from an `x-error-codes` list is a removal and a
+reference turned inline is not. `scramble.diff.prose_extensions` names `x-*` keys read as prose (endpoint
+documentation), and `scramble.diff.ticket_pattern` is what an agreed line's ticket must match
+(`'/^[A-Z][A-Z0-9]*-\d+$/'` for a Jira key; any non-blank word by default).
 
 ### Relative server URLs
 

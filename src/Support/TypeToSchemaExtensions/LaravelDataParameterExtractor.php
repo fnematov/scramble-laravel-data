@@ -10,6 +10,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeclaredRequestDataExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
@@ -29,7 +30,10 @@ class LaravelDataParameterExtractor implements ParameterExtractor
      */
     public function handle(RouteInfo $routeInfo, array $parameterExtractionResults): array
     {
-        if (! $dataClassName = $this->getDataClassName($routeInfo)) {
+        $dataClassName = $this->getDataClassName($routeInfo);
+
+        // A class declaring its input is documented by DeclaredRequestDataExtension instead.
+        if (! $dataClassName || DeclaredRequestDataExtension::declaresInput($dataClassName)) {
             return $parameterExtractionResults;
         }
 

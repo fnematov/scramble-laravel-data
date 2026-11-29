@@ -16,6 +16,11 @@ use stdClass;
  * `required` counts only where a response can carry it: a `required` under a request body or a parameter, or in a
  * component schema only request bodies reach, may be dropped; a response header's `required: true` may not.
  *
+ * An operation's response that is a `$ref` to `components.responses.<name>` is read as that component's body in both
+ * documents, so a referenced response and the inline one that replaces it when a second response joins its status
+ * have the same paths: a list such as `x-error-codes` is compared element by element, a reference turned inline is
+ * not a removal. Extensions named in `$proseExtensions` are prose too (endpoint documentation, say).
+ *
  * @phpstan-type Found array{paths: array<string, ?string>, required: array<string, ?string>, refs: array<string, list<string>>, types: array<string, array{owner: string, value: string}>}
  * @phpstan-type Agreed array{path: string, ticket: string, reason: string}
  */
@@ -23,9 +28,13 @@ class OpenApiDiff
 {
     /**
      * @param  list<string>  $appendOnlyPaths  paths an agreed line may never name, nor anything beneath them
+     * @param  list<string>  $proseExtensions  `x-*` keys read as prose, not as paths, outside `properties`
+     * @param  string  $ticketPattern  what an agreed line's ticket must match
      */
     public function __construct(
         private array $appendOnlyPaths = [],
+        private array $proseExtensions = [],
+        private string $ticketPattern = '/^\S+$/',
     ) {}
 
     /**
@@ -84,10 +93,39 @@ class OpenApiDiff
             throw new DiffException("{$label} is missing or not a JSON object");
         }
 
+        $this->inlineResponseReferences($document);
+
         $found = ['paths' => [], 'required' => [], 'refs' => [], 'types' => []];
         $this->collect($document, '', null, null, $found);
 
         return $found;
+    }
+
+    private function inlineResponseReferences(stdClass $document): void
+    {
+        $components = $document->components->responses ?? null;
+        $paths = $document->paths ?? null;
+
+        if (! $components instanceof stdClass || ! $paths instanceof stdClass) {
+            return;
+        }
+
+        foreach (get_object_vars($paths) as $item) {
+            foreach ($item instanceof stdClass ? get_object_vars($item) : [] as $operation) {
+                $responses = $operation instanceof stdClass ? ($operation->responses ?? null) : null;
+
+                foreach ($responses instanceof stdClass ? get_object_vars($responses) : [] as $status => $response) {
+                    $target = $response instanceof stdClass && count(get_object_vars($response)) === 1 && is_string($response->{'$ref'} ?? null)
+                        && preg_match('~^#/components/responses/(.+)$~', $response->{'$ref'}, $match) === 1
+                        ? strtr($match[1], ['~1' => '/', '~0' => '~'])
+                        : null;
+
+                    if ($target !== null && ($components->{$target} ?? null) instanceof stdClass) {
+                        $responses->{$status} = json_decode((string) json_encode($components->{$target}), false);
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -154,7 +192,7 @@ class OpenApiDiff
         return match ($name) {
             'description', 'summary' => is_string($value),
             'example', 'examples' => $container !== 'properties',
-            default => false,
+            default => $container !== 'properties' && in_array($name, $this->proseExtensions, true),
         };
     }
 
@@ -318,7 +356,7 @@ class OpenApiDiff
 
             $fields = array_map(trim(...), explode('|', $line));
 
-            if (count($fields) !== 3 || in_array('', $fields, true) || preg_match('/^\S+$/', $fields[1]) !== 1) {
+            if (count($fields) !== 3 || in_array('', $fields, true) || preg_match($this->ticketPattern, $fields[1]) !== 1) {
                 throw new DiffException("agreed-removals list malformed: line {$number} is not `<path> | <ticket> | <reason>`");
             }
 

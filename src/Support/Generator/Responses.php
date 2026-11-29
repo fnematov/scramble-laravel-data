@@ -80,8 +80,8 @@ class Responses implements JsonSerializable, OpenApiSerializable
 
     /**
      * OpenAPI keys responses by status, so several responses for one status become one: descriptions joined with
-     * "or", each media type's schemas as `oneOf` (a schema they share listed once), headers and links of all, and
-     * the merged response components under `x-merged-responses`. Responses with the same content stay one.
+     * "or", each media type's schemas as `oneOf` (a schema they share listed once), headers, links and `x-*`
+     * extensions of all, and the merged response components under `x-merged-responses`. Responses with the same content stay one.
      *
      * @param  list<array{item: mixed, resolved: mixed}>  $entries
      */
@@ -104,6 +104,8 @@ class Responses implements JsonSerializable, OpenApiSerializable
         $descriptions = [];
         $schemas = [];
         $references = [];
+        /** @var array<string, mixed> $extensions */
+        $extensions = [];
 
         foreach ($unique as $entry) {
             if (is_array($entry['item']) && is_string($entry['item']['$ref'] ?? null)) {
@@ -130,6 +132,14 @@ class Responses implements JsonSerializable, OpenApiSerializable
                     $merged[$key] = (is_array($merged[$key] ?? null) ? $merged[$key] : []) + $response[$key];
                 }
             }
+
+            foreach ($response as $key => $value) {
+                if (is_string($key) && str_starts_with($key, 'x-')) {
+                    $extensions[$key] = array_key_exists($key, $extensions)
+                        ? self::mergeExtension($extensions[$key], $value)
+                        : $value;
+                }
+            }
         }
 
         foreach ($schemas as $mediaType => $alternatives) {
@@ -142,6 +152,8 @@ class Responses implements JsonSerializable, OpenApiSerializable
             $merged = ['content' => $content, ...$merged];
         }
 
+        $merged = [...$merged, ...$extensions];
+
         // The merged response is inline; naming its components keeps them in the document.
         if ($references) {
             $merged['x-merged-responses'] = $references;
@@ -152,5 +164,27 @@ class Responses implements JsonSerializable, OpenApiSerializable
             fn ($value, $key) => $key === 'description' || $value !== [],
             ARRAY_FILTER_USE_BOTH,
         );
+    }
+
+    /**
+     * Lists join without repeats, maps keep every key (the first value wins), and a scalar keeps the first value.
+     */
+    private static function mergeExtension(mixed $first, mixed $next): mixed
+    {
+        if (! is_array($first) || ! is_array($next)) {
+            return $first;
+        }
+
+        if (array_is_list($first) && array_is_list($next)) {
+            $items = [];
+
+            foreach ([...$first, ...$next] as $item) {
+                $items[(string) json_encode($item)] ??= $item;
+            }
+
+            return array_values($items);
+        }
+
+        return $first + $next;
     }
 }

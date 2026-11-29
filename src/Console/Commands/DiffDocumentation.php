@@ -25,7 +25,7 @@ class DiffDocumentation extends Command
     public function handle(): int
     {
         try {
-            $result = (new OpenApiDiff($this->appendOnlyPaths()))->compare(
+            $result = (new OpenApiDiff($this->strings('append_only_paths'), $this->strings('prose_extensions'), $this->ticketPattern()))->compare(
                 $this->read($this->argument('base')),
                 $this->read($this->argument('current')),
                 $this->lines($this->option('agreed')),
@@ -89,10 +89,17 @@ class DiffDocumentation extends Command
     /**
      * @return list<string>
      */
-    private function appendOnlyPaths(): array
+    private function strings(string $key): array
     {
-        $paths = config('scramble.diff.append_only_paths', []);
+        $values = config("scramble.diff.{$key}", []);
 
-        return is_array($paths) ? array_values(array_filter($paths, is_string(...))) : [];
+        return is_array($values) ? array_values(array_filter($values, is_string(...))) : [];
+    }
+
+    private function ticketPattern(): string
+    {
+        $pattern = config('scramble.diff.ticket_pattern');
+
+        return is_string($pattern) && $pattern !== '' ? $pattern : '/^\S+$/';
     }
 }

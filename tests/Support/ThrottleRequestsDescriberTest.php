@@ -1,6 +1,9 @@
 <?php
 
+use Fnematov\ScrambleLaravelData\Attributes\IgnoreResponse;
 use Fnematov\ScrambleLaravelData\Contracts\ErrorClassifier;
+use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\Support\Errors\ErrorClassification;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -51,11 +54,36 @@ it('leaves a route without a throttle alone', function () {
     expect($responses)->not->toHaveKey('429');
 });
 
+it('documents no 429 for an action that ignores it, though a group throttles it', function () {
+    $responses = throttleDescriberTestDocument(fn () => RouteFacade::get('api/limited', [ThrottleRequestsDescriberTest_Controller::class, 'keys'])
+        ->middleware(['throttle:10,1', 'limited']))['paths']['/limited']['get']['responses'];
+
+    expect($responses)->not->toHaveKey('429');
+});
+
+it('documents no 429 for a route the throttle describer excepts by name or uri', function (string $pattern) {
+    config()->set('scramble.throttle.except', [$pattern]);
+
+    RouteFacade::get('api/well-known/keys', [ThrottleRequestsDescriberTest_Controller::class, 'show'])->name('keys.index')->middleware('limited');
+    RouteFacade::get('api/limited', [ThrottleRequestsDescriberTest_Controller::class, 'show'])->middleware('limited');
+    $config = Scramble::configure()->useConfig(config('scramble'))->routes(fn ($route) => in_array($route->uri, ['api/well-known/keys', 'api/limited'], true));
+    $openApi = app(Generator::class)->generate($config)->spec(config('scramble.openapi_version'));
+
+    expect($openApi['paths']['/well-known/keys']['get']['responses'])->not->toHaveKey('429')
+        ->and($openApi['paths']['/limited']['get']['responses'])->toHaveKey('429');
+})->with(['route name' => 'keys.*', 'uri' => 'api/well-known/*']);
+
 class ThrottleRequestsDescriberTest_Controller
 {
     public function show(): array
     {
         return ['ok' => true];
+    }
+
+    #[IgnoreResponse(429)]
+    public function keys(): array
+    {
+        return ['keys' => []];
     }
 }
 
