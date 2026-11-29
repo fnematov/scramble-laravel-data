@@ -14,3 +14,9 @@ class LeafData extends Data
 {
     public function __construct(public string $name) {}
 }
+
+class InheritedParentData extends Data
+{
+    /** @var list<LeafData> */
+    public array $leaves = [];
+}
