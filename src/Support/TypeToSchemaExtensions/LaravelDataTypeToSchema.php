@@ -41,8 +41,10 @@ use LogicException;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprIntegerNode;
 use PHPStan\PhpDocParser\Ast\ConstExpr\ConstExprStringNode;
 use PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode;
+use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use ReflectionClass;
@@ -175,6 +177,15 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return new OpenApiObjectType;
         }
 
+        if ($input && PropertyDocs::rebuildsInput($className)) {
+            $transformer?->context->diagnostics->report(new GenericDiagnostic(
+                DiagnosticSeverity::Warning,
+                "{$className} rebuilds its input in prepareForPipeline(), so its request fields are not its properties and are left undocumented; document the request body explicitly.",
+            ));
+
+            return new OpenApiObjectType;
+        }
+
         self::$buildingClasses[$className] = true;
 
         try {
@@ -194,7 +205,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
 
-                $openApiType = self::resolveShapeType($property, $transformer, $components, $input)
+                $openApiType = self::resolveDocType($property, $transformer, $components, $input)
                     ?? self::resolveIterableType($dataProperty, $property, $transformer, $components, $input)
                     ?? self::resolvePropertyType($propertyType, $property, $transformer, $components, $input);
                 self::assertTyped($className, $property, $openApiType, $input);
@@ -286,7 +297,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         try {
             return $className::getValidationRules([]);
         } catch (\Throwable $exception) {
-            $transformer->context->diagnostics->reportOnce(new GenericDiagnostic(
+            $transformer->context->diagnostics->report(new GenericDiagnostic(
                 DiagnosticSeverity::Warning,
                 "{$className}: the validation rules could not be resolved without a request ({$exception->getMessage()}); the request schema follows the property types only.",
             ));
@@ -478,34 +489,130 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     }
 
     /**
-     * `array{…}` on the property's `@var` or the constructor's `@param`, alone or as the element of `list<…>` / `array<…>`.
+     * An array or collection property typed by its `@var` or the constructor's `@param`, read as phpdoc AST with
+     * class names resolved against the file's imports: shapes, `list<…>`, `array<K, V>`, `T[]`, unions, nested.
      */
-    private static function resolveShapeType(
+    private static function resolveDocType(
         ReflectionProperty $property,
         ?TypeTransformer $transformer,
         ?Components $components,
         bool $input,
     ): ?OpenApiType {
+        if (! self::isArrayLike($property->getType())) {
+            return null;
+        }
+
         $node = PropertyDocs::type($property);
-        $members = $node instanceof UnionTypeNode ? $node->types : ($node ? [$node] : []);
-        $nullable = $property->getType()?->allowsNull() ?? false;
+        $schema = $node ? self::docTypeToSchema($node, $property, $transformer, $components, $input) : null;
 
-        foreach ($members as $member) {
-            $schema = match (true) {
-                $member instanceof ArrayShapeNode => self::shapeObject($member, $property, $transformer, $components, $input),
-                $member instanceof GenericTypeNode
-                    && $member->type instanceof IdentifierTypeNode
-                    && in_array($member->type->name, ['list', 'array', 'non-empty-list', 'non-empty-array'], true)
-                    && ($element = $member->genericTypes[count($member->genericTypes) - 1] ?? null) instanceof ArrayShapeNode => (new OpenApiArrayType)->setItems(self::shapeObject($element, $property, $transformer, $components, $input)),
-                default => null,
+        if ($schema && ($property->getType()?->allowsNull() ?? false)) {
+            $schema->nullable(true);
+        }
+
+        return $schema;
+    }
+
+    private static function isArrayLike(?\ReflectionType $type): bool
+    {
+        $names = match (true) {
+            $type instanceof ReflectionNamedType => [$type->getName()],
+            $type instanceof ReflectionUnionType => array_map(
+                fn (\ReflectionType $member) => $member instanceof ReflectionNamedType ? $member->getName() : '',
+                $type->getTypes(),
+            ),
+            default => [],
+        };
+
+        $names = array_values(array_filter($names, fn (string $name) => ! self::isMarkerType($name)));
+
+        return count($names) === 1
+            && (in_array($names[0], ['array', 'iterable'], true) || is_a($names[0], Collection::class, true));
+    }
+
+    /**
+     * The schema a phpdoc type describes, or null when a part of it cannot be typed.
+     */
+    private static function docTypeToSchema(
+        TypeNode $node,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        if ($node instanceof NullableTypeNode) {
+            return self::docTypeToSchema($node->type, $property, $transformer, $components, $input)?->nullable(true);
+        }
+
+        if ($node instanceof UnionTypeNode) {
+            return self::docUnionToSchema($node, $property, $transformer, $components, $input);
+        }
+
+        if ($node instanceof ArrayShapeNode) {
+            return self::shapeObject($node, $property, $transformer, $components, $input);
+        }
+
+        if ($node instanceof ArrayTypeNode) {
+            $items = self::docTypeToSchema($node->type, $property, $transformer, $components, $input);
+
+            return $items ? (new OpenApiArrayType)->setItems($items) : null;
+        }
+
+        if ($node instanceof GenericTypeNode && $node->type instanceof IdentifierTypeNode && self::isListName($node->type->name)) {
+            $generics = $node->genericTypes;
+            $items = self::docTypeToSchema($generics[count($generics) - 1], $property, $transformer, $components, $input);
+            $key = count($generics) > 1 ? $generics[0] : null;
+
+            return match (true) {
+                $items === null => null,
+                $key instanceof IdentifierTypeNode && $key->name === 'string' => self::textKeyedMap($property, $items, false),
+                default => (new OpenApiArrayType)->setItems($items),
             };
+        }
 
-            if ($schema) {
-                return $nullable ? $schema->nullable(true) : $schema;
-            }
+        if ($node instanceof IdentifierTypeNode) {
+            return $node->name === 'mixed'
+                ? new OpenApiMixedType
+                : self::resolveItemType($node->name, $property, $transformer, $components, $input);
         }
 
         return null;
+    }
+
+    private static function docUnionToSchema(
+        UnionTypeNode $node,
+        ReflectionProperty $property,
+        ?TypeTransformer $transformer,
+        ?Components $components,
+        bool $input,
+    ): ?OpenApiType {
+        $members = array_values(array_filter(
+            $node->types,
+            fn (TypeNode $member) => ! ($member instanceof IdentifierTypeNode && $member->name === 'null'),
+        ));
+        $nullable = count($members) !== count($node->types);
+
+        $schemas = [];
+
+        foreach ($members as $member) {
+            if (! $schema = self::docTypeToSchema($member, $property, $transformer, $components, $input)) {
+                return null;
+            }
+
+            $schemas[] = $schema;
+        }
+
+        if (count($schemas) === 1) {
+            return $nullable ? $schemas[0]->nullable(true) : $schemas[0];
+        }
+
+        return (new AnyOf)->setItems($nullable ? [...$schemas, new OpenApiNullType] : $schemas);
+    }
+
+    private static function isListName(string $name): bool
+    {
+        return in_array($name, ['list', 'array', 'non-empty-list', 'non-empty-array', 'iterable'], true)
+            || is_a($name, Collection::class, true)
+            || is_a($name, DataCollection::class, true);
     }
 
     private static function shapeObject(
@@ -530,20 +637,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 continue;
             }
 
-            $members = $item->valueType instanceof UnionTypeNode ? $item->valueType->types : [$item->valueType];
-            $names = array_map(fn (TypeNode $member) => $member instanceof IdentifierTypeNode ? $member->name : null, $members);
-            $rest = array_values(array_filter($names, fn (?string $name) => $name !== 'null'));
-
-            $value = count($rest) === 1 && $rest[0] !== null
-                ? self::resolveItemType($rest[0], $property, $transformer, $components, $input)
-                : null;
-            $value ??= new OpenApiUnknownType;
-
-            if (count($rest) !== count($names) && ! $value instanceof OpenApiUnknownType) {
-                $value->nullable(true);
-            }
-
-            $object->addProperty($key, $value);
+            $object->addProperty(
+                (string) $key,
+                self::docTypeToSchema($item->valueType, $property, $transformer, $components, $input) ?? new OpenApiUnknownType,
+            );
 
             if (! $item->optional) {
                 $required[] = $key;
@@ -555,15 +652,18 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
     /**
      * With `scramble.laravel_data.unresolved_types` = `fail` a property the export cannot type fails it, instead of
-     * shipping an untyped schema. A Data that rebuilds its input in prepareForPipeline() is not checked: its
-     * properties are not the request fields.
+     * shipping an untyped schema — a list whose element type is written nowhere included. A Data that rebuilds its
+     * input in prepareForPipeline() is not checked for a request: its properties are not the request fields.
      */
     private static function assertTyped(string $className, ReflectionProperty $property, OpenApiType $type, bool $input): void
     {
+        $untyped = $type instanceof OpenApiUnknownType
+            || ($type instanceof OpenApiArrayType && $type->items->getAttribute('missing') === true);
+
         if (
-            ! $type instanceof OpenApiUnknownType
+            ! $untyped
             || config('scramble.laravel_data.unresolved_types', 'allow') !== 'fail'
-            || PropertyDocs::rebuildsInput($className)
+            || ($input && PropertyDocs::rebuildsInput($className))
         ) {
             return;
         }
@@ -680,8 +780,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && self::isMarkerType($t->getName()))
         );
 
-        if (count($nonNullTypes) === 1) {
-            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components, $input);
+        $single = count($nonNullTypes) === 1 ? reset($nonNullTypes) : null;
+
+        if ($single instanceof ReflectionNamedType) {
+            $resolved = self::resolveNamedType($single, $property, $transformer, $components, $input);
 
             if ($isNullable) {
                 $resolved->nullable(true);
@@ -768,6 +870,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return self::resolveArrayType($property, $transformer, $components, $input);
         }
 
+        if (enum_exists($className) && ! is_subclass_of($className, BackedEnum::class)) {
+            return self::unitEnum($className, $property, $transformer, $input);
+        }
+
         // Every other class goes through the transformer, so enum components and user extensions apply.
         if ($transformer) {
             return $transformer->transform(new ObjectType($className));
@@ -778,6 +884,40 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         return new OpenApiObjectType;
+    }
+
+    /**
+     * laravel-data sends and reads only backed enums by itself; a unit enum has no value to serialise. With a
+     * transformer (response) or cast (request) declared for it — on the property or in `data.transformers` /
+     * `data.casts` — it is a string enum of its case names; otherwise it is documented as any value, with a
+     * warning, or stops the export when `scramble.laravel_data.unresolved_types` is `fail`.
+     *
+     * @param  class-string<\UnitEnum>  $enumClass
+     */
+    private static function unitEnum(string $enumClass, ReflectionProperty $property, ?TypeTransformer $transformer, bool $input): OpenApiType
+    {
+        [$attributeClass, $configKey] = $input ? [WithCast::class, 'data.casts'] : [WithTransformer::class, 'data.transformers'];
+        $globals = config($configKey, []);
+
+        $handled = $property->getAttributes($attributeClass) !== []
+            || collect(is_array($globals) ? array_keys($globals) : [])
+                ->contains(fn ($key) => is_string($key) && is_a($enumClass, $key, true));
+
+        if ($handled) {
+            return (new OpenApiStringType)->enum(array_map(fn (\UnitEnum $case) => $case->name, $enumClass::cases()));
+        }
+
+        $message = $input
+            ? self::propertyLabel($property).": laravel-data cannot read the unit enum {$enumClass} from a request without a cast; declare #[WithCast] or a data.casts entry for it."
+            : self::propertyLabel($property).": laravel-data cannot send the unit enum {$enumClass} without a transformer (it has no value to serialise); declare #[WithTransformer] or a data.transformers entry for it.";
+
+        if (config('scramble.laravel_data.unresolved_types', 'allow') === 'fail') {
+            throw new LogicException($message);
+        }
+
+        $transformer?->context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Warning, $message));
+
+        return new OpenApiMixedType;
     }
 
     /**
@@ -835,131 +975,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         ?Components $components,
         bool $input = false,
     ): OpenApiType {
-        $arrayType = new OpenApiArrayType;
-
-        $docComment = $property->getDocComment();
-
-        if (! $docComment) {
-            return $arrayType;
-        }
-
-        // Try to extract item type from @var annotation
-        $itemType = self::extractArrayItemType($docComment);
-
-        if ($itemType === null) {
-            return $arrayType;
-        }
-
-        // Shape type: array{key: type, ...} — return as object, not array
-        if ($shapeSchema = self::parseShapeType($itemType)) {
-            return $shapeSchema;
-        }
-
-        // Class name (Data class)
-        $itemClassName = self::resolveClassName($itemType, $property);
-
-        if ($itemClassName && is_subclass_of($itemClassName, Data::class)) {
-            $arrayType->setItems(self::resolveDataClass($itemClassName, $transformer, $components, $input));
-
-            return $arrayType;
-        }
-
-        // File upload item type
-        if ($itemClassName && is_a($itemClassName, UploadedFile::class, true)) {
-            $arrayType->setItems(
-                (new OpenApiStringType)->format('binary')->contentMediaType('application/octet-stream')
-            );
-
-            return $arrayType;
-        }
-
-        // Enum item type
-        if ($itemClassName && is_subclass_of($itemClassName, BackedEnum::class)) {
-            $arrayType->setItems($transformer
-                ? $transformer->transform(new ObjectType($itemClassName))
-                : self::inlineEnum($itemClassName));
-
-            return $arrayType;
-        }
-
-        // Primitive item type
-        if ($primitiveType = self::resolvePrimitiveType($itemType)) {
-            $arrayType->setItems($primitiveType);
-        }
-
-        return $arrayType;
-    }
-
-    /**
-     * Extract the array item type string from a @var doc comment.
-     */
-    private static function extractArrayItemType(string $docComment): ?string
-    {
-        // array{key: type, ...} shape syntax
-        if (preg_match('/@var\s+(array\{.+\})/', $docComment, $matches)) {
-            return trim($matches[1]);
-        }
-
-        // array<int, ValueType> or array<ValueType>
-        if (preg_match('/@var\s+array<(?:[^,>]+,\s*)?(.+)>/', $docComment, $matches)) {
-            return trim($matches[1]);
-        }
-
-        // ClassName[] or ClassName[]|null
-        if (preg_match('/@var\s+([^\s\[|]+)\[\]/', $docComment, $matches)) {
-            return $matches[1];
-        }
-
-        // DataCollection<ClassName> or Collection<ClassName>
-        if (preg_match('/@var\s+(?:DataCollection|Collection)<([^>]+)>/', $docComment, $matches)) {
-            return trim($matches[1]);
-        }
-
-        return null;
-    }
-
-    /**
-     * Parse a PHPDoc shape type like array{key: type, ...} into an OpenAPI ObjectType.
-     */
-    private static function parseShapeType(string $typeStr): ?OpenApiObjectType
-    {
-        if (! preg_match('/^array\{(.+)\}$/', $typeStr, $matches)) {
-            return null;
-        }
-
-        $schema = new OpenApiObjectType;
-        $required = [];
-        $fields = preg_split('/,\s*/', $matches[1]);
-
-        foreach ($fields as $field) {
-            $field = trim($field);
-
-            if (! preg_match('/^(\w+)(\?)?\s*:\s*(.+)$/', $field, $parts)) {
-                continue;
-            }
-
-            $name = $parts[1];
-            $optional = $parts[2] === '?';
-            $fieldType = trim($parts[3]);
-
-            $openApiType = self::resolvePrimitiveType($fieldType) ?? new OpenApiUnknownType;
-
-            if ($optional || str_ends_with($fieldType, '|null')) {
-                $openApiType->nullable(true);
-            }
-
-            $schema->addProperty($name, $openApiType);
-
-            if (! $optional && ! str_ends_with($fieldType, '|null')) {
-                $required[] = $name;
-            }
-        }
-
-        if ($required) {
-            $schema->setRequired($required);
-        }
-
-        return $schema;
+        return self::resolveDocType($property, $transformer, $components, $input) ?? new OpenApiArrayType;
     }
 
     /**
@@ -976,35 +992,6 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'bool', 'boolean' => new OpenApiBooleanType,
             default => null,
         };
-    }
-
-    private static function resolveClassName(string $shortName, ReflectionProperty $property): ?string
-    {
-        if (class_exists($shortName)) {
-            return $shortName;
-        }
-
-        $declaringClass = $property->getDeclaringClass();
-        $namespace = $declaringClass->getNamespaceName();
-        $fullName = $namespace.'\\'.$shortName;
-
-        if (class_exists($fullName)) {
-            return $fullName;
-        }
-
-        $fileName = $declaringClass->getFileName();
-
-        if ($fileName && file_exists($fileName)) {
-            $contents = file_get_contents($fileName);
-
-            if (preg_match('/use\s+([^\s;]+\\\\'.preg_quote($shortName, '/').')\s*;/', $contents, $matches)) {
-                if (class_exists($matches[1])) {
-                    return $matches[1];
-                }
-            }
-        }
-
-        return null;
     }
 
     /**
@@ -1036,6 +1023,8 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
     /**
      * Apply a single validation rule keyword to the OpenAPI type.
+     *
+     * @param  array<int, mixed>  $params
      */
     private static function applyValidationRule(OpenApiType $type, string $keyword, array $params): OpenApiType
     {
@@ -1065,6 +1054,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return (new AnyOf)->setItems($type->nullable ? [...$versions, new OpenApiNullType] : $versions);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyDateFormat(OpenApiType $type, array $params): OpenApiType
     {
         if (! $type instanceof OpenApiStringType || empty($params)) {
@@ -1080,6 +1072,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         };
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyMinConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (empty($params) || ! is_numeric($params[0])) {
@@ -1093,6 +1088,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return $type;
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyMaxConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (empty($params) || ! is_numeric($params[0])) {
@@ -1106,6 +1104,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return $type;
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applySizeConstraint(OpenApiType $type, array $params): OpenApiType
     {
         $type = self::applyMinConstraint($type, $params);
@@ -1113,6 +1114,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return self::applyMaxConstraint($type, $params);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyBetweenConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (count($params) < 2) {
@@ -1124,13 +1128,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return self::applyMaxConstraint($type, [$params[1]]);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyRegexPattern(OpenApiType $type, array $params): OpenApiType
     {
-        if (empty($params) || ! $type instanceof OpenApiStringType) {
+        $pattern = $params[0] ?? null;
+
+        if (! is_string($pattern) || ! $type instanceof OpenApiStringType) {
             return $type;
         }
-
-        $pattern = $params[0];
 
         // Strip PHP regex delimiters (e.g., /^[a-z]+$/i → ^[a-z]+$)
         if (preg_match('#^(.)(.+)\1[a-zA-Z]*$#s', $pattern, $matches)) {

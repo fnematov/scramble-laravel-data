@@ -33,6 +33,21 @@ class RequestBodyExtension implements OperationTransformer
 {
     const HTTP_METHODS_WITHOUT_REQUEST_BODY = ['get', 'delete', 'head'];
 
+    /**
+     * Where validated input is documented: query for GET and HEAD; for DELETE, `scramble.delete_body`
+     * (`body` by default — Laravel reads a DELETE body, and a field such as a password must stay out of the URL).
+     *
+     * @return 'query'|'body'
+     */
+    public static function validatedInputLocation(string $method): string
+    {
+        return match (mb_strtolower($method)) {
+            'get', 'head' => 'query',
+            'delete' => config('scramble.delete_body', 'body') === 'query' ? 'query' : 'body',
+            default => 'body',
+        };
+    }
+
     public function __construct(
         protected TypeTransformer $openApiTransformer,
         protected GeneratorConfig $config,

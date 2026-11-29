@@ -107,7 +107,7 @@ class LaravelDataPaginatedTypeToSchema extends TypeToSchemaExtension
         if ($toArrayType instanceof \Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType) {
             foreach ($toArrayType->items as $item) {
                 if ($item->key === 'items' && $item->value instanceof \Fnematov\ScrambleLaravelData\Support\Type\ArrayType) {
-                    $innerType = $item->value->value ?? null;
+                    $innerType = $item->value->value;
 
                     if ($innerType instanceof ObjectType && is_subclass_of($innerType->name, Data::class)) {
                         return $innerType->name;

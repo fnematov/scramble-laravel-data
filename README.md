@@ -38,7 +38,9 @@ By default these are available only in the `local` environment. You can change t
 
 Type-hint a `Data` class on a controller action and its properties are documented as the request body — or
 as query parameters for `GET` and `HEAD` routes. A `DELETE` route keeps a body, since Laravel reads it and a
-field such as a password must not end up in the URL.
+field such as a password must not end up in the URL — for a `FormRequest` and an inline `validate()` call too.
+Set `scramble.delete_body` to `query` to document a `DELETE` route's validated input as query parameters
+instead.
 
 The request gets its own component, named after the response one with a `Request` suffix
 (`CreateUserDataRequest`), or after `#[SchemaName('...', input: '...')]`; nested `Data` in a request points to
@@ -81,7 +83,9 @@ A request schema follows the rules laravel-data validates with — the validatio
 infers from the types and `rules()`, merged the way laravel-data merges them — so `required`, `sometimes`,
 `max:5` and the like reach the schema. When `rules()` cannot run without a real request, the schema falls
 back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
-`Data` class.
+`Data` class. A `Data` that rebuilds its input in `prepareForPipeline()` reads request fields that are not its
+properties, so its request schema is left untyped with a warning — document that body explicitly; its response
+schema is typed as usual.
 
 An action that reads its input from the request instead of taking it as an argument declares it:
 
@@ -141,6 +145,11 @@ A response `Data` (or a collection of it) that allows request partials documents
 `allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
 returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
 cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
+
+OpenAPI keys an operation's responses by status, so two responses with one status (two errors that both answer
+`409`, say) are merged into one instead of the last silently replacing the first: the descriptions joined with
+"or", each media type's schemas as `oneOf` (a schema they share listed once), the headers and links of both,
+and the merged response components listed under `x-merged-responses`. Responses with the same content stay one.
 
 `Data::collect()` is documented from its arguments: into `DataCollection` or from an array, an array of items;
 into `PaginatedDataCollection` or `CursorPaginatedDataCollection`, laravel-data's
@@ -230,17 +239,21 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
 - **Backed enums** — a `$ref` to the enum component, including arrays of enums (`Status[]`); any class that is
   not `Data` goes through Scramble's type transformer, so your own type-to-schema extensions apply inside
   `Data` too
+- **Unit (backing-less) enums** — laravel-data sends and reads only backed enums by itself, so a unit enum is a
+  `string` enum of its case names only when a transformer (response) or cast (request) is declared for it, on
+  the property (`#[WithTransformer]`, `#[WithCast]`) or in `data.transformers` / `data.casts`; otherwise it is
+  documented as any value (`{}`) with a warning, or stops the export in strict mode — never as an `object`
 - **`UploadedFile`** and `UploadedFile[]` — `string` with `format: binary` and
   `contentMediaType: application/octet-stream`
-- **Array shapes** from `@var` docblocks — `array{name: string, age?: int}` becomes a real object schema with
-  the right required keys, instead of `array[string]`
 - **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,
   `list<T>`, `T[]`, `array<int, T>`, `Collection<int, T>` and `Collection<T>`
 - **Self-referencing `Data` classes** — emitted as a `$ref` rather than nesting forever
 - **Maps keyed by text** — `array<string, T>` becomes `{type: object, additionalProperties: T}`; set
   `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
-- **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
-  with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Docblock array types** — the property's `@var` or the constructor's `@param` on an `array`, `iterable` or
+  `Collection` property is read as phpdoc AST, class names resolved against the file's imports (aliases and
+  group `use` included): shapes `array{…}` with optional keys (`key?:`) left out of `required`, nested shapes,
+  `list<…>`, `array<K, V>`, `T[]` and unions at any depth
 - **Dates** — any `DateTimeInterface` (the interface itself included) is a `string`, `format: date` when the
   format laravel-data writes (`#[WithTransformer(DateTimeInterfaceTransformer::class, format: …)]`, else
   `data.date_format`) has no time part, `date-time` otherwise; a request reads `#[WithCast]`'s format instead
@@ -255,7 +268,8 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
   phpdoc reads them
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
-  cannot type stops the export with its class and name instead of being documented untyped
+  cannot type — a list whose element type is written nowhere included — stops the export with its class and
+  name instead of being documented untyped
 
 ### Spatie Query Builder parameters
 

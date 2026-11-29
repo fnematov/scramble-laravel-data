@@ -41,7 +41,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
             return $parameterExtractionResults;
         }
 
-        if ($this->isIgnored($requestClassName)) {
+        if ($this->isIgnored($requestClassName) || $this->isExtracted($requestClassName, $parameterExtractionResults)) {
             return $parameterExtractionResults;
         }
 
@@ -110,6 +110,22 @@ class FormRequestParametersExtractor implements ParameterExtractor
         return false;
     }
 
+    /**
+     * An earlier extractor of this route (the Data one, say) already documented the class.
+     *
+     * @param  ParametersExtractionResult[]  $parameterExtractionResults
+     */
+    private function isExtracted(string $className, array $parameterExtractionResults): bool
+    {
+        foreach ($parameterExtractionResults as $result) {
+            if ($result->sourceClass === $className) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function extractFormRequestParameters(string $requestClassName, RouteInfo $routeInfo): ParametersExtractionResult
     {
         $classReflector = Infer\Reflector\ClassReflector::make($requestClassName);
@@ -131,9 +147,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
                     $routeInfo->getScope(),
                     new MethodCallReferenceType(new ObjectType($requestClassName), 'rules', []),
                 ),
-                in: in_array(mb_strtolower($routeInfo->method), RequestBodyExtension::HTTP_METHODS_WITHOUT_REQUEST_BODY)
-                    ? 'query'
-                    : 'body',
+                in: RequestBodyExtension::validatedInputLocation($routeInfo->method),
             ),
             schemaName: $schemaName,
             description: $phpDocReflector->getDescription(),

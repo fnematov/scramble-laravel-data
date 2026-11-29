@@ -23,7 +23,7 @@ class DataListResponse implements Responsable
      * @param  class-string<T>  $dataClass
      * @param  iterable<mixed>  $items
      */
-    public function __construct(
+    final public function __construct(
         protected string $dataClass,
         protected iterable $items,
     ) {}
@@ -42,6 +42,9 @@ class DataListResponse implements Responsable
         return response()->json($this->toArray());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         $items = $this->items instanceof Collection

@@ -22,14 +22,16 @@ class DataPaginatedResponse implements Responsable
 {
     /**
      * @param  class-string<T>  $dataClass
+     * @param  LengthAwarePaginator<array-key, mixed>  $paginator
      */
-    public function __construct(
+    final public function __construct(
         protected string $dataClass,
         protected LengthAwarePaginator $paginator,
     ) {}
 
     /**
      * @param  class-string<T>  $dataClass
+     * @param  LengthAwarePaginator<array-key, mixed>  $paginator
      */
     public static function from(string $dataClass, LengthAwarePaginator $paginator): static
     {
@@ -41,6 +43,9 @@ class DataPaginatedResponse implements Responsable
         return response()->json($this->toArray());
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
         return [

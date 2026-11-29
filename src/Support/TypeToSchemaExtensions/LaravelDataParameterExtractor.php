@@ -10,18 +10,15 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
-use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use ReflectionNamedType;
-use ReflectionParameter;
 use Spatie\LaravelData\Data;
 
 class LaravelDataParameterExtractor implements ParameterExtractor
 {
-    private const QUERY_METHODS = ['get', 'head'];
-
     public function __construct(
         private TypeTransformer $openApiTransformer,
     ) {}
@@ -36,14 +33,7 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             return $parameterExtractionResults;
         }
 
-        // Data classes with rules() are also detected by FormRequestParametersExtractor.
-        // Tell it to skip this class since we handle it here with better type resolution.
-        FormRequestParametersExtractor::ignoreInstanceOf($dataClassName);
-
-        // Laravel reads a DELETE body, and a field like a password must not end up in the URL.
-        $in = in_array(mb_strtolower($routeInfo->method), self::QUERY_METHODS, true)
-            ? 'query'
-            : 'body';
+        $in = RequestBodyExtension::validatedInputLocation($routeInfo->method);
 
         $components = $this->openApiTransformer->getComponents();
         $schemaName = LaravelDataTypeToSchema::inputSchemaKey($dataClassName);
@@ -65,6 +55,10 @@ class LaravelDataParameterExtractor implements ParameterExtractor
         $parameters = [];
 
         foreach ($schema->properties as $name => $property) {
+            if (! $property instanceof Type) {
+                continue;
+            }
+
             $parameter = Parameter::make($name, $in)
                 ->setSchema(Schema::fromType($property));
 
@@ -75,9 +69,11 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             $parameters[] = $parameter;
         }
 
+        // sourceClass tells the FormRequest extractor, which also sees a Data class with rules(), to stand down.
         $parameterExtractionResults[] = new ParametersExtractionResult(
             parameters: $parameters,
             schemaName: $schemaName,
+            sourceClass: $dataClassName,
         );
 
         return $parameterExtractionResults;
@@ -110,23 +106,14 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             return null;
         }
 
-        /** @var ReflectionParameter|null $dataParam */
-        $dataParam = collect($reflectionAction->getParameters())->first(function (ReflectionParameter $param) {
+        foreach ($reflectionAction->getParameters() as $param) {
             $type = $param->getType();
 
-            if (! $type instanceof ReflectionNamedType) {
-                return false;
+            if ($type instanceof ReflectionNamedType && class_exists($type->getName()) && is_subclass_of($type->getName(), Data::class)) {
+                return $type->getName();
             }
-
-            $className = $type->getName();
-
-            return class_exists($className) && is_subclass_of($className, Data::class);
-        });
-
-        if (! $dataParam) {
-            return null;
         }
 
-        return $dataParam->getType()->getName();
+        return null;
     }
 }

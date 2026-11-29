@@ -8,7 +8,6 @@ use Fnematov\ScrambleLaravelData\Generator;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\ProNudgeReporter;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -29,7 +28,7 @@ it('does not nudge for endpoints returning or accepting Laravel Data', function 
     expect($result->proNudge()->message())->toBeNull();
 });
 
-it('collects query builder usage signals', function () {
+it('does not nudge for endpoints using Spatie Query Builder, which this package documents itself', function () {
     Scramble::routes(fn (Route $r) => str_starts_with($r->uri, 'api/pro-nudge'));
 
     RouteFacade::get('api/pro-nudge/query-builder', [ProNudge_QueryBuilder_Controller::class, 'index']);
@@ -37,26 +36,10 @@ it('collects query builder usage signals', function () {
 
     $result = app(Generator::class)->generate(Scramble::getGeneratorConfig(Scramble::DEFAULT_API));
 
-    expect($result->proNudge()->message()['title'])->toBe('1 endpoint uses Spatie Query Builder');
-});
-
-it('resets pro nudge collector between generator runs', function () {
-    Scramble::routes(fn (Route $r) => str_starts_with($r->uri, 'api/pro-nudge'));
-
-    RouteFacade::get('api/pro-nudge/query-builder', [ProNudge_QueryBuilder_Controller::class, 'index']);
-
-    $generator = app(Generator::class);
-    $result = $generator->generate(Scramble::getGeneratorConfig(Scramble::DEFAULT_API));
-
-    expect($result->proNudge()->message()['title'])->toBe('1 endpoint uses Spatie Query Builder');
-
-    Scramble::routes(fn (Route $r) => false);
-    $result = $generator->generate(Scramble::getGeneratorConfig(Scramble::DEFAULT_API));
-
     expect($result->proNudge()->message())->toBeNull();
 });
 
-it('prints pro nudge after export when signals are present', function () {
+it('prints no Scramble PRO message after export', function () {
     Scramble::routes(fn (Route $r) => str_starts_with($r->uri, 'api/pro-nudge'));
 
     RouteFacade::get('api/pro-nudge/data-return', [ProNudge_DataReturn_Controller::class, 'index']);
@@ -67,14 +50,11 @@ it('prints pro nudge after export when signals are present', function () {
 
     artisan(ExportDocumentation::class)
         ->expectsOutputToContain('OpenAPI document exported to api.json.')
-        ->expectsOutputToContain('1 endpoint uses Spatie Query Builder')
-        ->doesntExpectOutputToContain('Laravel Data')
-        ->expectsOutputToContain('Scramble PRO will document these endpoints accurately.')
-        ->expectsOutputToContain('Learn more: '.ProNudgeReporter::PRO_URL)
+        ->doesntExpectOutputToContain('Scramble PRO')
         ->assertOk();
 });
 
-it('prints diagnostics and then pro nudge when analyzing documentation', function () {
+it('prints diagnostics and no Scramble PRO message when analyzing documentation', function () {
     Scramble::routes(fn (Route $r) => str_starts_with($r->uri, 'api/pro-nudge'));
     Scramble::configure()->withDocumentTransformers(function (OpenApi $_, OpenApiContext $context) {
         $context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Warning, 'Test diagnostic warning'));
@@ -84,25 +64,7 @@ it('prints diagnostics and then pro nudge when analyzing documentation', functio
 
     artisan(AnalyzeDocumentation::class)
         ->expectsOutputToContain('Test diagnostic warning')
-        ->expectsOutputToContain('1 endpoint uses Spatie Query Builder')
-        ->expectsOutputToContain('Scramble PRO will document these endpoints accurately.')
-        ->assertOk();
-});
-
-it('exports documentation and then prints pro nudge', function () {
-    Scramble::routes(fn (Route $r) => str_starts_with($r->uri, 'api/pro-nudge'));
-    Scramble::configure()->withDocumentTransformers(function (OpenApi $_, OpenApiContext $context) {
-        $context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Error, 'Test diagnostic error'));
-    });
-
-    RouteFacade::get('api/pro-nudge/query-builder', [ProNudge_QueryBuilder_Controller::class, 'index']);
-
-    File::shouldReceive('put')->once();
-
-    artisan(ExportDocumentation::class)
-        ->expectsOutputToContain('OpenAPI document exported to')
-        ->expectsOutputToContain('1 endpoint uses Spatie Query Builder')
-        ->expectsOutputToContain('Scramble PRO will document these endpoints accurately.')
+        ->doesntExpectOutputToContain('Scramble PRO')
         ->assertOk();
 });
 

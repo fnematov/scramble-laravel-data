@@ -205,6 +205,13 @@ return [
     'flatten_deep_query_parameters' => true,
 
     /*
+     * Where the validated input of a DELETE route (a Data class, a FormRequest, an inline `validate()` call) is
+     * documented: `body` — Laravel reads a DELETE body, and a field such as a password must stay out of the
+     * URL — or `query`.
+     */
+    'delete_body' => 'body',
+
+    /*
      * Describers for what a middleware adds to every route it runs on (route, controller and group
      * middleware alike), keyed by the middleware's class or alias; each implements
      * \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber and gets the middleware's parameters.
