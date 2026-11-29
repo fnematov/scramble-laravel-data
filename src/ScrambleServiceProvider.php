@@ -8,6 +8,7 @@ use Fnematov\ScrambleLaravelData\Configuration\OperationTransformers;
 use Fnematov\ScrambleLaravelData\Console\Commands\AnalyzeDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\CacheDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ClearDocumentationCache;
+use Fnematov\ScrambleLaravelData\Console\Commands\DiffDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ExportDocumentation;
 use Fnematov\ScrambleLaravelData\Contracts\RouteProvider as RouteProviderContract;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\AddDocumentTags;
@@ -140,6 +141,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
             ->hasCommand(AnalyzeDocumentation::class)
             ->hasCommand(CacheDocumentation::class)
             ->hasCommand(ClearDocumentationCache::class)
+            ->hasCommand(DiffDocumentation::class)
             ->hasViews('scramble');
 
         $this->app->singleton(FileParser::class, function () {

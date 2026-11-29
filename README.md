@@ -447,6 +447,22 @@ once; referenced response components get the header too:
 
 A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
 
+### Breaking-change diff
+
+`php artisan scramble:diff base.json current.json` lists what the current export lost against a baseline, one line
+each, and exits 1 when anything was removed:
+
+- `removed <path>` — a route, method, field, enum value, parameter or response the baseline had; a response field
+  that is no longer `required`, a response header no longer required. A request field made optional loosens the
+  contract and is not listed. Reworded `description`/`summary` and changed examples are prose, never a path.
+- `changed <path>: <old> → <new>` — a `type` or `format` that changed: a warning, exit stays 0.
+- `agreed …` / `unmatched …` — with `--agreed=removals.txt`, lines `<path> | <ticket> | <reason>` waive the removal
+  they name (a route or a component, or anything beneath). Pass the same file from the baseline's commit as
+  `--agreed-base=`: a line already there is the record of an earlier removal and waives nothing now.
+
+`scramble.diff.append_only_paths` lists paths no agreed line may name (`components.schemas.ErrorCode`). Exit 2 when
+a document is not a JSON object or an agreed line cannot be honoured.
+
 ### Relative server URLs
 
 With `'servers_relative' => true` a server given without a scheme and host, the default one built from

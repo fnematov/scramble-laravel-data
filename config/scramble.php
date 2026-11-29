@@ -328,6 +328,14 @@ return [
      * Markdown section. Declare them with #[InputFrom], #[UserInput], #[Next], #[Before] on the action or
      * #[Source] on a Data property, or list RelationProvider classes here.
      */
+    /*
+     * `scramble:diff <base> <current>`: the breaking changes between two exported documents.
+     */
+    'diff' => [
+        // Paths an agreed-removals line may never name, nor anything beneath them (an error-code enum, say).
+        'append_only_paths' => [],
+    ],
+
     'relations' => [
         'providers' => [],
 
