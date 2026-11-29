@@ -400,6 +400,10 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
   `scramble.renderer` is `fabric` (the Fabric relations panel uses the same) — for viewers that render neither
   (`scramble.relations.markdown`).
 
+The Fabric viewer adds a **Relations** panel that follows the operation currently open: its `x-relations` and the
+links of its responses, each related operation a link that opens it. On the overview, or on an operation without
+relations, the panel is hidden.
+
 `php artisan scramble:export --arazzo=api.arazzo.json` also writes the declared flows as an
 [Arazzo 1.0](https://spec.openapis.org/arazzo/latest.html) document over the exported OpenAPI file: every
 chain of declared `#[Next]` relations from an operation no declared `next` leads to is a workflow, one step per
