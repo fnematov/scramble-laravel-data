@@ -221,6 +221,10 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   `morph()` resolves, with a `discriminator` on its `#[PropertyForMorph]` property. The values are the enum
   cases when that property is a backed enum, otherwise the string literals in `morph()`; each is kept only
   when calling `morph()` with it returns a subclass (request schemas map to the `…Request` components)
+- **Docblocks** — the class summary describes the schema; a property's summary (else its `@var` or the
+  constructor's `@param` description) describes the property, `@example` lines become `examples` (JSON
+  when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
+  phpdoc reads them
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
 

@@ -200,6 +200,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 self::assertTyped($className, $property, $openApiType, $input);
                 $openApiType = self::applyValidationAttributes($property, $openApiType);
                 $openApiType = self::applyDefaultValue($dataProperty, $openApiType);
+                $openApiType = self::applyDocs($property, $openApiType);
 
                 $isRequired = $input
                     ? $propertyType
@@ -227,6 +228,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
             if ($required) {
                 $schema->setRequired($required);
+            }
+
+            if ($summary = PropertyDocs::classSummary($className)) {
+                $schema->setDescription($summary);
             }
 
             return $schema;
@@ -315,6 +320,29 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             ->transform($rules->values()->all(), $type);
 
         return [$transformed, $isRequired];
+    }
+
+    private static function applyDocs(ReflectionProperty $property, OpenApiType $openApiType): OpenApiType
+    {
+        if ($openApiType instanceof Reference) {
+            return $openApiType;
+        }
+
+        $docs = PropertyDocs::meta($property);
+
+        if ($docs['description'] !== '' && $openApiType->description === '') {
+            $openApiType->setDescription($docs['description']);
+        }
+
+        if ($docs['examples']) {
+            $openApiType->examples($docs['examples']);
+        }
+
+        if ($docs['deprecated']) {
+            $openApiType->deprecated(true);
+        }
+
+        return $openApiType;
     }
 
     /**
