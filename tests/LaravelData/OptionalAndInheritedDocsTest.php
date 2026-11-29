@@ -14,7 +14,10 @@ function optionalAndInheritedDocsTestSpec(string $action): array
 it('documents Data::optional() as the Data or null', function () {
     $schema = optionalAndInheritedDocsTestSpec('optional')['paths']['/opt/optional']['get']['responses'][200]['content']['application/json']['schema'];
 
-    expect($schema['anyOf'])->toEqualCanonicalizing([['$ref' => '#/components/schemas/OptionalAndInheritedDocsTest_ParentData'], ['type' => 'null']]);
+    $members = array_map('json_encode', $schema['anyOf']);
+    sort($members);
+
+    expect($members)->toBe(['{"$ref":"#\/components\/schemas\/OptionalAndInheritedDocsTest_ParentData"}', '{"type":"null"}']);
 });
 
 it('types an inherited property from the parent class docblock', function () {
