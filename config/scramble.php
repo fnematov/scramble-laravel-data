@@ -210,8 +210,12 @@ return [
      * \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber and gets the middleware's parameters.
      *
      * \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+     *
+     * The throttle describer documents a 429 with `Retry-After` on every throttled route, group throttles included.
      */
-    'middleware_describers' => [],
+    'middleware_describers' => [
+        \Illuminate\Routing\Middleware\ThrottleRequests::class => \Fnematov\ScrambleLaravelData\Support\MiddlewareDescribers\ThrottleRequestsDescriber::class,
+    ],
 
     /*
      * Describers for what a controller argument of a class brings to the operation (a header it reads, the

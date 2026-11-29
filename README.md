@@ -409,6 +409,11 @@ final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\M
 }
 ```
 
+The package ships one describer, registered by default: `ThrottleRequests` → `ThrottleRequestsDescriber`. Every
+throttled route — the throttle set on the route, the controller or a middleware group such as `api` — gets the 429
+Scramble (or your `errors` classifier) documents for `ThrottleRequestsException`, with a required integer
+`Retry-After` header. Keep the entry when you publish the config with your own describers.
+
 ### Argument describers
 
 The same for a controller argument of a class — an `ExpectedVersion` that reads `If-Match`, a list
