@@ -226,7 +226,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $fromRoute = $input ? self::routeParameterSource($property) : null;
 
                 // A value laravel-data always takes from the route is no request field.
-                if ($fromRoute?->replaceWhenPresentInPayload && $fromRoute->replaceWhenPresentInBody) {
+                if ($fromRoute?->shouldBeReplacedWhenPresentInPayload()) {
                     continue;
                 }
 
