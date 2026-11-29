@@ -155,7 +155,10 @@ returns `null` or `'*'`). A lazy property is documented as always sent (required
 `includeProperties()`, or when every `new self(...)` / `new static(...)` in the Data's own factories passes it
 `Lazy::…()->defaultIncluded()` (or a plain value); `Lazy::when()`, a lazy without `defaultIncluded()`, or a
 `defaultIncluded($condition)` leaves it optional. A Data built only outside its own class is read from
-`includeProperties()` alone.
+`includeProperties()` alone. The other permanent partials apply to the response schema too:
+`exceptProperties()` removes properties, `onlyProperties()` keeps only those it names, and
+`excludeProperties()` keeps a lazy property optional even when it is included by default. Plain names are read
+(a closure entry is decided at runtime); a dotted path targets a nested Data and is not applied.
 
 OpenAPI keys an operation's responses by status, so two responses with one status (two errors that both answer
 `409`, say) are merged into one instead of the last silently replacing the first: the descriptions joined with

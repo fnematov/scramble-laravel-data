@@ -197,11 +197,20 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $schema = new OpenApiObjectType;
             $required = [];
             $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
-            $defaultIncludes = $input ? [] : [...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)];
+            $excluded = $input ? [] : self::permanentPartials($className, 'excludeProperties');
+            $defaultIncludes = $input ? [] : array_diff([...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)], $excluded);
+            $only = $input ? [] : self::permanentPartials($className, 'onlyProperties');
+            $except = $input ? [] : self::permanentPartials($className, 'exceptProperties');
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 // laravel-data never reads a computed property from the request, nor sends a hidden one.
                 if ($input ? $dataProperty->computed : $dataProperty->hidden) {
+                    continue;
+                }
+
+                $names = [$dataProperty->name, self::mappedName($dataProperty, false)];
+
+                if (array_intersect($names, $except) || ($only !== [] && ! in_array('*', $only, true) && ! array_intersect($names, $only))) {
                     continue;
                 }
 
@@ -274,35 +283,50 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     }
 
     /**
-     * The lazy properties a Data always sends: the plain names `includeProperties()` returns, read off an
-     * uninitialised instance; a conditional include (a closure) or one that reads state is left optional.
+     * The lazy properties a Data always sends: the plain names `includeProperties()` returns.
      *
      * @return list<string>
      */
     private static function defaultIncludes(string $className): array
     {
-        if (! class_exists($className) || ! method_exists($className, 'includeProperties')) {
+        return array_values(array_unique(array_map(
+            fn (string $name) => Str::before($name, '.'),
+            self::permanentPartials($className, 'includeProperties', nested: true),
+        )));
+    }
+
+    /**
+     * A permanent partial method's plain names, read off an uninitialised instance; a conditional entry (a
+     * closure) or a method that reads state is left out. Without `$nested`, a dotted path (which targets a
+     * nested Data) is left out too.
+     *
+     * @param  'includeProperties'|'excludeProperties'|'onlyProperties'|'exceptProperties'  $method
+     * @return list<string>
+     */
+    private static function permanentPartials(string $className, string $method, bool $nested = false): array
+    {
+        if (! class_exists($className) || ! method_exists($className, $method)) {
             return [];
         }
 
         try {
             $instance = (new ReflectionClass($className))->newInstanceWithoutConstructor();
-            $includes = (new \ReflectionMethod($instance, 'includeProperties'))->invoke($instance);
+            $entries = (new \ReflectionMethod($instance, $method))->invoke($instance);
         } catch (\Throwable) {
             return [];
         }
 
         $names = [];
 
-        foreach (is_array($includes) ? $includes : [] as $key => $value) {
+        foreach (is_array($entries) ? $entries : [] as $key => $value) {
             $name = match (true) {
                 is_int($key) && is_string($value) => $value,
                 is_string($key) && $value === true => $key,
                 default => null,
             };
 
-            if ($name !== null) {
-                $names[] = Str::before($name, '.');
+            if ($name !== null && ($nested || ! str_contains($name, '.'))) {
+                $names[] = $name;
             }
         }
 
