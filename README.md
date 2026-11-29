@@ -328,6 +328,10 @@ declared one (`scramble.relations.infer`, on by default):
 - creating (`POST …/companies`), updating (`PUT|PATCH …/companies/{company}`) or listing a resource leads
   to its show operation, linked through the created id, the path parameter or the first listed id.
 
+The Fabric viewer also shows a **Relations** panel (bottom right) listing each operation's relations with
+links to them; it appears only when the document has relations and carries the CSP nonce. Elements shows the
+Markdown section.
+
 Relations kept outside the controllers come from `RelationProvider` classes listed in
 `scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
 with `scramble.relations.strict`.
