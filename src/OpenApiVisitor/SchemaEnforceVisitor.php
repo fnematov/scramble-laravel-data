@@ -20,6 +20,11 @@ class SchemaEnforceVisitor extends AbstractOpenApiVisitor
         private bool $throwExceptions = true,
     ) {}
 
+    public static function flushHandledReferences(): void
+    {
+        static::$handledReferences = [];
+    }
+
     public function popReferences()
     {
         return tap($this->operationReferences, fn () => $this->operationReferences = []);

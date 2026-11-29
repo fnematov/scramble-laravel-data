@@ -4,6 +4,7 @@ All notable changes to `scramble` will be documented in this file.
 
 ## Unreleased
 
+- The static analysis caches (reflectors with their parsed AST, name contexts, resource models, the schema-enforcement references) are flushed when a generation starts and when it ends (`Infer\AnalysisCaches::flush()`), so a long-lived worker or test suite keeps no analysis between exports and a second export re-checks every schema.
 - Every generation analyses the code from scratch (a fresh `Infer` and `Index`, a fresh inference context): a second export in the same container no longer loses the body and query parameters inferred from `$request->…` calls.
 - `#[RequestBody]` and `#[QueryParametersFrom]` also go on a Data class: an action taking it documents the declared input instead of the class's own schema; `DeclaredRequestDataExtension::documentDeclaredOn()` applies a class's declaration to an operation an extension builds.
 - `scramble:diff` reads a `$ref` to `components.responses` as that component's body in both documents (a referenced response turned inline at a shared status is not a removal, a dropped `x-error-codes` entry is), and takes `diff.prose_extensions` (`x-*` keys read as prose) and `diff.ticket_pattern`.
