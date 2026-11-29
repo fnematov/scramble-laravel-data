@@ -372,6 +372,8 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
 
 - `x-relations` on the operation — `input_from`, `used_by` (computed as the reverse of every `input_from`),
   `next` and `before`;
+- `x-source` on the parameter or request body field an `input_from` names — a list of
+  `{operationId, path}`; a field of a shared component lists the sources of every operation that uses it;
 - an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
   `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
