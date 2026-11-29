@@ -442,6 +442,12 @@ once; referenced response components get the header too:
 
 A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
 
+### Relative server URLs
+
+With `'servers_relative' => true` a server given without a scheme and host, the default one built from
+`api_path` included, is written as a path (`/api/v1`) instead of an absolute URL from `APP_URL`, so one exported
+document works on every host it is served from. A server with a scheme stays as configured.
+
 ### Typed schema builders
 
 The generator's fluent builders declare what they return, and two shortcuts build the common shapes:

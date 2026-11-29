@@ -147,6 +147,13 @@ return [
      */
     'servers' => null,
 
+    /*
+     * Write a server given without a scheme and host (the default `api_path` one included) as a path relative
+     * to the document's own host (`/api`), instead of an absolute URL built from `APP_URL`. Useful when one
+     * exported document serves several hosts.
+     */
+    'servers_relative' => false,
+
     /**
      * Determines how Scramble stores the descriptions of enum cases.
      * Available options:
