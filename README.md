@@ -104,6 +104,12 @@ public function export(Request $request) { /* … */ }
 A declared body replaces the one inferred from the action; a `Data` class is documented as its request component,
 any other class as Scramble documents it. A query parameter the operation already has is kept.
 
+Both attributes also go on a `Data` class — one that rebuilds its input from the body it is sent, say. Every action
+taking that class as its argument documents the declared body or query parameters instead of the class's own schema,
+unless the action declares its own. An extension building operations itself (several routes sharing one action)
+calls `DeclaredRequestDataExtension::documentDeclaredOn($operation, InputData::class, $transformer)`, which
+returns `false` when the class declares nothing.
+
 ### Validation attributes become schema constraints
 
 Spatie validation attributes are translated into real OpenAPI keywords instead of being dropped:

@@ -2,6 +2,12 @@
 
 use Fnematov\ScrambleLaravelData\Attributes\QueryParametersFrom;
 use Fnematov\ScrambleLaravelData\Attributes\RequestBody;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DeclaredRequestDataExtension;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route as RouteFacade;
@@ -36,6 +42,56 @@ it('documents query parameters a Data class declares through #[QueryParametersFr
         ->and($parameters['from'])->not->toHaveKey('required')
         ->and($operation)->not->toHaveKey('requestBody');
 });
+
+it('documents the body a Data argument declares on its class instead of its own schema', function () {
+    $openApi = generateForRoute(fn () => RouteFacade::post('api/rows', [DeclaredRequestDataTest_Controller::class, 'rows']));
+
+    expect($openApi['paths']['/rows']['post']['requestBody']['content'])->toBe([
+        'multipart/form-data' => ['schema' => ['$ref' => '#/components/schemas/DeclaredRequestDataTest_ImportDataRequest']],
+    ])
+        ->and($openApi['components']['schemas'] ?? [])->not->toHaveKey('DeclaredRequestDataTest_RowsInputRequest');
+});
+
+it('lets the action override the body its Data argument declares', function () {
+    $openApi = generateForRoute(fn () => RouteFacade::post('api/rows/json', [DeclaredRequestDataTest_Controller::class, 'rowsAsJson']));
+
+    expect(array_keys($openApi['paths']['/rows/json']['post']['requestBody']['content']))->toBe(['application/json']);
+});
+
+it('documents the query parameters a Data argument declares on its class', function () {
+    $operation = generateForRoute(fn () => RouteFacade::get('api/rows', [DeclaredRequestDataTest_Controller::class, 'search']))['paths']['/rows']['get'];
+
+    expect(collect($operation['parameters'])->pluck('name')->all())->toBe(['status', 'from']);
+});
+
+it('documents what a class declares for an operation an extension builds', function () {
+    $transformer = app(TypeTransformer::class, ['context' => new OpenApiContext(new OpenApi('3.1.0'), new GeneratorConfig)]);
+    $operation = new Operation('post');
+    $declared = DeclaredRequestDataExtension::documentDeclaredOn($operation, DeclaredRequestDataTest_RowsInput::class, $transformer);
+
+    expect($declared)->toBeTrue()
+        ->and(array_keys($operation->requestBodyObject->content))->toBe(['multipart/form-data'])
+        ->and(DeclaredRequestDataExtension::documentDeclaredOn(new Operation('post'), DeclaredRequestDataTest_BulkData::class, $transformer))->toBeFalse();
+});
+
+#[RequestBody(DeclaredRequestDataTest_ImportData::class, contentType: 'multipart/form-data')]
+class DeclaredRequestDataTest_RowsInput extends Data
+{
+    /**
+     * @param  list<string>  $rows
+     */
+    public function __construct(
+        public array $rows,
+    ) {}
+}
+
+#[QueryParametersFrom(DeclaredRequestDataTest_FilterData::class)]
+class DeclaredRequestDataTest_SearchInput extends Data
+{
+    public function __construct(
+        public string $term,
+    ) {}
+}
 
 class DeclaredRequestDataTest_ImportData extends Data
 {
@@ -73,4 +129,11 @@ class DeclaredRequestDataTest_Controller
 
     #[QueryParametersFrom(DeclaredRequestDataTest_FilterData::class)]
     public function export(Request $request): void {}
+
+    public function rows(DeclaredRequestDataTest_RowsInput $input): void {}
+
+    #[RequestBody(DeclaredRequestDataTest_BulkData::class)]
+    public function rowsAsJson(DeclaredRequestDataTest_RowsInput $input): void {}
+
+    public function search(DeclaredRequestDataTest_SearchInput $input): void {}
 }
