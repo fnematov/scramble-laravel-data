@@ -643,15 +643,18 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
     /**
      * With `scramble.laravel_data.unresolved_types` = `fail` a property the export cannot type fails it, instead of
-     * shipping an untyped schema. A Data that rebuilds its input in prepareForPipeline() is not checked: its
-     * properties are not the request fields.
+     * shipping an untyped schema — a list whose element type is written nowhere included. A Data that rebuilds its
+     * input in prepareForPipeline() is not checked for a request: its properties are not the request fields.
      */
     private static function assertTyped(string $className, ReflectionProperty $property, OpenApiType $type, bool $input): void
     {
+        $untyped = $type instanceof OpenApiUnknownType
+            || ($type instanceof OpenApiArrayType && $type->items->getAttribute('missing') === true);
+
         if (
-            ! $type instanceof OpenApiUnknownType
+            ! $untyped
             || config('scramble.laravel_data.unresolved_types', 'allow') !== 'fail'
-            || PropertyDocs::rebuildsInput($className)
+            || ($input && PropertyDocs::rebuildsInput($className))
         ) {
             return;
         }

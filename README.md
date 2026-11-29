@@ -237,7 +237,8 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
   phpdoc reads them
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
-  cannot type stops the export with its class and name instead of being documented untyped
+  cannot type — a list whose element type is written nowhere included — stops the export with its class and
+  name instead of being documented untyped
 
 ### Spatie Query Builder parameters
 
