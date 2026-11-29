@@ -7,6 +7,7 @@ use Fnematov\ScrambleLaravelData\Console\Commands\Concerns\RendersDiagnostics;
 use Fnematov\ScrambleLaravelData\Generator;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
+use Fnematov\ScrambleLaravelData\Support\Relations\ArazzoDocument;
 use Illuminate\Console\Command;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Facades\File;
@@ -24,6 +25,7 @@ class ExportDocumentation extends Command
         {--api=all : The API to export a documentation for (use "all" to export all APIs)}
         {--routes= : Comma-separated route names to export}
         {--fail-on-unknown : Fail when an UnknownType schema is generated}
+        {--arazzo= : Also write the declared flows as an Arazzo 1.0 document to this path}
     ';
 
     protected $description = 'Export the OpenAPI document as JSON.';
@@ -101,6 +103,8 @@ class ExportDocumentation extends Command
             File::put($filename, $specification);
         }
 
+        $this->exportArazzo($result->spec($config->openApiVersion()), $api, $standardOutput ? 'api.json' : basename($filename));
+
         $message = $standardOutput
             ? 'OpenAPI document generated'
             : "OpenAPI document exported to {$filename}";
@@ -112,6 +116,30 @@ class ExportDocumentation extends Command
         return $this->option('fail-on-unknown')
             ? $this->getDiagnosticsBasedReturnCode($result)
             : self::SUCCESS;
+    }
+
+    /**
+     * @param  array<string, mixed>  $openApi
+     */
+    private function exportArazzo(array $openApi, string $api, string $sourceUrl): void
+    {
+        if (! is_string($path = $this->option('arazzo')) || $path === '') {
+            return;
+        }
+
+        if ($api !== 'default' && ! $this->input->hasParameterOption('--api')) {
+            $path = preg_replace('/(\.[^.\/]+)?$/', "-{$api}$1", $path, 1) ?? $path;
+        }
+
+        if (! $arazzo = ArazzoDocument::fromOpenApi(json_decode((string) json_encode($openApi), true), $sourceUrl)) {
+            $this->components->warn('No declared flow (#[Next]) to export as Arazzo workflows.');
+
+            return;
+        }
+
+        File::put($path, json_encode($arazzo, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+
+        $this->components->info("Arazzo workflows exported to {$path}.");
     }
 
     private function useErrorOutput(OutputStyle $standardOutput): void

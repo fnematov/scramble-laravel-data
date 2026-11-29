@@ -378,6 +378,12 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
   `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
 
+`php artisan scramble:export --arazzo=api.arazzo.json` also writes the declared flows as an
+[Arazzo 1.0](https://spec.openapis.org/arazzo/latest.html) document over the exported OpenAPI file: every
+chain of declared `#[Next]` relations from an operation no declared `next` leads to is a workflow, one step per
+operation, a `next` parameter taken from a runtime expression (`$response.body#/data/id`) being an output of the
+step before and the value of the next step's parameter. Inferred flows are left out.
+
 Without any declaration the export also **infers** relations, marked `inferred: true` and never overriding a
 declared one (`scramble.relations.infer`, on by default):
 
