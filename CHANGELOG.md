@@ -9,3 +9,4 @@ All notable changes to `scramble` will be documented in this file.
 - `ThrottleRequestsDescriber` (registered by default) documents a 429 with a required `Retry-After` on every throttled route, group throttles included; middleware describers now see the HTTP kernel's aliases and groups.
 - `scramble:diff <base> <current> [--agreed=] [--agreed-base=]` lists the breaking changes between two exports (removed paths fail, changed type/format warn, agreed removals waive); `scramble.diff.append_only_paths`.
 - `#[RequestBody(Class, contentType:)]` (repeatable) and `#[QueryParametersFrom(DataClass)]` document input an action reads from the request instead of taking as an argument.
+- Relations: a declared source whose field is not in the request, or whose path is not in the source response, is a warning (an error under `relations.strict`); each relations warning is now reported, not only the first.

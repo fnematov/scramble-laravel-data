@@ -363,7 +363,9 @@ Markdown section.
 
 Relations kept outside the controllers come from `RelationProvider` classes listed in
 `scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
-with `scramble.relations.strict`.
+with `scramble.relations.strict`. So is a declared `#[InputFrom]` / `#[UserInput]` / `#[Source]` whose field is
+not a parameter or body field of the operation (`lines[].product_id` steps into array items), or whose source path
+(`data[].id`) is not in the source operation's 2xx response. A schema the document cannot see into is not flagged.
 
 ## Extension points
 

@@ -28,12 +28,16 @@ class RelationsDocumentTransformer implements DocumentTransformer
     /** @var array<string, Operation> */
     private array $index = [];
 
+    /** @var array<string, true> */
+    private array $reported = [];
+
     public function handle(OpenApi $document, OpenApiContext $context): void
     {
         $pairs = $this->operations($document);
         $operations = array_column($pairs, 1);
         $this->index = $this->index($operations);
         $inference = config('scramble.relations.infer', true) ? new RelationsInference($pairs, $document->components) : null;
+        $paths = new RelationPaths($document->components);
 
         /** @var array<string, array<string, list<array<string, mixed>>>> $sections */
         $sections = [];
@@ -53,6 +57,8 @@ class RelationsDocumentTransformer implements DocumentTransformer
             $self = $this->label($operation);
 
             foreach ($relations as $relation) {
+                $this->verify($relation, $operation, $self, $paths, $context);
+
                 $section = match (true) {
                     $relation instanceof UserInput => ['input_from', array_filter(['field' => $relation->field, 'user_input' => true, 'note' => $relation->note], fn ($v) => $v !== null)],
                     $relation instanceof InputFrom => ['input_from', array_filter([
@@ -166,15 +172,46 @@ class RelationsDocumentTransformer implements DocumentTransformer
             return $this->label($this->index[$route]);
         }
 
-        $message = "{$self}: the relation names '{$route}', which is not a documented route";
+        $this->report("{$self}: the relation names '{$route}', which is not a documented route", $context);
 
+        return $route;
+    }
+
+    /**
+     * A declared source names a field the request has and, when its route is documented, a path its response has.
+     */
+    private function verify(object $relation, Operation $operation, string $self, RelationPaths $paths, OpenApiContext $context): void
+    {
+        if (! $relation instanceof InputFrom && ! $relation instanceof UserInput) {
+            return;
+        }
+
+        if ($relation instanceof InputFrom && $relation->inferred) {
+            return;
+        }
+
+        if (! $paths->requestHas($operation, $relation->field)) {
+            $this->report("{$self}: the relation names the field '{$relation->field}', which the request does not have", $context);
+        }
+
+        $source = $relation instanceof InputFrom ? ($this->index[$relation->route] ?? null) : null;
+
+        if ($source && $relation instanceof InputFrom && $paths->responseHas($source, $relation->path) === false) {
+            $this->report("{$self}: the source path '{$relation->path}' of '{$relation->field}' is not in the response of {$this->label($source)}", $context);
+        }
+    }
+
+    private function report(string $message, OpenApiContext $context): void
+    {
         if (config('scramble.relations.strict', false)) {
             throw new LogicException($message.'.');
         }
 
-        $context->diagnostics->reportOnce(new GenericDiagnostic(DiagnosticSeverity::Warning, $message.'; it is kept as written.'));
-
-        return $route;
+        // reportOnce() keys a generic diagnostic by its code and context, not its message: one per message here.
+        if (! isset($this->reported[$message])) {
+            $this->reported[$message] = true;
+            $context->diagnostics->report(new GenericDiagnostic(DiagnosticSeverity::Warning, $message.'; it is kept as written.'));
+        }
     }
 
     /**
