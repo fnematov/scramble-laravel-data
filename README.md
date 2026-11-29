@@ -208,6 +208,10 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
 - **Backed enums** — a `$ref` to the enum component, including arrays of enums (`Status[]`); any class that is
   not `Data` goes through Scramble's type transformer, so your own type-to-schema extensions apply inside
   `Data` too
+- **Unit (backing-less) enums** — laravel-data sends and reads only backed enums by itself, so a unit enum is a
+  `string` enum of its case names only when a transformer (response) or cast (request) is declared for it, on
+  the property (`#[WithTransformer]`, `#[WithCast]`) or in `data.transformers` / `data.casts`; otherwise it is
+  documented as any value (`{}`) with a warning, or stops the export in strict mode — never as an `object`
 - **`UploadedFile`** and `UploadedFile[]` — `string` with `format: binary` and
   `contentMediaType: application/octet-stream`
 - **Collections** — item types read the way laravel-data reads them: `#[DataCollectionOf(T::class)]`,

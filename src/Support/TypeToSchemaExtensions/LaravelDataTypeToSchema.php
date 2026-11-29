@@ -856,6 +856,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return self::resolveArrayType($property, $transformer, $components, $input);
         }
 
+        if (enum_exists($className) && ! is_subclass_of($className, BackedEnum::class)) {
+            return self::unitEnum($className, $property, $transformer, $input);
+        }
+
         // Every other class goes through the transformer, so enum components and user extensions apply.
         if ($transformer) {
             return $transformer->transform(new ObjectType($className));
@@ -866,6 +870,40 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         return new OpenApiObjectType;
+    }
+
+    /**
+     * laravel-data sends and reads only backed enums by itself; a unit enum has no value to serialise. With a
+     * transformer (response) or cast (request) declared for it — on the property or in `data.transformers` /
+     * `data.casts` — it is a string enum of its case names; otherwise it is documented as any value, with a
+     * warning, or stops the export when `scramble.laravel_data.unresolved_types` is `fail`.
+     *
+     * @param  class-string<\UnitEnum>  $enumClass
+     */
+    private static function unitEnum(string $enumClass, ReflectionProperty $property, ?TypeTransformer $transformer, bool $input): OpenApiType
+    {
+        [$attributeClass, $configKey] = $input ? [WithCast::class, 'data.casts'] : [WithTransformer::class, 'data.transformers'];
+        $globals = config($configKey, []);
+
+        $handled = $property->getAttributes($attributeClass) !== []
+            || collect(is_array($globals) ? array_keys($globals) : [])
+                ->contains(fn ($key) => is_string($key) && is_a($enumClass, $key, true));
+
+        if ($handled) {
+            return (new OpenApiStringType)->enum(array_map(fn (\UnitEnum $case) => $case->name, $enumClass::cases()));
+        }
+
+        $message = $input
+            ? self::propertyLabel($property).": laravel-data cannot read the unit enum {$enumClass} from a request without a cast; declare #[WithCast] or a data.casts entry for it."
+            : self::propertyLabel($property).": laravel-data cannot send the unit enum {$enumClass} without a transformer (it has no value to serialise); declare #[WithTransformer] or a data.transformers entry for it.";
+
+        if (config('scramble.laravel_data.unresolved_types', 'allow') === 'fail') {
+            throw new LogicException($message);
+        }
+
+        $transformer?->context->diagnostics->reportOnce(new GenericDiagnostic(DiagnosticSeverity::Warning, $message));
+
+        return new OpenApiMixedType;
     }
 
     /**
