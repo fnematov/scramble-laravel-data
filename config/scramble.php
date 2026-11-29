@@ -225,6 +225,15 @@ return [
     ],
 
     /*
+     * Routes whose throttle 429 is not the documented error (a public endpoint the framework answers itself):
+     * route name or URI patterns (`Str::is`) the throttle describer adds no 429 to. An action can opt out with
+     * #[IgnoreResponse(429)] instead.
+     */
+    'throttle' => [
+        'except' => [],
+    ],
+
+    /*
      * Describers for what a controller argument of a class brings to the operation (a header it reads, the
      * responses it fails with), keyed by the argument's class; each implements
      * \Fnematov\ScrambleLaravelData\Contracts\ArgumentDescriber. A subclass of the key matches too.

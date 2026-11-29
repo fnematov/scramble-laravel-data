@@ -486,7 +486,10 @@ final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\M
 The package ships one describer, registered by default: `ThrottleRequests` → `ThrottleRequestsDescriber`. Every
 throttled route — the throttle set on the route, the controller or a middleware group such as `api` — gets the 429
 Scramble (or your `errors` classifier) documents for `ThrottleRequestsException`, with a required integer
-`Retry-After` header. Keep the entry when you publish the config with your own describers.
+`Retry-After` header. Keep the entry when you publish the config with your own describers. A route whose 429 is
+not that error — a public endpoint the framework answers itself, outside your error envelope — opts out with
+`#[IgnoreResponse(429)]` on its action, or with a route name or URI pattern in `scramble.throttle.except`
+(`['keys.*', '.well-known/*']`); declare its real 429 with `#[Response(429, …)]` if you want it documented.
 
 ### Argument describers
 
