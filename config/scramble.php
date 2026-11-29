@@ -147,6 +147,13 @@ return [
      */
     'servers' => null,
 
+    /*
+     * Write a server given without a scheme and host (the default `api_path` one included) as a path relative
+     * to the document's own host (`/api`), instead of an absolute URL built from `APP_URL`. Useful when one
+     * exported document serves several hosts.
+     */
+    'servers_relative' => false,
+
     /**
      * Determines how Scramble stores the descriptions of enum cases.
      * Available options:
@@ -203,8 +210,12 @@ return [
      * \Fnematov\ScrambleLaravelData\Contracts\MiddlewareDescriber and gets the middleware's parameters.
      *
      * \App\Http\Middleware\Idempotency::class => \App\OpenApi\IdempotencyDescriber::class,
+     *
+     * The throttle describer documents a 429 with `Retry-After` on every throttled route, group throttles included.
      */
-    'middleware_describers' => [],
+    'middleware_describers' => [
+        \Illuminate\Routing\Middleware\ThrottleRequests::class => \Fnematov\ScrambleLaravelData\Support\MiddlewareDescribers\ThrottleRequestsDescriber::class,
+    ],
 
     /*
      * Describers for what a controller argument of a class brings to the operation (a header it reads, the
@@ -271,6 +282,12 @@ return [
          * ],
          */
         'list_envelopes' => [],
+
+        /*
+         * A \Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver class deciding a Data response's status
+         * when #[ResponseStatus] and laravel-data's own rule (POST → 201) do not.
+         */
+        'status_resolver' => null,
     ],
 
     'middleware' => [
@@ -311,6 +328,14 @@ return [
      * Markdown section. Declare them with #[InputFrom], #[UserInput], #[Next], #[Before] on the action or
      * #[Source] on a Data property, or list RelationProvider classes here.
      */
+    /*
+     * `scramble:diff <base> <current>`: the breaking changes between two exported documents.
+     */
+    'diff' => [
+        // Paths an agreed-removals line may never name, nor anything beneath them (an error-code enum, say).
+        'append_only_paths' => [],
+    ],
+
     'relations' => [
         'providers' => [],
 

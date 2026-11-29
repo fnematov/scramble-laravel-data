@@ -83,6 +83,20 @@ infers from the types and `rules()`, merged the way laravel-data merges them —
 back to the property types and a warning diagnostic names the class. Only one schema is produced: Scramble's form-request path stands down for a
 `Data` class.
 
+An action that reads its input from the request instead of taking it as an argument declares it:
+
+```php
+#[RequestBody(ImportData::class, contentType: 'multipart/form-data')]   // one per content type
+#[RequestBody(BulkData::class)]                                        // application/json
+public function import(Request $request) { /* … */ }
+
+#[QueryParametersFrom(ExportFilterData::class)]                        // one query parameter per input property
+public function export(Request $request) { /* … */ }
+```
+
+A declared body replaces the one inferred from the action; a `Data` class is documented as its request component,
+any other class as Scramble documents it. A query parameter the operation already has is kept.
+
 ### Validation attributes become schema constraints
 
 Spatie validation attributes are translated into real OpenAPI keywords instead of being dropped:
@@ -106,6 +120,21 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 A `Data` returned from a `POST` route is documented as `201 Created`, as laravel-data answers, unless the class
 overrides `calculateResponseStatus()`. A top-level response is wrapped under the class's `defaultWrap()` key, or
 `config('data.wrap')`; nested `Data` is never wrapped.
+
+Another status is declared with `#[ResponseStatus(202)]` on the `Data` class (every route returning it) or on the
+controller method (that route; the method wins). When the status depends on your own runtime rule, register a
+`ResponseStatusResolver` in `scramble.laravel_data.status_resolver`: it gets the class, the route and the status
+found so far, and returns another one or `null` to keep it.
+
+```php
+class QueuedStatuses implements \Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver
+{
+    public function resolve(string $dataClass, RouteInfo $routeInfo, int $status): ?int
+    {
+        return method_exists($dataClass, 'responseStatus') ? $dataClass::responseStatus() : null;
+    }
+}
+```
 
 A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
 `include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
@@ -334,7 +363,9 @@ Markdown section.
 
 Relations kept outside the controllers come from `RelationProvider` classes listed in
 `scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
-with `scramble.relations.strict`.
+with `scramble.relations.strict`. So is a declared `#[InputFrom]` / `#[UserInput]` / `#[Source]` whose field is
+not a parameter or body field of the operation (`lines[].product_id` steps into array items), or whose source path
+(`data[].id`) is not in the source operation's 2xx response. A schema the document cannot see into is not flagged.
 
 ## Extension points
 
@@ -394,6 +425,11 @@ final class LockedDescriber implements \Fnematov\ScrambleLaravelData\Contracts\M
 }
 ```
 
+The package ships one describer, registered by default: `ThrottleRequests` → `ThrottleRequestsDescriber`. Every
+throttled route — the throttle set on the route, the controller or a middleware group such as `api` — gets the 429
+Scramble (or your `errors` classifier) documents for `ThrottleRequestsException`, with a required integer
+`Retry-After` header. Keep the entry when you publish the config with your own describers.
+
 ### Argument describers
 
 The same for a controller argument of a class — an `ExpectedVersion` that reads `If-Match`, a list
@@ -426,6 +462,28 @@ once; referenced response components get the header too:
 ```
 
 A schema takes `type`, `format`, `enum`, `default`, `nullable` and `items`.
+
+### Breaking-change diff
+
+`php artisan scramble:diff base.json current.json` lists what the current export lost against a baseline, one line
+each, and exits 1 when anything was removed:
+
+- `removed <path>` — a route, method, field, enum value, parameter or response the baseline had; a response field
+  that is no longer `required`, a response header no longer required. A request field made optional loosens the
+  contract and is not listed. Reworded `description`/`summary` and changed examples are prose, never a path.
+- `changed <path>: <old> → <new>` — a `type` or `format` that changed: a warning, exit stays 0.
+- `agreed …` / `unmatched …` — with `--agreed=removals.txt`, lines `<path> | <ticket> | <reason>` waive the removal
+  they name (a route or a component, or anything beneath). Pass the same file from the baseline's commit as
+  `--agreed-base=`: a line already there is the record of an earlier removal and waives nothing now.
+
+`scramble.diff.append_only_paths` lists paths no agreed line may name (`components.schemas.ErrorCode`). Exit 2 when
+a document is not a JSON object or an agreed line cannot be honoured.
+
+### Relative server URLs
+
+With `'servers_relative' => true` a server given without a scheme and host, the default one built from
+`api_path` included, is written as a path (`/api/v1`) instead of an absolute URL from `APP_URL`, so one exported
+document works on every host it is served from. A server with a scheme stays as configured.
 
 ### Typed schema builders
 

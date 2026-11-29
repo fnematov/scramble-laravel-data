@@ -177,9 +177,15 @@ class Generator
                 ? $defaultProtocol.'://'.$domain.'/'.$config->apiPath()->serverPath()
                 : $config->apiPath()->serverPath(),
         ];
+        $relative = (bool) $config->get('servers_relative', false);
+
         foreach ($servers as $description => $url) {
+            $url = $relative && ! str_contains((string) $url, '://')
+                ? '/'.ltrim((string) $url, '/')
+                : url($url ?: '/');
+
             $openApi->addServer(
-                (new ServerFactory($config->serverVariables->all()))->make(url($url ?: '/'), $description)
+                (new ServerFactory($config->serverVariables->all()))->make($url, (string) $description)
             );
         }
 
