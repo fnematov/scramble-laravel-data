@@ -273,6 +273,11 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   constructor's `@param` description) describes the property, `@example` lines become `examples` (JSON
   when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
   phpdoc reads them
+- **Examples** — every response `Data` component gets an `examples` value built from its properties: the
+  property's `@example`, else its default, the first enum case, a nested component's own example, a sample
+  for the format (`date-time`, `email`, `uuid`, …) or a placeholder of the type; a key that cannot be sampled
+  truthfully (a `pattern`, a binary string, `mixed`, a self-reference) is left out. Set
+  `scramble.laravel_data.examples` to `false` to turn it off
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
 

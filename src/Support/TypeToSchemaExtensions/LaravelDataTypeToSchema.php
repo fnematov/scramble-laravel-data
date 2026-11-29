@@ -32,6 +32,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\LazyDefaults;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\MorphMap;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\PropertyDocs;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\SchemaExample;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\PhpRegex;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
@@ -237,6 +238,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
             if ($summary = PropertyDocs::classSummary($className)) {
                 $schema->setDescription($summary);
+            }
+
+            if (! $input && config('scramble.laravel_data.examples', true) && SchemaExample::exists($example = SchemaExample::of($schema))) {
+                $schema->examples([$example]);
             }
 
             return $schema;
