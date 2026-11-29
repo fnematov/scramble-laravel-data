@@ -115,7 +115,7 @@ class PropertyCoverageTest_UploadData extends Data
 
 class PropertyCoverageTest_UntypedData extends Data
 {
-    public function __construct(public mixed $anything) {}
+    public function __construct(public $anything) {}
 }
 
 class PropertyCoverageTest_RebuiltData extends Data

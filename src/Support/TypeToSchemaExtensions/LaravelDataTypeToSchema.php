@@ -3,7 +3,6 @@
 namespace Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions;
 
 use BackedEnum;
-use Carbon\Carbon;
 use DateTimeInterface;
 use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
 use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
@@ -12,6 +11,7 @@ use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
 use Fnematov\ScrambleLaravelData\Support\Generator\ClassBasedReference;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
 use Fnematov\ScrambleLaravelData\Support\Generator\Components;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
@@ -19,6 +19,8 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType as OpenApiArrayType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\BooleanType as OpenApiBooleanType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\IntegerType as OpenApiIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\MixedType as OpenApiMixedType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\NullType as OpenApiNullType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\NumberType as OpenApiNumberType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType as OpenApiObjectType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiStringType;
@@ -47,6 +49,9 @@ use ReflectionProperty;
 use ReflectionUnionType;
 use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
+use Spatie\LaravelData\Attributes\WithCast;
+use Spatie\LaravelData\Attributes\WithTransformer;
+use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
 use Spatie\LaravelData\Enums\DataTypeKind;
@@ -54,6 +59,7 @@ use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\DataConfig;
 use Spatie\LaravelData\Support\DataProperty;
+use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class LaravelDataTypeToSchema extends TypeToSchemaExtension
@@ -619,7 +625,21 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return $resolved;
         }
 
-        return new OpenApiUnknownType;
+        $members = [];
+
+        foreach ($nonNullTypes as $member) {
+            if (! $member instanceof ReflectionNamedType) {
+                return new OpenApiUnknownType;
+            }
+
+            $members[] = self::resolveNamedType($member, $property, $transformer, $components, $input);
+        }
+
+        if ($isNullable) {
+            $members[] = new OpenApiNullType;
+        }
+
+        return (new AnyOf)->setItems($members);
     }
 
     /**
@@ -646,8 +666,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'int' => new OpenApiIntegerType,
             'float' => new OpenApiNumberType,
             'bool' => new OpenApiBooleanType,
+            'true', 'false' => (new OpenApiBooleanType)->const($typeName === 'true'),
             'array' => self::resolveArrayType($property, $transformer, $components, $input),
-            'mixed' => new OpenApiUnknownType,
+            'mixed' => new OpenApiMixedType,
             default => self::resolveClassType($typeName, $property, $transformer, $components, $input),
         };
     }
@@ -673,9 +694,8 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return self::resolveDataClass($className, $transformer, $components, $input);
         }
 
-        // Date/time types
-        if (is_subclass_of($className, DateTimeInterface::class) || $className === Carbon::class) {
-            return (new OpenApiStringType)->format('date-time');
+        if (is_a($className, DateTimeInterface::class, true)) {
+            return (new OpenApiStringType)->format(self::isDateOnly(self::dateFormat($property, $input)) ? 'date' : 'date-time');
         }
 
         // Laravel/Spatie collections
@@ -693,6 +713,44 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         }
 
         return new OpenApiObjectType;
+    }
+
+    /**
+     * The format laravel-data writes a date with (output) or reads it with (input): the property's
+     * `#[WithTransformer]` / `#[WithCast]` format, else `data.date_format`; the first of several.
+     */
+    private static function dateFormat(ReflectionProperty $property, bool $input): ?string
+    {
+        [$attributeClass, $handler] = $input
+            ? [WithCast::class, DateTimeInterfaceCast::class]
+            : [WithTransformer::class, DateTimeInterfaceTransformer::class];
+
+        $format = null;
+
+        foreach ($property->getAttributes($attributeClass) as $attribute) {
+            $arguments = $attribute->getArguments();
+
+            if (is_string($arguments[0] ?? null) && is_a($arguments[0], $handler, true)) {
+                $format = $arguments['format'] ?? $arguments[1] ?? null;
+            }
+        }
+
+        $format ??= config('data.date_format');
+        $format = is_array($format) ? reset($format) : $format;
+
+        return is_string($format) ? $format : null;
+    }
+
+    /**
+     * A PHP date format with no time, zone or timestamp character, escaped characters ignored.
+     */
+    private static function isDateOnly(?string $format): bool
+    {
+        if ($format === null) {
+            return false;
+        }
+
+        return ! preg_match('/[aABgGhHisuveIOPpTZcrU]/', (string) preg_replace('/\\\\./', '', $format));
     }
 
     /**
@@ -921,7 +979,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'url' => $type instanceof OpenApiStringType ? $type->format('uri') : $type,
             'uuid' => $type instanceof OpenApiStringType ? $type->format('uuid') : $type,
             'ulid' => $type instanceof OpenApiStringType ? $type->format('ulid') : $type,
-            'ip' => $type instanceof OpenApiStringType ? $type->format('ipv4') : $type,
+            'ip' => $type instanceof OpenApiStringType ? self::eitherIpVersion($type) : $type,
             'ipv4' => $type instanceof OpenApiStringType ? $type->format('ipv4') : $type,
             'ipv6' => $type instanceof OpenApiStringType ? $type->format('ipv6') : $type,
             'date_format' => self::applyDateFormat($type, $params),
@@ -933,6 +991,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             'nullable' => $type->nullable(true),
             default => $type,
         };
+    }
+
+    private static function eitherIpVersion(OpenApiStringType $type): OpenApiType
+    {
+        $versions = [(clone $type)->nullable(false)->format('ipv4'), (clone $type)->nullable(false)->format('ipv6')];
+
+        return (new AnyOf)->setItems($type->nullable ? [...$versions, new OpenApiNullType] : $versions);
     }
 
     private static function applyDateFormat(OpenApiType $type, array $params): OpenApiType

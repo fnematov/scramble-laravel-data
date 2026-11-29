@@ -92,7 +92,8 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 | `#[Email]` | `format: email` |
 | `#[Url]` | `format: uri` |
 | `#[Uuid]` / `#[Ulid]` | `format: uuid` / `format: ulid` |
-| `#[IP]`, `#[IPv4]` | `format: ipv4` |
+| `#[IP]` | `anyOf` of `format: ipv4` and `format: ipv6` |
+| `#[IPv4]` | `format: ipv4` |
 | `#[IPv6]` | `format: ipv6` |
 | `#[DateFormat('Y-m-d')]` | `format: date` |
 | `#[DateFormat('Y-m-d H:i:s')]` | `format: date-time` |
@@ -211,6 +212,11 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
 - **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
   with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Dates** — any `DateTimeInterface` (the interface itself included) is a `string`, `format: date` when the
+  format laravel-data writes (`#[WithTransformer(DateTimeInterfaceTransformer::class, format: …)]`, else
+  `data.date_format`) has no time part, `date-time` otherwise; a request reads `#[WithCast]`'s format instead
+- **`mixed`** — any value (`{}`); **scalar unions** such as `int|string|null` — `anyOf`, collapsed to a type
+  list when every member is a plain type; **`true` / `false`** — a `boolean` with that `const`
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
 
