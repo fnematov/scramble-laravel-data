@@ -12,7 +12,9 @@ use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
 use Fnematov\ScrambleLaravelData\Support\Generator\ClassBasedReference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
+use Fnematov\ScrambleLaravelData\Support\Generator\Combined\OneOf;
 use Fnematov\ScrambleLaravelData\Support\Generator\Components;
+use Fnematov\ScrambleLaravelData\Support\Generator\Discriminator;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
@@ -27,6 +29,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiSt
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiUnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\MorphMap;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\PropertyDocs;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleSetToSchemaTransformer;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
@@ -90,7 +93,8 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
     public function toSchema(Type $type): OpenApiType
     {
         /** @var ObjectType $type */
-        return self::buildSchemaFromDataClass($type->name, $this->openApiTransformer, $this->components);
+        return self::morphSchema($type->name, $this->openApiTransformer, $this->components)
+            ?? self::buildSchemaFromDataClass($type->name, $this->openApiTransformer, $this->components);
     }
 
     public function toResponse(Type $type): Response
@@ -349,10 +353,39 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         if (! $components->hasSchema($key)) {
             // Placeholder first, so a self-referencing class resolves to its own reference.
             $components->addSchema($key, Schema::fromType(new OpenApiUnknownType));
-            $components->addSchema($key, Schema::fromType(self::buildSchemaFromDataClass($className, $transformer, $components, $input)));
+            $components->addSchema($key, Schema::fromType(
+                self::morphSchema($className, $transformer, $components, $input)
+                    ?? self::buildSchemaFromDataClass($className, $transformer, $components, $input),
+            ));
         }
 
         return new Reference('schemas', $key, $components);
+    }
+
+    /**
+     * An abstract property-morphable Data: one of the classes `morph()` resolves, told apart by its morph property.
+     */
+    private static function morphSchema(string $className, TypeTransformer $transformer, Components $components, bool $input = false): ?OpenApiType
+    {
+        if (! $morphMap = MorphMap::of($className)) {
+            return null;
+        }
+
+        $discriminator = new Discriminator(self::mappedName($morphMap->property, $input));
+        $items = [];
+
+        foreach ($morphMap->classes as $value => $concreteClass) {
+            $reference = self::dataReference($concreteClass, $transformer, $components, $input);
+
+            if (! $reference instanceof Reference) {
+                return null;
+            }
+
+            $items[$reference->getUri()] = $reference;
+            $discriminator->addMapping((string) $value, $reference->getUri());
+        }
+
+        return (new OneOf)->setItems(array_values($items))->setDiscriminator($discriminator);
     }
 
     /**

@@ -217,6 +217,10 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   `data.date_format`) has no time part, `date-time` otherwise; a request reads `#[WithCast]`'s format instead
 - **`mixed`** — any value (`{}`); **scalar unions** such as `int|string|null` — `anyOf`, collapsed to a type
   list when every member is a plain type; **`true` / `false`** — a `boolean` with that `const`
+- **Polymorphic `Data`** — an abstract `Data` implementing `PropertyMorphableData` is `oneOf` the classes
+  `morph()` resolves, with a `discriminator` on its `#[PropertyForMorph]` property. The values are the enum
+  cases when that property is a backed enum, otherwise the string literals in `morph()`; each is kept only
+  when calling `morph()` with it returns a subclass (request schemas map to the `…Request` components)
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
 
