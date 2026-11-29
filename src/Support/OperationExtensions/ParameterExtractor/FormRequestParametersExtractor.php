@@ -2,6 +2,8 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor;
 
+use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
@@ -30,6 +32,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
     public function __construct(
         private PrettyPrinter $printer,
         private TypeTransformer $openApiTransformer,
+        private DiagnosticsCollector $diagnostics,
     ) {}
 
     public function handle(RouteInfo $routeInfo, array $parameterExtractionResults): array
@@ -38,7 +41,7 @@ class FormRequestParametersExtractor implements ParameterExtractor
             return $parameterExtractionResults;
         }
 
-        if ($this->isIgnored($requestClassName)) {
+        if ($this->isIgnored($requestClassName) || $this->isExtracted($requestClassName, $parameterExtractionResults)) {
             return $parameterExtractionResults;
         }
 
@@ -107,30 +110,48 @@ class FormRequestParametersExtractor implements ParameterExtractor
         return false;
     }
 
+    /**
+     * An earlier extractor of this route (the Data one, say) already documented the class.
+     *
+     * @param  ParametersExtractionResult[]  $parameterExtractionResults
+     */
+    private function isExtracted(string $className, array $parameterExtractionResults): bool
+    {
+        foreach ($parameterExtractionResults as $result) {
+            if ($result->sourceClass === $className) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function extractFormRequestParameters(string $requestClassName, RouteInfo $routeInfo): ParametersExtractionResult
     {
         $classReflector = Infer\Reflector\ClassReflector::make($requestClassName);
 
-        $phpDocReflector = SchemaClassDocReflector::createFromDocString($classReflector->getReflection()->getDocComment() ?: '');
+        $reflection = $classReflector->getReflection();
 
+        $phpDocReflector = SchemaClassDocReflector::createFromDocString($reflection->getDocComment() ?: '');
+
+        $schemaNameAttr = ($reflection->getAttributes(SchemaName::class)[0] ?? null)?->newInstance();
         $schemaName = ($phpDocReflector->getTagValue('@ignoreSchema')->value ?? null) !== null
             ? null
-            : $phpDocReflector->getSchemaName($requestClassName);
+            : ($schemaNameAttr ? ($schemaNameAttr->input ?? $schemaNameAttr->name) : $phpDocReflector->getSchemaName($requestClassName));
 
         return new ParametersExtractionResult(
             parameters: $this->makeParameters(
-                rules: (new ComposedFormRequestRulesEvaluator($this->printer, $classReflector, $routeInfo->method))->handle(),
+                rules: (new ComposedFormRequestRulesEvaluator($this->printer, $classReflector, $routeInfo->method, $this->diagnostics->forClass($requestClassName), $routeInfo))->handle(),
                 typeTransformer: $this->openApiTransformer,
                 rulesDocsRetriever: new TypeBasedRulesDocumentationRetriever(
                     $routeInfo->getScope(),
                     new MethodCallReferenceType(new ObjectType($requestClassName), 'rules', []),
                 ),
-                in: in_array(mb_strtolower($routeInfo->method), RequestBodyExtension::HTTP_METHODS_WITHOUT_REQUEST_BODY)
-                    ? 'query'
-                    : 'body',
+                in: RequestBodyExtension::validatedInputLocation($routeInfo->method),
             ),
             schemaName: $schemaName,
             description: $phpDocReflector->getDescription(),
+            sourceClass: $requestClassName,
         );
     }
 }

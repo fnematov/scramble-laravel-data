@@ -5,6 +5,10 @@ namespace Fnematov\ScrambleLaravelData\Infer\Definition;
 use Fnematov\ScrambleLaravelData\Infer\Flow\Nodes;
 use Fnematov\ScrambleLaravelData\Infer\FlowBuilder;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\StaticReference;
+use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use PhpParser\Node\FunctionLike;
@@ -78,7 +82,10 @@ class FunctionLikeAstDefinition extends FunctionLikeDefinition
 
         $traverser = new NodeTraverser;
 
-        $traverser->addVisitor($flowBuilder = new FlowBuilder($this->getScope()));
+        $traverser->addVisitor($flowBuilder = new FlowBuilder(
+            $this->type->arguments, // parameters
+            $this->getScope(),
+        ));
 
         $traverser->traverse([$this->getAstNode()]);
 
@@ -102,6 +109,19 @@ class FunctionLikeAstDefinition extends FunctionLikeDefinition
             return $inferredReturnType;
         }
 
+        if ($returnDeclarationType instanceof ObjectType
+            && $returnDeclarationType->name === StaticReference::STATIC
+            && $inferredReturnType instanceof Generic
+            && $inferredReturnType->name === $this->definingClassName) {
+            return tap($inferredReturnType->clone(), fn (Generic $type) => $type->name = StaticReference::STATIC);
+        }
+
+        if ($returnDeclarationType instanceof ObjectType
+            && $returnDeclarationType->name === StaticReference::SELF
+            && $this->definingClassName) {
+            $returnDeclarationType = new ObjectType($this->definingClassName);
+        }
+
         return $this->prefersInferredReturnType($returnDeclarationType, $inferredReturnType)
             ? $inferredReturnType
             : $returnDeclarationType;
@@ -110,6 +130,10 @@ class FunctionLikeAstDefinition extends FunctionLikeDefinition
     private function prefersInferredReturnType(?Type $declarationType, Type $inferredType): bool
     {
         if (! $declarationType || $declarationType instanceof UnknownType) {
+            return true;
+        }
+
+        if ($inferredType instanceof TemplateType) {
             return true;
         }
 

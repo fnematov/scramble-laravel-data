@@ -3,12 +3,20 @@
 namespace Fnematov\ScrambleLaravelData\RuleTransformers;
 
 use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
+use Fnematov\ScrambleLaravelData\Diagnostics\GenericDiagnostic;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\NormalizedRule;
+use Fnematov\ScrambleLaravelData\Support\RuleTransforming\PhpRegex;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\RuleTransformerContext;
 
 class RegexRule implements RuleTransformer
 {
+    public function __construct(
+        private ?TypeTransformer $openApiTransformer = null,
+    ) {}
+
     public function shouldHandle(NormalizedRule $rule): bool
     {
         return $rule->is('regex');
@@ -16,58 +24,19 @@ class RegexRule implements RuleTransformer
 
     public function toSchema(Type $previous, NormalizedRule $rule, RuleTransformerContext $context): Type
     {
-        if (! is_string($regex = $rule->getParameters()[0])) {
+        if (! is_string($regex = $rule->getParameters()[0] ?? null)) {
             return $previous;
         }
 
-        if (! $this->isRegexConvertableToEcma262($regex)) {
-            // @todo collect the error ErrorCollector
-            return $previous;
+        ['pattern' => $pattern, 'problem' => $problem] = PhpRegex::toPattern($regex);
+
+        if ($problem !== null) {
+            $this->openApiTransformer?->context->diagnostics->report(new GenericDiagnostic(
+                DiagnosticSeverity::Warning,
+                ($context->field !== '' ? "{$context->field}: " : '').$problem.'.',
+            ));
         }
 
-        if (! $normalizedRegex = $this->normalize($regex)) {
-            // @todo collect the error ErrorCollector
-            return $previous;
-        }
-
-        return $previous->pattern($normalizedRegex);
-    }
-
-    private function normalize(string $pattern): ?string
-    {
-        // remove regex delimiters (assumes leading / and optional trailing /flags)
-        $pattern = preg_replace('#^/(.*?)/[a-zA-Z]*$#', '$1', $pattern);
-
-        if (! $pattern) {
-            return null;
-        }
-
-        return strtr($pattern, [
-            '\z' => '$',
-            '\A' => '^',
-        ]);
-    }
-
-    protected function isRegexConvertableToEcma262(string $pattern): bool
-    {
-        $unsupported = [
-            '(?<=', '(?<!', // lookbehind
-            '(?(', // conditional
-            '(*', // backtracking verbs
-        ];
-
-        foreach ($unsupported as $token) {
-            if (str_contains($pattern, $token)) {
-                // regex contains unsupported PCRE construct ($token)
-                return false;
-            }
-        }
-
-        if (preg_match('/\(\?[imsxU]+\)/', $pattern)) {
-            // inline PCRE flags are not supported in ECMA-262 patterns
-            return false;
-        }
-
-        return true;
+        return $pattern !== null ? $previous->pattern($pattern) : $previous;
     }
 }

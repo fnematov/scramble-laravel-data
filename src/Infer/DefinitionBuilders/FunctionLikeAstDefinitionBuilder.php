@@ -9,7 +9,6 @@ use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeAstDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\MethodCallEvent;
 use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\SideEffectCallEvent;
-use Fnematov\ScrambleLaravelData\Infer\Extensions\ExtensionsBroker;
 use Fnematov\ScrambleLaravelData\Infer\Handler\IndexBuildingHandler;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\Infer\Scope\LazyShallowReflectionIndex;
@@ -61,6 +60,7 @@ class FunctionLikeAstDefinitionBuilder implements FunctionLikeDefinitionBuilder
         public ?ClassDefinition $classDefinition = null,
         public array $indexBuilders = [],
         public bool $withSideEffects = false,
+        private ?ClassDefinition $declaringClassDefinition = null,
     ) {
         $this->shallowIndex = app(LazyShallowReflectionIndex::class);
     }
@@ -203,7 +203,7 @@ class FunctionLikeAstDefinitionBuilder implements FunctionLikeDefinitionBuilder
             $calleeType->name
         );
 
-        $exceptions = app(ExtensionsBroker::class)->getMethodCallExceptions($event);
+        $exceptions = Context::getInstance()->extensionsBroker->getMethodCallExceptions($event);
 
         if (empty($exceptions)) {
             return;
@@ -292,7 +292,7 @@ class FunctionLikeAstDefinitionBuilder implements FunctionLikeDefinitionBuilder
     {
         $definition = (new FunctionLikeDeclarationAstDefinitionBuilder(
             $this->functionLike,
-            $this->classDefinition,
+            $this->declaringClassDefinition ?? $this->classDefinition,
         ))->build();
 
         $phpDocNode = $this->functionLike->getAttribute('parsedPhpDoc');
@@ -363,5 +363,14 @@ class FunctionLikeAstDefinitionBuilder implements FunctionLikeDefinitionBuilder
         $returnType = $functionType->getReturnType();
         $resolvedReference = ReferenceTypeResolver::getInstance()->resolve($scope, $returnType);
         $functionType->setReturnType($resolvedReference);
+    }
+
+    public static function resolveFunctionParameterDefaults(Scope $scope, FunctionLikeDefinition $functionLikeDefinition): void
+    {
+        $referenceTypeResolver = ReferenceTypeResolver::getInstance();
+
+        foreach ($functionLikeDefinition->argumentsDefaults as $name => $argumentDefault) {
+            $functionLikeDefinition->argumentsDefaults[$name] = $referenceTypeResolver->resolve($scope, $argumentDefault);
+        }
     }
 }

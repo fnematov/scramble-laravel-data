@@ -15,6 +15,9 @@ class UnionNormalizingTypeVisitor extends AbstractTypeVisitor
             return null;
         }
 
-        return TypeHelper::mergeTypes(...$type->types);
+        return TypeHelper::mergeTypes(...$type->types)
+            ->setOriginal($type->getOriginal()) // @phpstan-ignore method.deprecated, method.deprecated
+            ->mergeAttributes($type->attributes())
+            ->widen();
     }
 }

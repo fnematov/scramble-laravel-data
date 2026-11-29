@@ -2,140 +2,111 @@
 
 namespace Fnematov\ScrambleLaravelData\Console\Commands;
 
-use Fnematov\ScrambleLaravelData\Console\Commands\Components\TermsOfContentItem;
-use Fnematov\ScrambleLaravelData\Exceptions\ConsoleRenderable;
-use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
-use Fnematov\ScrambleLaravelData\Generator;
+use Fnematov\ScrambleLaravelData\Console\Commands\Concerns\CreatesGenerator;
+use Fnematov\ScrambleLaravelData\Console\Commands\Concerns\RendersDiagnostics;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\GeneratorResult;
 use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType;
 use Illuminate\Console\Command;
-use Illuminate\Routing\Route;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Throwable;
+use ReflectionFunction;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 
 class AnalyzeDocumentation extends Command
 {
+    use CreatesGenerator;
+    use RendersDiagnostics;
+
     protected $signature = 'scramble:analyze
         {--api=default : The API to analyze}
+        {--routes= : Comma-separated route names to analyze}
+        {--fail-on-unknown : Fail when an UnknownType schema is generated}
+        {--fail-on-empty : Fail when the generated documentation contains no paths}
     ';
 
     protected $description = 'Analyzes the documentation generation process to surface any issues.';
 
-    public function handle(Generator $generator): int
+    public function handle(): int
     {
+        $routeProvider = $this->createRouteProvider();
+        $generator = $this->createGenerator($routeProvider);
         $generator->setThrowExceptions(false);
+        Scramble::throwOnError(false);
 
-        $generator(Scramble::getGeneratorConfig($this->option('api')));
-
-        $i = 1;
-        $this->groupExceptions($generator->exceptions)->each(function (Collection $exceptions, string $group) use (&$i) {
-            $this->renderExceptionsGroup($exceptions, $group, $i);
-        });
-
-        if (count($generator->exceptions)) {
-            $this->error('[ERROR] Found '.count($generator->exceptions).' errors.');
-
-            return static::FAILURE;
+        if ($this->option('fail-on-unknown')) {
+            Scramble::preventSchema(UnknownType::class, throw: false);
         }
 
-        $this->info('Everything is fine! Documentation is generated without any errors 🍻');
-
-        return static::SUCCESS;
-    }
-
-    /**
-     * @return Collection<string, Collection<int, Throwable>>
-     */
-    private function groupExceptions(array $exceptions): Collection
-    {
-        return collect($exceptions)
-            ->groupBy(fn ($e) => $e instanceof RouteAware ? $this->getRouteKey($e->getRoute()) : '');
-    }
-
-    /**
-     * @param  Collection<int, Throwable>  $exceptions
-     */
-    private function renderExceptionsGroup(Collection $exceptions, string $group, int &$i): void
-    {
-        // when route key is set, then the exceptions in the group are route aware.
-        if ($group) {
-            $this->renderRouteExceptionsGroupLine($exceptions);
+        $api = $this->option('api');
+        if (! is_string($api)) {
+            return self::FAILURE;
         }
 
-        $exceptions->each(function ($exception) use (&$i) {
-            $this->renderException($exception, $i);
-            $i++;
-            $this->line('');
-        });
-    }
+        $config = Scramble::getGeneratorConfig($api);
+        $result = $generator->generate($config);
+        $routeCount = $routeProvider->get($config)->count();
 
-    private function getRouteKey(?Route $route): string
-    {
-        if (! $route) {
-            return '';
+        $this->renderRouteSelection($config, $result, $routeCount);
+
+        if ($result->diagnostics()->isNotEmpty()) {
+            $this->newLine();
         }
 
-        $method = implode('|', $route->methods());
-        $action = $route->getAction('uses');
-
-        return "$method.$action";
-    }
-
-    /**
-     * @param  Collection<int, RouteAware>  $exceptions
-     */
-    private function renderRouteExceptionsGroupLine(Collection $exceptions): void
-    {
-        $firstException = $exceptions->first();
-        $route = $firstException->getRoute();
-
-        $method = implode('|', $route->methods());
-        $errorsMessage = ($count = $exceptions->count()).' '.Str::plural('error', $count);
-
-        $tocComponent = new TermsOfContentItem(
-            right: '<options=bold;fg='.$this->getHttpMethodColor($method).'>'.$method."</> $route->uri <fg=red>$errorsMessage</>",
-            left: $this->getRouteAction($route),
+        $this->renderDiagnostics(
+            result: $result,
+            successMessage: null,
+            issuesMessage: fn ($summary) => "Found {$summary}."
         );
 
-        $tocComponent->render($this->output);
-
-        $this->line('');
-    }
-
-    private function getHttpMethodColor(string $method): string
-    {
-        return match ($method) {
-            'POST', 'PUT' => 'blue',
-            'DELETE' => 'red',
-            default => 'yellow',
-        };
-    }
-
-    public function getRouteAction(?Route $route): ?string
-    {
-        if (! $uses = $route->getAction('uses')) {
-            return null;
+        if ($this->option('fail-on-empty') && $result->openApi()->paths === []) {
+            return self::FAILURE;
         }
 
-        if (count($parts = explode('@', $uses)) !== 2 || ! method_exists(...$parts)) {
-            return null;
-        }
-
-        [$class, $method] = $parts;
-
-        $eloquentClassName = Str::replace(['App\Http\Controllers\\', 'App\Http\\'], '', $class);
-
-        return "<fg=gray>{$eloquentClassName}@{$method}</>";
+        return $this->getDiagnosticsBasedReturnCode($result);
     }
 
-    private function renderException(Throwable $exception, int $i): void
+    private function renderRouteSelection(GeneratorConfig $config, GeneratorResult $result, int $routeCount): void
     {
-        $message = Str::replace('Fnematov\ScrambleLaravelData\Support\Generator\Types\\', '', property_exists($exception, 'originalMessage') ? $exception->originalMessage : $exception->getMessage()); // @phpstan-ignore argument.templateType
+        $operationCount = collect($result->openApi()->paths)->sum(fn ($path) => count($path->operations));
 
-        $this->output->writeln("<options=bold>$i. {$message}</>");
+        if ($routeCount === 0) {
+            $this->warn("[WARNING] No routes matched API [{$config->name}].");
+        } else {
+            $this->info(
+                'Matched '.$routeCount.' '.Str::plural('route', $routeCount)
+                ." for API [{$config->name}], producing ".$operationCount.' OpenAPI '
+                .Str::plural('operation', $operationCount).'.'
+            );
+        }
 
-        if ($exception instanceof ConsoleRenderable) {
-            $exception->renderInConsole($this->output);
+        $this->newLine();
+
+        if ($routeResolver = $config->routeResolver()) {
+            $reflection = new ReflectionFunction($routeResolver);
+            $file = $reflection->getFileName();
+            $line = $reflection->getStartLine();
+            $source = is_string($file) && is_int($line)
+                ? ' at '.OutputFormatter::escape("{$file}:{$line}")
+                : '';
+
+            $this->line("Selection rule: custom matcher registered with `routes()`{$source}.");
+            $this->line('The `api_path` and `api_domain` settings are ignored for route selection when a custom matcher is used.');
+        } else {
+            $apiPath = $config->apiPath();
+
+            $this->line('Selection rule:');
+            $this->line('  Include paths: '.($apiPath->includes === [] ? 'any' : implode(', ', $apiPath->includes)));
+
+            if ($apiPath->excludes !== []) {
+                $this->line('  Exclude paths: '.implode(', ', $apiPath->excludes));
+            }
+
+            $this->line('  Domain: '.($config->get('api_domain') ?: 'any'));
+        }
+
+        if (is_string($routes = $this->option('routes')) && trim($routes) !== '') {
+            $this->line('  Route names: '.$routes);
         }
     }
 }

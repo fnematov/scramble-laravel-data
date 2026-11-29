@@ -11,7 +11,10 @@ class ServerVariables
      */
     public function __construct(public array $items = []) {}
 
-    public function use(array $items)
+    /**
+     * @param  array<string, ServerVariable>  $items
+     */
+    public function use(array $items): static
     {
         $this->items = $items;
 

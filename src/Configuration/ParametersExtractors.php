@@ -4,6 +4,7 @@ namespace Fnematov\ScrambleLaravelData\Configuration;
 
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\AttributesParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\FormRequestParametersExtractor;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\JsonApiResourceParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\MethodCallsParametersExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\ParameterExtractor;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\PathParametersExtractor;
@@ -71,6 +72,7 @@ class ParametersExtractors
             LaravelDataParameterExtractor::class,
             FormRequestParametersExtractor::class,
             ValidateCallParametersExtractor::class,
+            JsonApiResourceParametersExtractor::class,
         ];
 
         $defaultAppends = [

@@ -2,9 +2,13 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
-use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
+use Fnematov\ScrambleLaravelData\Contracts\OperationTransformer;
+use Fnematov\ScrambleLaravelData\Diagnostics\AbstractDiagnostic;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
+use Fnematov\ScrambleLaravelData\Support\Factories\JsonApiQueryParameterFactory;
 use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AllOf;
 use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
 use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
@@ -18,19 +22,42 @@ use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ParameterExtractor\
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\DeepParametersMerger;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\QueryParametersConverter;
+use Fnematov\ScrambleLaravelData\Support\ProNudge\ProNudgeCollector;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Throwable;
 
-class RequestBodyExtension extends OperationExtension
+class RequestBodyExtension implements OperationTransformer
 {
     const HTTP_METHODS_WITHOUT_REQUEST_BODY = ['get', 'delete', 'head'];
 
+    /**
+     * Where validated input is documented: query for GET and HEAD; for DELETE, `scramble.delete_body`
+     * (`body` by default — Laravel reads a DELETE body, and a field such as a password must stay out of the URL).
+     *
+     * @return 'query'|'body'
+     */
+    public static function validatedInputLocation(string $method): string
+    {
+        return match (mb_strtolower($method)) {
+            'get', 'head' => 'query',
+            'delete' => config('scramble.delete_body', 'body') === 'query' ? 'query' : 'body',
+            default => 'body',
+        };
+    }
+
+    public function __construct(
+        protected TypeTransformer $openApiTransformer,
+        protected GeneratorConfig $config,
+        protected DiagnosticsCollector $diagnostics,
+        private readonly ProNudgeCollector $proNudge,
+    ) {}
+
     public function handle(Operation $operation, RouteInfo $routeInfo): void
     {
-        $description = Str::of($routeInfo->phpDoc()->getAttribute('description')); // @phpstan-ignore argument.type
+        $description = Str::of($routeInfo->phpDoc()->getAttribute('description') ?: ''); // @phpstan-ignore argument.type
 
         /** @var Collection<int, ParametersExtractionResult> $rulesResults */
         $rulesResults = collect();
@@ -38,15 +65,18 @@ class RequestBodyExtension extends OperationExtension
         try {
             $rulesResults = collect($this->extractParameters($operation, $routeInfo));
         } catch (Throwable $exception) {
+            $this->diagnostics->report(AbstractDiagnostic::fromThrowable($exception));
+
             if (Scramble::shouldThrowOnError()) {
                 throw $exception;
             }
+
             $description = $description->append('⚠️ Cannot generate request documentation: '.$exception->getMessage());
         }
 
         // Only set summary and description from PHPDoc if they haven't been set by other extensions (e.g., Endpoint attribute)
         if (empty($operation->summary)) {
-            $operation->summary(Str::of($routeInfo->phpDoc()->getAttribute('summary'))->rtrim('.'));  // @phpstan-ignore argument.type
+            $operation->summary(Str::of($routeInfo->phpDoc()->getAttribute('summary') ?: '')->rtrim('.'));  // @phpstan-ignore argument.type
         }
 
         if (empty($operation->description)) {
@@ -63,7 +93,11 @@ class RequestBodyExtension extends OperationExtension
             return;
         }
 
-        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY)) {
+        // A DELETE keeps a body when an extractor put parameters there explicitly, as laravel-data does.
+        $deleteWithBody = $operation->method === 'delete'
+            && collect($allParams)->contains(fn (Parameter $p) => $p->in === 'body');
+
+        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY) && ! $deleteWithBody) {
             $operation->addParameters($this->prepareQueryParams($allParams));
 
             return;
@@ -94,7 +128,7 @@ class RequestBodyExtension extends OperationExtension
                 return $r;
             })
             ->filter(fn (ParametersExtractionResult $r) => count($r->parameters) || $r->schemaName)
-            ->map($this->makeSchemaFromResults(...));
+            ->map(fn (ParametersExtractionResult $r) => $this->makeSchemaFromResults($r, $operation->method));
 
         if ($schemas->isEmpty()) {
             return;
@@ -127,7 +161,7 @@ class RequestBodyExtension extends OperationExtension
         return false;
     }
 
-    protected function makeSchemaFromResults(ParametersExtractionResult $result): Type
+    protected function makeSchemaFromResults(ParametersExtractionResult $result, string $method): Type
     {
         $requestBodySchema = Schema::createFromParameters(
             $parameters = $this->unescapeEscapedDotNamedParameters($this->convertDotNamedParamsToComplexStructures($result->parameters))
@@ -141,14 +175,25 @@ class RequestBodyExtension extends OperationExtension
             return $requestBodySchema->type;
         }
 
-        $components = $this->openApiTransformer->getComponents();
-        if (! $components->hasSchema($result->schemaName)) {
-            $requestBodySchema->type->setDescription($result->description ?: '');
+        $requestBodySchema->type->setDescription($result->description ?: '');
 
-            $components->addSchema($result->schemaName, $requestBodySchema);
+        $schemaName = $result->schemaName;
+        $components = $this->openApiTransformer->getComponents();
+
+        // The same request may have different rules depending on the HTTP method,
+        // so it gets a method-prefixed schema when the rules do not match the stored one.
+        if (
+            $components->hasSchema($schemaName)
+            && $components->getSchema($schemaName)->toArray() !== $requestBodySchema->toArray()
+        ) {
+            $schemaName = Str::studly(mb_strtolower($method)).$schemaName;
         }
 
-        return new Reference('schemas', $result->schemaName, $components);
+        if (! $components->hasSchema($schemaName)) {
+            $components->addSchema($schemaName, $requestBodySchema);
+        }
+
+        return new Reference('schemas', $schemaName, $components);
     }
 
     /**
@@ -253,11 +298,19 @@ class RequestBodyExtension extends OperationExtension
     private function extractParameters(Operation $operation, RouteInfo $routeInfo): array
     {
         $result = [];
+        $diagnostics = $this->diagnostics;
+
         foreach ($this->config->parametersExtractors->all() as $extractorClass) {
             /** @var ParameterExtractor $extractor */
             $extractor = ContainerUtils::makeContextable($extractorClass, [
+                GeneratorConfig::class => $this->config,
                 TypeTransformer::class => $this->openApiTransformer,
                 Operation::class => $operation,
+                DiagnosticsCollector::class => $diagnostics,
+                ProNudgeCollector::class => $this->proNudge,
+                JsonApiQueryParameterFactory::class => new JsonApiQueryParameterFactory(
+                    arraySerialization: $this->config->jsonApi->arraySerialization,
+                ),
             ]);
 
             $result = $extractor->handle($routeInfo, $result);

@@ -3,6 +3,7 @@
 namespace Fnematov\ScrambleLaravelData\Attributes;
 
 use Attribute;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\PhpDoc\PhpDocTypeHelper;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
@@ -11,6 +12,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\JsonResource\AppliesWithRelationsAttributes;
 use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -33,19 +35,44 @@ class Response
         public readonly mixed $examples = [],
     ) {}
 
-    public static function toOpenApiResponse(Response $responseAttribute, ?OpenApiResponse $originalResponse, TypeTransformer $openApiTransformer, ?FileNameResolver $nameResolver): OpenApiResponse
-    {
+    /**
+     * @param  list<WithRelations>  $withRelationsAttributes
+     */
+    public static function toOpenApiResponse(
+        Response $responseAttribute,
+        ?OpenApiResponse $originalResponse,
+        TypeTransformer $openApiTransformer,
+        ?FileNameResolver $nameResolver,
+        array $withRelationsAttributes,
+        Index $index,
+    ): OpenApiResponse {
         $response = $originalResponse ? deep_copy($originalResponse) : OpenApiResponse::make($responseAttribute->status);
 
-        $response = self::applyResponseMediaType($responseAttribute, $response, $openApiTransformer, $nameResolver);
+        $response = self::applyResponseMediaType(
+            $responseAttribute,
+            $response,
+            $openApiTransformer,
+            $nameResolver,
+            $withRelationsAttributes,
+            $index,
+        );
 
         $response->setDescription(self::getDescription($responseAttribute, $response));
 
         return $response;
     }
 
-    private static function applyResponseMediaType(Response $responseAttribute, OpenApiResponse $response, TypeTransformer $openApiTransformer, ?FileNameResolver $nameResolver): OpenApiResponse
-    {
+    /**
+     * @param  list<WithRelations>  $withRelationsAttributes
+     */
+    private static function applyResponseMediaType(
+        Response $responseAttribute,
+        OpenApiResponse $response,
+        TypeTransformer $openApiTransformer,
+        ?FileNameResolver $nameResolver,
+        array $withRelationsAttributes,
+        Index $index,
+    ): OpenApiResponse {
         if (! $responseAttribute->type) {
             return $response
                 ->setContent(
@@ -54,11 +81,15 @@ class Response
                 );
         }
 
-        $responseFromType = $openApiTransformer->toResponse(
-            PhpDocTypeHelper::toType(
-                PhpDoc::parse("/** @return $responseAttribute->type */", $nameResolver)->getReturnTagValues()[0]->type ?? new IdentifierTypeNode('mixed')
-            )
+        $type = PhpDocTypeHelper::toType(
+            PhpDoc::parse("/** @return $responseAttribute->type */", $nameResolver)->getReturnTagValues()[0]->type ?? new IdentifierTypeNode('mixed')
         );
+
+        if ($withRelationsAttributes) {
+            $type = (new AppliesWithRelationsAttributes($index))->apply($type, $withRelationsAttributes);
+        }
+
+        $responseFromType = $openApiTransformer->toResponse($type);
 
         if ($responseFromType instanceof Reference) {
             $responseFromType = deep_copy($responseFromType->resolve());

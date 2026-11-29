@@ -15,3 +15,16 @@ parameters:
         Rule: 'string|\Illuminate\Contracts\Validation\ValidationRule'
         RuleSet: 'Rule|Rule[]'
     #reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # the deprecated list helpers' own support code
+        -
+            identifier: classConstant.deprecatedClass
+            message: '#^Access to constant on deprecated class Fnematov\\ScrambleLaravelData\\Support\\LaravelData\\(DataPaginatedResponse|DataListResponse)\b#'
+            paths:
+                - src/Support/InferExtensions/LaravelDataPaginatedInferExtension.php
+                - src/Support/TypeToSchemaExtensions/LaravelDataListTypeToSchema.php
+                - src/Support/TypeToSchemaExtensions/LaravelDataPaginatedTypeToSchema.php
+        # a public trait for applications' Data classes; nothing in the package uses it
+        -
+            identifier: trait.unused
+            path: src/Support/LaravelData/HasPaginatedResponse.php

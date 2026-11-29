@@ -9,10 +9,9 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Components;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
-use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
-use Fnematov\ScrambleLaravelData\Support\TypeManagers\LengthAwarePaginatorTypeManager;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class LengthAwarePaginatorTypeToSchema extends TypeToSchemaExtension
@@ -40,11 +39,16 @@ class LengthAwarePaginatorTypeToSchema extends TypeToSchemaExtension
      */
     public function toSchema(Type $type)
     {
-        if (! $collectedType = $this->getCollectedType($type)) {
+        if (! $normalizedType = $this->toNormalizedPaginatorType(LengthAwarePaginator::class, $type)) {
             return null;
         }
 
-        $paginatorArray = (new LengthAwarePaginatorTypeManager)->getToArrayType(new ArrayType($collectedType));
+        $paginatorArray = Infer\Services\ReferenceTypeResolver::getInstance()
+            ->resolve(new Infer\Scope\GlobalScope, new MethodCallReferenceType(
+                $normalizedType,
+                'toArray',
+                []
+            ));
 
         return $this->openApiTransformer->transform($paginatorArray);
     }

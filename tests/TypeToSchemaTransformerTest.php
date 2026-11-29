@@ -3,11 +3,17 @@
 use Fnematov\ScrambleLaravelData\GeneratorConfig;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\ClassBasedReference;
 use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\IntegerType as OpenApiIntegerType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\ObjectType as OpenApiObjectType;
+use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiStringType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
 use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\FloatType;
 use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralFloatType;
@@ -18,16 +24,59 @@ use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
 use Fnematov\ScrambleLaravelData\Support\Type\StringType;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\AnonymousResourceCollectionTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\CarbonInterfaceToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\EnumToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonResourceTypeToSchema;
 use Fnematov\ScrambleLaravelData\Tests\Files\SamplePostModel;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\JsonResource;
-
-use function Spatie\Snapshots\assertMatchesSnapshot;
 
 beforeEach(function () {
     $this->context = new OpenApiContext(new OpenApi('3.1.0'), new GeneratorConfig);
 });
+
+it('transforms unsealed object types', function (KeyedArrayType $type, array $expected) {
+    $transformer = app(TypeTransformer::class, ['context' => $this->context]);
+
+    expect($transformer->transform($type)->toArray())->toEqual($expected);
+})->with([
+    'integer additional properties without known properties' => [new KeyedArrayType(
+        isList: false,
+        unsealed: new ArrayType(value: new IntegerType, key: new StringType),
+    ), [
+        'type' => 'object',
+        'additionalProperties' => ['type' => 'integer'],
+    ]],
+    'known property retains its type' => [new KeyedArrayType([
+        new ArrayItemType_('id', new IntegerType),
+    ], unsealed: new ArrayType(value: new StringType, key: new StringType)), [
+        'type' => 'object',
+        'properties' => ['id' => ['type' => 'integer']],
+        'required' => ['id'],
+        'additionalProperties' => ['type' => 'string'],
+    ]],
+    'optional property stays optional' => [new KeyedArrayType([
+        new ArrayItemType_('id', new IntegerType),
+        new ArrayItemType_('name', new StringType, isOptional: true),
+    ], unsealed: new ArrayType(value: new BooleanType, key: new StringType)), [
+        'type' => 'object',
+        'properties' => [
+            'id' => ['type' => 'integer'],
+            'name' => ['type' => 'string'],
+        ],
+        'required' => ['id'],
+        'additionalProperties' => ['type' => 'boolean'],
+    ]],
+    'unconstrained additional properties' => [new KeyedArrayType([
+        new ArrayItemType_('id', new IntegerType),
+    ], unsealed: new ArrayType(value: new MixedType, key: new StringType)), [
+        'type' => 'object',
+        'properties' => ['id' => ['type' => 'integer']],
+        'required' => ['id'],
+        'additionalProperties' => (object) [],
+    ]],
+]);
 
 it('transforms simple types', function ($type, $openApiArrayed) {
     $transformer = app()->make(TypeTransformer::class, [
@@ -55,6 +104,68 @@ it('transforms simple types', function ($type, $openApiArrayed) {
         'required' => ['key'],
     ]],
     [new KeyedArrayType([
+        new ArrayItemType_(
+            key: null,
+            value: new ArrayType(value: new MixedType),
+            shouldUnpack: true,
+        ),
+        new ArrayItemType_('note', new LiteralStringType('flat')),
+    ]), [
+        'type' => 'object',
+        'properties' => [
+            'note' => ['type' => 'string', 'const' => 'flat'],
+        ],
+        'required' => ['note'],
+        'additionalProperties' => (object) [],
+    ]],
+    [new KeyedArrayType([
+        new ArrayItemType_('note', new LiteralStringType('flat')),
+        new ArrayItemType_(null, new IntegerType),
+    ]), [
+        'type' => 'object',
+        'properties' => [
+            'note' => ['type' => 'string', 'const' => 'flat'],
+            '0' => ['type' => 'integer'],
+        ],
+        'required' => ['note', '0'],
+    ]],
+    [new KeyedArrayType([
+        new ArrayItemType_('note', new LiteralStringType('flat')),
+        new ArrayItemType_(
+            key: null,
+            value: new ArrayType(value: new StringType),
+            shouldUnpack: true,
+        ),
+        new ArrayItemType_(null, new IntegerType),
+    ]), [
+        'type' => 'object',
+        'properties' => [
+            'note' => ['type' => 'string', 'const' => 'flat'],
+        ],
+        'required' => ['note'],
+        'additionalProperties' => ['type' => ['string', 'integer']],
+    ]],
+    [new KeyedArrayType([
+        new ArrayItemType_('note', new LiteralStringType('flat')),
+        new ArrayItemType_(
+            key: null,
+            value: new ArrayType(value: new IntegerType, key: new StringType),
+            shouldUnpack: true,
+        ),
+    ]), [
+        'type' => 'object',
+        'properties' => [
+            'note' => [
+                'anyOf' => [
+                    ['type' => 'string', 'const' => 'flat'],
+                    ['type' => 'integer'],
+                ],
+            ],
+        ],
+        'required' => ['note'],
+        'additionalProperties' => ['type' => 'integer'],
+    ]],
+    [new KeyedArrayType([
         new ArrayItemType_(null, new IntegerType),
         new ArrayItemType_(null, new IntegerType),
         new ArrayItemType_(null, new IntegerType),
@@ -67,7 +178,6 @@ it('transforms simple types', function ($type, $openApiArrayed) {
         ],
         'minItems' => 3,
         'maxItems' => 3,
-        'additionalItems' => false,
     ]],
 ]);
 
@@ -86,13 +196,134 @@ it('transforms nullable unions', function ($type, $openApiArrayed) {
     ]), ['type' => ['string', 'null'], 'enum' => ['idle', 'charging', 'discharging', null]]],
 ]);
 
+it('transforms unions containing only type constraints into a type array', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    expect($transformer->transform(new Union([
+        new IntegerType,
+        new FloatType,
+        new StringType,
+    ]))->toArray())->toBe([
+        'type' => ['number', 'string'],
+    ]);
+});
+
+it('transforms unsealed list types', function (KeyedArrayType $type, array $expected) {
+    $transformer = app(TypeTransformer::class, ['context' => $this->context]);
+
+    expect($transformer->transform($type)->toArray())->toEqual($expected);
+})->with([
+    'homogeneous additional items' => [new KeyedArrayType(unsealed: new ArrayType(value: new IntegerType)), [
+        'type' => 'array',
+        'items' => ['type' => 'integer'],
+    ]],
+    'fixed prefix and required tail position' => [new KeyedArrayType([
+        new ArrayItemType_(null, new LiteralStringType('start')),
+        new ArrayItemType_(null, new Union([new IntegerType, new StringType])),
+    ], unsealed: new ArrayType(value: new Union([new IntegerType, new StringType]))), [
+        'type' => 'array',
+        'items' => ['type' => ['integer', 'string']],
+        'prefixItems' => [
+            ['type' => 'string', 'const' => 'start'],
+            ['type' => ['integer', 'string']],
+        ],
+        'minItems' => 2,
+    ]],
+    'unconstrained additional items' => [new KeyedArrayType(unsealed: new ArrayType(value: new MixedType)), [
+        'type' => 'array',
+        'items' => (object) [],
+    ]],
+]);
+
+it('treats an unconstrained array as a plain type in a union', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    expect($transformer->transform(new Union([
+        new ArrayType(value: new MixedType),
+        new StringType,
+    ]))->toArray())->toBe([
+        'type' => ['array', 'string'],
+    ]);
+});
+
+it('unwraps a collapsed union containing one resulting type', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    expect($transformer->transform(new Union([
+        new IntegerType,
+        new FloatType,
+    ]))->toArray())->toBe([
+        'type' => 'number',
+    ]);
+});
+
+it('keeps anyOf when a union schema contains constraints besides type', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    expect($transformer->transform(new Union([
+        new LiteralStringType('pending'),
+        new IntegerType,
+    ]))->toArray())->toBe([
+        'anyOf' => [
+            ['type' => 'integer'],
+            ['type' => 'string', 'enum' => ['pending']],
+        ],
+    ]);
+});
+
+it('documents a union of string, concatenated string, and null as a nullable string', function () {
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
+
+    $type = new ObjectType(NullableConcatenatedName_Resource::class);
+
+    expect($transformer->transform($type)->toArray())->toBe([
+        '$ref' => '#/components/schemas/NullableConcatenatedName_Resource',
+    ]);
+
+    expect($this->context->openApi->components->getSchema(NullableConcatenatedName_Resource::class)->toArray()['properties']['name'])->toBe([
+        'type' => ['string', 'null'],
+    ]);
+});
+
+it('accounts for hidden items when assigning implicit numeric keys', function () {
+    $hiddenItem = new ArrayItemType_(null, new IntegerType);
+    $hiddenItem->setAttribute('docNode', PhpDoc::parse('/** @hidden */'));
+
+    $type = new KeyedArrayType([
+        new ArrayItemType_('note', new LiteralStringType('flat')),
+        $hiddenItem,
+        new ArrayItemType_(null, new StringType),
+    ]);
+
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    expect($transformer->transform($type)->toArray())->toBe([
+        'type' => 'object',
+        'properties' => [
+            'note' => ['type' => 'string', 'const' => 'flat'],
+            1 => ['type' => 'string'],
+        ],
+        'required' => ['note', '1'],
+    ]);
+});
+
 it('gets json resource type', function () {
     $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
     $extension = new JsonResourceTypeToSchema($infer, $transformer, $this->context->openApi->components, $this->context);
 
     $type = new ObjectType(ComplexTypeHandlersTest_SampleType::class);
 
-    assertMatchesSnapshot($extension->toSchema($type)->toArray());
+    assertMatchesSnapshot($extension->toSchema($type)->resolve()->toArray());
 });
 
 it('gets enum with values type', function () {
@@ -179,6 +410,63 @@ it('gets enum with values type and description with extensions', function () {
         ]);
 });
 
+it('generates descriptions for enum cases without PHPDoc using the configured strategy', function (string $casesAutoDescriptionStrategy, array $result) {
+    config()->set('scramble.enum_cases_description_strategy', 'extension');
+    config()->set('scramble.enum_cases_auto_description_strategy', $casesAutoDescriptionStrategy);
+
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [EnumToSchema::class]);
+    $extension = new EnumToSchema($infer, $transformer, $this->context->openApi->components);
+
+    $type = new ObjectType(CompanySize::class);
+
+    expect($extension->toSchema($type)->toArray()['x-enumDescriptions'])->toBe($result);
+})->with([
+    [
+        'title',
+        [
+            1 => 'A company of one.',
+            '2-10' => 'Small Company',
+            '11-50' => 'Medium Sized Business',
+            '51+' => 'Large Enterprise',
+            'zero' => 'Small 0',
+            'http' => 'Http Status',
+        ],
+    ],
+    [
+        'sentence',
+        [
+            1 => 'A company of one.',
+            '2-10' => 'Small company',
+            '11-50' => 'Medium sized business',
+            '51+' => 'Large enterprise',
+            'zero' => 'Small 0',
+            'http' => 'Http status',
+        ],
+    ],
+    [
+        'as_is',
+        [
+            1 => 'A company of one.',
+            '2-10' => 'smallCompany',
+            '11-50' => 'Medium_Sized_Business',
+            '51+' => 'LARGE_ENTERPRISE',
+            'zero' => 'SMALL_0',
+            'http' => 'HTTPStatus',
+        ],
+    ],
+]);
+
+enum CompanySize: string
+{
+    /** A company of one. */
+    case single_person = '1';
+    case smallCompany = '2-10';
+    case Medium_Sized_Business = '11-50';
+    case LARGE_ENTERPRISE = '51+';
+    case SMALL_0 = 'zero';
+    case HTTPStatus = 'http';
+}
+
 it('gets enum with values type and names as varnames with extensions', function () {
     config()->set('scramble.enum_cases_names_strategy', 'varnames');
 
@@ -245,7 +533,7 @@ it('gets json resource type with nested merges', function () {
 
     $type = new ObjectType(ComplexTypeHandlersWithNestedTest_SampleType::class);
 
-    assertMatchesSnapshot($extension->toSchema($type)->toArray());
+    assertMatchesSnapshot($extension->toSchema($type)->resolve()->toArray());
 });
 
 it('gets json resource type with when', function () {
@@ -254,7 +542,23 @@ it('gets json resource type with when', function () {
 
     $type = new ObjectType(ComplexTypeHandlersWithWhen_SampleType::class);
 
-    assertMatchesSnapshot($extension->toSchema($type)->toArray());
+    assertMatchesSnapshot($extension->toSchema($type)->resolve()->toArray());
+});
+
+it('keeps a when value optional when its array item has a var annotation', function () {
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
+    $extension = new JsonResourceTypeToSchema($infer, $transformer, $this->context->openApi->components, $this->context);
+
+    $schema = $extension
+        ->toSchema(new ObjectType(ComplexTypeHandlersWithAnnotatedWhen_SampleType::class))
+        ->resolve()
+        ->toArray();
+
+    expect($schema['properties'])->toBe([
+        'required_prop' => ['type' => 'integer'],
+        'conditional_prop' => ['type' => 'boolean'],
+    ])->and($schema['required'] ?? [])
+        ->toBe(['required_prop']);
 });
 
 it('gets json resource type with when loaded', function () {
@@ -266,8 +570,34 @@ it('gets json resource type with when loaded', function () {
 
     $type = new ObjectType(ComplexTypeHandlersWithWhenLoaded_SampleType::class);
 
-    assertMatchesSnapshot($extension->toSchema($type)->toArray());
+    assertMatchesSnapshot($extension->toSchema($type)->resolve()->toArray());
 });
+
+it('keeps resources made from nullable loaded relations nullable', function (string $resourceClass, string $property) {
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [
+        JsonResourceTypeToSchema::class,
+    ]);
+    $extension = new JsonResourceTypeToSchema($infer, $transformer, $this->context->openApi->components, $this->context);
+
+    $schema = $extension
+        ->toSchema(new ObjectType($resourceClass))
+        ->resolve()
+        ->toArray();
+
+    expect($schema['properties'][$property])->toBe([
+        'anyOf' => [
+            ['$ref' => '#/components/schemas/ComplexTypeHandlersWithWhen_SampleType'],
+            ['type' => 'null'],
+        ],
+    ])->and($schema['required'] ?? [])->not->toContain($property);
+})->with([
+    'belongsTo with make' => [ComplexTypeHandlersWithNullableWhenLoaded_SampleType::class, 'submitted_by'],
+    'belongsTo with new' => [ComplexTypeHandlersWithNullableWhenLoaded_SampleType::class, 'submitted_by_new'],
+    'hasOne with make' => [ComplexTypeHandlersWithNullableHasOneWhenLoaded_SampleType::class, 'latest_cv'],
+    'hasOne with new' => [ComplexTypeHandlersWithNullableHasOneWhenLoaded_SampleType::class, 'latest_cv_new'],
+    'latestOfMany with make' => [ComplexTypeHandlersWithNullableHasOneWhenLoaded_SampleType::class, 'latest_cv_of_many'],
+    'latestOfMany with new' => [ComplexTypeHandlersWithNullableHasOneWhenLoaded_SampleType::class, 'latest_cv_of_many_new'],
+]);
 
 it('gets json resource type with when counted', function () {
     $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [
@@ -278,7 +608,87 @@ it('gets json resource type with when counted', function () {
 
     $type = new ObjectType(ComplexTypeHandlersWithWhenCounted_SampleType::class);
 
-    assertMatchesSnapshot($extension->toSchema($type)->toArray());
+    assertMatchesSnapshot($extension->toSchema($type)->resolve()->toArray());
+});
+
+it('getOrCreateSchemaReference creates schema on first call', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    $reference = ClassBasedReference::create('schemas', GetOrCreateSchemaReferenceTest_SampleType::class, $this->context->openApi->components);
+
+    $factoryCalls = 0;
+    $result = $transformer->getOrCreateSchemaReference($reference, function () use (&$factoryCalls) {
+        $factoryCalls++;
+
+        return (new OpenApiObjectType)
+            ->addProperty('id', new OpenApiIntegerType)
+            ->setRequired(['id']);
+    });
+
+    expect($factoryCalls)->toBe(1)
+        ->and($result->toArray())->toBe([
+            '$ref' => '#/components/schemas/GetOrCreateSchemaReferenceTest_SampleType',
+        ])
+        ->and($this->context->openApi->components->getSchema(GetOrCreateSchemaReferenceTest_SampleType::class)->toArray())->toBe([
+            'type' => 'object',
+            'properties' => [
+                'id' => ['type' => 'integer'],
+            ],
+            'required' => ['id'],
+        ]);
+});
+
+it('getOrCreateSchemaReference reuses existing reference without calling factory again', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    $reference = ClassBasedReference::create('schemas', GetOrCreateSchemaReferenceTest_SampleType::class, $this->context->openApi->components);
+
+    $factoryCalls = 0;
+    $schemaFactory = function () use (&$factoryCalls) {
+        $factoryCalls++;
+
+        return (new OpenApiObjectType)
+            ->addProperty('id', new OpenApiIntegerType)
+            ->setRequired(['id']);
+    };
+
+    $transformer->getOrCreateSchemaReference($reference, $schemaFactory);
+
+    $secondReference = ClassBasedReference::create('schemas', GetOrCreateSchemaReferenceTest_SampleType::class, $this->context->openApi->components);
+    $result = $transformer->getOrCreateSchemaReference($secondReference, function () use (&$factoryCalls) {
+        $factoryCalls++;
+
+        return (new OpenApiObjectType)
+            ->addProperty('name', new OpenApiStringType)
+            ->setRequired(['name']);
+    });
+
+    expect($factoryCalls)->toBe(1)
+        ->and($result->toArray())->toBe([
+            '$ref' => '#/components/schemas/GetOrCreateSchemaReferenceTest_SampleType',
+        ])
+        ->and($this->context->openApi->components->getSchema(GetOrCreateSchemaReferenceTest_SampleType::class)->toArray()['properties'])
+        ->toHaveKey('id')
+        ->not->toHaveKey('name');
+});
+
+it('getOrCreateSchemaReference removes schema when factory returns null', function () {
+    $transformer = app()->make(TypeTransformer::class, [
+        'context' => $this->context,
+    ]);
+
+    $reference = ClassBasedReference::create('schemas', GetOrCreateSchemaReferenceTest_EmptyType::class, $this->context->openApi->components);
+
+    $result = $transformer->getOrCreateSchemaReference($reference, fn () => null);
+
+    expect($result->toArray())->toBe([
+        '$ref' => '#/components/schemas/GetOrCreateSchemaReferenceTest_EmptyType',
+    ])
+        ->and($this->context->openApi->components->hasSchema(GetOrCreateSchemaReferenceTest_EmptyType::class))->toBeFalse();
 });
 
 it('gets json resource type reference', function () {
@@ -319,17 +729,54 @@ it('infers date column when casted to date', function () {
         'format' => 'date',
     ]);
 });
+
+it('preserves cast date formats through compatible model property annotations', function () {
+    $transformer = new TypeTransformer(app(Infer::class), $this->context, [CarbonInterfaceToSchema::class, JsonResourceTypeToSchema::class]);
+
+    $transformer->transform(new ObjectType(InferTypesTest_JsonResourceWithAnnotatedCarbonAttributes::class));
+
+    $properties = $this->context->openApi->components->getSchema(InferTypesTest_JsonResourceWithAnnotatedCarbonAttributes::class)->toArray()['properties'];
+
+    expect($properties['date'])->toBe([
+        'type' => 'string',
+        'format' => 'date',
+    ])->and($properties['nullable_date'])->toBe([
+        'type' => ['string', 'null'],
+        'format' => 'date',
+    ]);
+});
+
+/**
+ * @property \Carbon\Carbon $body
+ * @property \Carbon\Carbon|null $title
+ */
 class SamplePostWithDateApprovedAtModel extends \Illuminate\Database\Eloquent\Model
 {
     protected $table = 'posts';
 
     protected $casts = [
+        'body' => 'datetime:Y-m-d',
+        'title' => 'datetime:Y-m-d',
         'approved_at' => 'datetime:Y-m-d',
     ];
 }
 
+/**
+ * @property SamplePostWithDateApprovedAtModel $resource
+ */
+class InferTypesTest_JsonResourceWithAnnotatedCarbonAttributes extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'date' => $this->resource->body,
+            'nullable_date' => $this->resource->title,
+        ];
+    }
+}
+
 it('infers date column directly referenced in json as date-time', function () {
-    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [CarbonInterfaceToSchema::class, JsonResourceTypeToSchema::class]);
 
     $type = new ObjectType(InferTypesTest_JsonResourceWithCarbonAttribute::class);
 
@@ -425,7 +872,7 @@ it('excludes properties with @hidden annotation from api resource schema', funct
 });
 
 it('supports simple comments descriptions in api resource', function () {
-    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [CarbonInterfaceToSchema::class, JsonResourceTypeToSchema::class]);
 
     $type = new ObjectType(ApiResourceTest_ResourceWithSimpleDescription::class);
 
@@ -546,6 +993,10 @@ it('supports integers', function () {
         ]);
 });
 
+class GetOrCreateSchemaReferenceTest_SampleType {}
+
+class GetOrCreateSchemaReferenceTest_EmptyType {}
+
 class ComplexTypeHandlersTest_SampleType extends JsonResource
 {
     public function toArray($request)
@@ -600,6 +1051,34 @@ class ComplexTypeHandlersWithWhen_SampleType extends JsonResource
     }
 }
 
+/**
+ * @property ComplexTypeHandlersWithAnnotatedWhen_Dto $resource
+ */
+class ComplexTypeHandlersWithAnnotatedWhen_SampleType extends JsonResource
+{
+    public function toArray($request)
+    {
+        /** @var array{prop_1: int, prop_2?: bool} $props */
+        $props = $this->resource->props;
+
+        return [
+            /** @var int */
+            'required_prop' => $props['prop_1'],
+            /** @var bool */
+            'conditional_prop' => $this->when(
+                array_key_exists('prop_2', $props),
+                fn () => $props['prop_2'],
+            ),
+        ];
+    }
+}
+
+class ComplexTypeHandlersWithAnnotatedWhen_Dto
+{
+    /** @var array<string, mixed> */
+    public array $props;
+}
+
 class ComplexTypeHandlersWithWhenLoaded_SampleType extends JsonResource
 {
     public function toArray($request)
@@ -614,6 +1093,61 @@ class ComplexTypeHandlersWithWhenLoaded_SampleType extends JsonResource
             'bar' => $this->whenLoaded('bar', fn () => 1),
             'bar_nullable' => $this->whenLoaded('bar', fn () => 's', null),
         ];
+    }
+}
+
+/**
+ * @property ComplexTypeHandlersWithNullableRelationModel $resource
+ */
+class ComplexTypeHandlersWithNullableWhenLoaded_SampleType extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'submitted_by' => ComplexTypeHandlersWithWhen_SampleType::make($this->whenLoaded('submittedBy')),
+            'submitted_by_new' => new ComplexTypeHandlersWithWhen_SampleType($this->whenLoaded('submittedBy')),
+        ];
+    }
+}
+
+/**
+ * @property ComplexTypeHandlersWithSubmitterModel $resource
+ */
+class ComplexTypeHandlersWithNullableHasOneWhenLoaded_SampleType extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'latest_cv' => ComplexTypeHandlersWithWhen_SampleType::make($this->whenLoaded('latestCv')),
+            'latest_cv_new' => new ComplexTypeHandlersWithWhen_SampleType($this->whenLoaded('latestCv')),
+            'latest_cv_of_many' => ComplexTypeHandlersWithWhen_SampleType::make($this->whenLoaded('latestCvOfMany')),
+            'latest_cv_of_many_new' => new ComplexTypeHandlersWithWhen_SampleType($this->whenLoaded('latestCvOfMany')),
+        ];
+    }
+}
+
+class ComplexTypeHandlersWithNullableRelationModel extends \Illuminate\Database\Eloquent\Model
+{
+    protected $table = 'relation_nullability_models';
+
+    public function submittedBy()
+    {
+        return $this->belongsTo(ComplexTypeHandlersWithSubmitterModel::class, 'nullable_owner_id');
+    }
+}
+
+class ComplexTypeHandlersWithSubmitterModel extends \Illuminate\Database\Eloquent\Model
+{
+    protected $table = 'relation_nullability_owners';
+
+    public function latestCv()
+    {
+        return $this->hasOne(ComplexTypeHandlersWithNullableRelationModel::class, 'required_owner_id');
+    }
+
+    public function latestCvOfMany()
+    {
+        return $this->hasOne(ComplexTypeHandlersWithNullableRelationModel::class, 'required_owner_id')->latestOfMany();
     }
 }
 
@@ -818,4 +1352,114 @@ enum InvalidEnumValues: string
     case PLUS = '+';
     case MINUS = '-';
     case ONE = '1';
+}
+
+class NullableConcatenatedName_Resource extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'name' => $this->getName($this->resource),
+        ];
+    }
+
+    private function getName($model)
+    {
+        if ($model instanceof NullableConcatenatedName_Named) {
+            return $model->name;
+        }
+
+        if ($model instanceof NullableConcatenatedName_Pair) {
+            return $model->left->name.' / '.$model->right->name;
+        }
+
+        return null;
+    }
+}
+
+class NullableConcatenatedName_Named
+{
+    public string $name;
+}
+
+class NullableConcatenatedName_Pair
+{
+    public NullableConcatenatedName_Named $left;
+
+    public NullableConcatenatedName_Named $right;
+}
+
+it('documents a mapped relation collection after a method call on it', function () {
+    $transformer = new TypeTransformer($infer = app(Infer::class), $this->context, [JsonResourceTypeToSchema::class]);
+
+    $transformer->transform(new ObjectType(MappedRelationAfterCall_Resource::class));
+
+    expect($this->context->openApi->components->getSchema(MappedRelationAfterCall_Resource::class)->toArray()['properties']['children'])->toBe([
+        'type' => 'array',
+        'items' => [
+            'type' => 'object',
+            'properties' => [
+                'id' => ['type' => 'integer'],
+            ],
+            'required' => ['id'],
+        ],
+    ]);
+});
+
+class MappedRelationAfterCall_Resource extends JsonResource
+{
+    public function toArray($request)
+    {
+        return [
+            'children' => $this->children($this->resource),
+        ];
+    }
+
+    private function children(SamplePostModel $post): array
+    {
+        $children = $post->children;
+        $children->count();
+
+        return $children->map(fn (SamplePostModel $child): array => ['id' => $child->id])->all();
+    }
+}
+
+it('documents unpacked mapped attribute-scoped queries as an array of objects', function () {
+    $transformer = app(TypeTransformer::class, ['context' => $this->context]);
+    $type = getStatementType('(new '.UnpackedCollections_TypeToSchemaTransformerTest::class.')->scopedRewards()');
+
+    expect($transformer->transform($type)->toArray())->toBe([
+        'type' => 'array',
+        'items' => [
+            'type' => 'object',
+            'properties' => ['id' => ['type' => 'integer']],
+            'required' => ['id'],
+        ],
+    ]);
+})->skip(fn () => ! class_exists(Scope::class));
+
+class UnpackedCollections_TypeToSchemaTransformerTest
+{
+    public function scopedRewards(): array
+    {
+        $first = UnpackedScopedModel_TypeToSchemaTransformerTest::query()
+            ->available()
+            ->get()
+            ->map(fn (UnpackedScopedModel_TypeToSchemaTransformerTest $post): array => ['id' => $post->id]);
+        $second = UnpackedScopedModel_TypeToSchemaTransformerTest::query()
+            ->available()
+            ->get()
+            ->map(fn (UnpackedScopedModel_TypeToSchemaTransformerTest $post): array => ['id' => $post->id]);
+
+        return [...$first->values()->all(), ...$second->values()->all()];
+    }
+}
+
+class UnpackedScopedModel_TypeToSchemaTransformerTest extends SamplePostModel
+{
+    #[Scope]
+    protected function available(Builder $query): Builder
+    {
+        return $query->where('approved', true);
+    }
 }

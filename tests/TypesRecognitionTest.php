@@ -7,8 +7,6 @@ use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\PhpDoc;
 
-use function Spatie\Snapshots\assertMatchesSnapshot;
-
 // @todo move all tests into PhpDoc/PhpDocTypeHelperTest
 
 function getTypeFromDoc(string $phpDoc)
