@@ -69,14 +69,14 @@ class LaravelDataPaginatedInferExtension implements MethodReturnTypeExtension, S
         $callee = $event->getCallee();
 
         // Handle UserData::paginated($paginator)
-        if ($event->name === 'paginated' && is_a($callee, Data::class, true)) {
+        if ($event->name === 'paginated' && is_string($callee) && is_a($callee, Data::class, true)) {
             $dataClassType = new GenericClassStringType(new ObjectType($callee));
 
             return new Generic(DataPaginatedResponse::class, [$dataClassType]);
         }
 
         // Handle UserData::list($items)
-        if ($event->name === 'list' && is_a($callee, Data::class, true)) {
+        if ($event->name === 'list' && is_string($callee) && is_a($callee, Data::class, true)) {
             $dataClassType = new GenericClassStringType(new ObjectType($callee));
 
             return new Generic(DataListResponse::class, [$dataClassType]);

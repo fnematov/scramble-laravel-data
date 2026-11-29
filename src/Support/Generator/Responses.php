@@ -97,7 +97,10 @@ class Responses implements JsonSerializable, OpenApiSerializable
             return reset($unique)['item'];
         }
 
+        /** @var array<string, mixed> $merged */
         $merged = [];
+        /** @var array<array-key, array<array-key, mixed>> $content */
+        $content = [];
         $descriptions = [];
         $schemas = [];
         $references = [];
@@ -114,24 +117,29 @@ class Responses implements JsonSerializable, OpenApiSerializable
             }
 
             foreach (is_array($response['content'] ?? null) ? $response['content'] : [] as $mediaType => $media) {
-                $merged['content'][$mediaType] ??= $media;
+                $media = is_array($media) ? $media : [];
+                $content[$mediaType] ??= $media;
 
-                if (is_array($media) && array_key_exists('schema', $media)) {
+                if (array_key_exists('schema', $media)) {
                     $schemas[$mediaType][(string) json_encode($media['schema'])] = $media['schema'];
                 }
             }
 
             foreach (['headers', 'links'] as $key) {
                 if (is_array($response[$key] ?? null)) {
-                    $merged[$key] = ($merged[$key] ?? []) + $response[$key];
+                    $merged[$key] = (is_array($merged[$key] ?? null) ? $merged[$key] : []) + $response[$key];
                 }
             }
         }
 
         foreach ($schemas as $mediaType => $alternatives) {
-            $merged['content'][$mediaType]['schema'] = count($alternatives) === 1
+            $content[$mediaType]['schema'] = count($alternatives) === 1
                 ? reset($alternatives)
                 : ['oneOf' => array_values($alternatives)];
+        }
+
+        if ($content) {
+            $merged = ['content' => $content, ...$merged];
         }
 
         // The merged response is inline; naming its components keeps them in the document.

@@ -548,7 +548,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             return $items ? (new OpenApiArrayType)->setItems($items) : null;
         }
 
-        if ($node instanceof GenericTypeNode && self::isListName($node->type->name)) {
+        if ($node instanceof GenericTypeNode && $node->type instanceof IdentifierTypeNode && self::isListName($node->type->name)) {
             $generics = $node->genericTypes;
             $items = self::docTypeToSchema($generics[count($generics) - 1], $property, $transformer, $components, $input);
             $key = count($generics) > 1 ? $generics[0] : null;
@@ -768,8 +768,10 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             fn (\ReflectionType $t) => ! ($t instanceof ReflectionNamedType && self::isMarkerType($t->getName()))
         );
 
-        if (count($nonNullTypes) === 1) {
-            $resolved = self::resolveNamedType(reset($nonNullTypes), $property, $transformer, $components, $input);
+        $single = count($nonNullTypes) === 1 ? reset($nonNullTypes) : null;
+
+        if ($single instanceof ReflectionNamedType) {
+            $resolved = self::resolveNamedType($single, $property, $transformer, $components, $input);
 
             if ($isNullable) {
                 $resolved->nullable(true);
@@ -1009,6 +1011,8 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
     /**
      * Apply a single validation rule keyword to the OpenAPI type.
+     *
+     * @param  array<int, mixed>  $params
      */
     private static function applyValidationRule(OpenApiType $type, string $keyword, array $params): OpenApiType
     {
@@ -1038,6 +1042,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return (new AnyOf)->setItems($type->nullable ? [...$versions, new OpenApiNullType] : $versions);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyDateFormat(OpenApiType $type, array $params): OpenApiType
     {
         if (! $type instanceof OpenApiStringType || empty($params)) {
@@ -1053,6 +1060,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         };
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyMinConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (empty($params) || ! is_numeric($params[0])) {
@@ -1066,6 +1076,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return $type;
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyMaxConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (empty($params) || ! is_numeric($params[0])) {
@@ -1079,6 +1092,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return $type;
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applySizeConstraint(OpenApiType $type, array $params): OpenApiType
     {
         $type = self::applyMinConstraint($type, $params);
@@ -1086,6 +1102,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return self::applyMaxConstraint($type, $params);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyBetweenConstraint(OpenApiType $type, array $params): OpenApiType
     {
         if (count($params) < 2) {
@@ -1097,13 +1116,16 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         return self::applyMaxConstraint($type, [$params[1]]);
     }
 
+    /**
+     * @param  array<int, mixed>  $params
+     */
     private static function applyRegexPattern(OpenApiType $type, array $params): OpenApiType
     {
-        if (empty($params) || ! $type instanceof OpenApiStringType) {
+        $pattern = $params[0] ?? null;
+
+        if (! is_string($pattern) || ! $type instanceof OpenApiStringType) {
             return $type;
         }
-
-        $pattern = $params[0];
 
         // Strip PHP regex delimiters (e.g., /^[a-z]+$/i → ^[a-z]+$)
         if (preg_match('#^(.)(.+)\1[a-zA-Z]*$#s', $pattern, $matches)) {

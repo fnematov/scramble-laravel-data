@@ -15,7 +15,6 @@ use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtensio
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\ParametersExtractionResult;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use ReflectionNamedType;
-use ReflectionParameter;
 use Spatie\LaravelData\Data;
 
 class LaravelDataParameterExtractor implements ParameterExtractor
@@ -56,6 +55,10 @@ class LaravelDataParameterExtractor implements ParameterExtractor
         $parameters = [];
 
         foreach ($schema->properties as $name => $property) {
+            if (! $property instanceof Type) {
+                continue;
+            }
+
             $parameter = Parameter::make($name, $in)
                 ->setSchema(Schema::fromType($property));
 
@@ -103,23 +106,14 @@ class LaravelDataParameterExtractor implements ParameterExtractor
             return null;
         }
 
-        /** @var ReflectionParameter|null $dataParam */
-        $dataParam = collect($reflectionAction->getParameters())->first(function (ReflectionParameter $param) {
+        foreach ($reflectionAction->getParameters() as $param) {
             $type = $param->getType();
 
-            if (! $type instanceof ReflectionNamedType) {
-                return false;
+            if ($type instanceof ReflectionNamedType && class_exists($type->getName()) && is_subclass_of($type->getName(), Data::class)) {
+                return $type->getName();
             }
-
-            $className = $type->getName();
-
-            return class_exists($className) && is_subclass_of($className, Data::class);
-        });
-
-        if (! $dataParam) {
-            return null;
         }
 
-        return $dataParam->getType()->getName();
+        return null;
     }
 }
