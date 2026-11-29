@@ -271,6 +271,12 @@ return [
          * ],
          */
         'list_envelopes' => [],
+
+        /*
+         * A \Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver class deciding a Data response's status
+         * when #[ResponseStatus] and laravel-data's own rule (POST → 201) do not.
+         */
+        'status_resolver' => null,
     ],
 
     'middleware' => [

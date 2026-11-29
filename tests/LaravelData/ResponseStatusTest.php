@@ -1,5 +1,8 @@
 <?php
 
+use Fnematov\ScrambleLaravelData\Attributes\ResponseStatus;
+use Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver;
+use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Spatie\LaravelData\Data;
@@ -54,5 +57,54 @@ class ResponseStatusTest_Controller
     public function custom(): ResponseStatusTest_CustomStatusData
     {
         return ResponseStatusTest_CustomStatusData::from([]);
+    }
+
+    public function accepted(): ResponseStatusTest_AcceptedData
+    {
+        return ResponseStatusTest_AcceptedData::from([]);
+    }
+
+    #[ResponseStatus(202)]
+    public function queued(): ResponseStatusTest_TicketData
+    {
+        return ResponseStatusTest_TicketData::from([]);
+    }
+}
+
+it('documents the status a Data class declares with #[ResponseStatus]', function () {
+    $responses = generateForRoute(fn () => RouteFacade::post('api/status/accepted', [ResponseStatusTest_Controller::class, 'accepted']))['paths']['/status/accepted']['post']['responses'];
+
+    expect($responses)->toHaveKey('202')->and($responses)->not->toHaveKeys(['200', '201']);
+});
+
+it('lets #[ResponseStatus] on the controller method set the status', function () {
+    $responses = generateForRoute(fn () => RouteFacade::post('api/status/queued', [ResponseStatusTest_Controller::class, 'queued']))['paths']['/status/queued']['post']['responses'];
+
+    expect($responses)->toHaveKey('202')->and($responses)->not->toHaveKeys(['200', '201']);
+});
+
+it('asks the configured status resolver with the status found so far', function () {
+    config()->set('scramble.laravel_data.status_resolver', ResponseStatusTest_Resolver::class);
+
+    $resolved = generateForRoute(fn () => RouteFacade::put('api/status/resolved', [ResponseStatusTest_Controller::class, 'store']))['paths']['/status/resolved']['put']['responses'];
+    $kept = generateForRoute(fn () => RouteFacade::post('api/status/kept', [ResponseStatusTest_Controller::class, 'store']))['paths']['/status/kept']['post']['responses'];
+
+    expect($resolved)->toHaveKey('202')->and($resolved)->not->toHaveKey('200')
+        ->and($kept)->toHaveKey('201');
+});
+
+#[ResponseStatus(202)]
+class ResponseStatusTest_AcceptedData extends Data
+{
+    public function __construct(
+        public string $code,
+    ) {}
+}
+
+class ResponseStatusTest_Resolver implements ResponseStatusResolver
+{
+    public function resolve(string $dataClass, RouteInfo $routeInfo, int $status): ?int
+    {
+        return strtolower($routeInfo->method) === 'put' && $status === 200 ? 202 : null;
     }
 }

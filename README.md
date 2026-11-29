@@ -107,6 +107,21 @@ A `Data` returned from a `POST` route is documented as `201 Created`, as laravel
 overrides `calculateResponseStatus()`. A top-level response is wrapped under the class's `defaultWrap()` key, or
 `config('data.wrap')`; nested `Data` is never wrapped.
 
+Another status is declared with `#[ResponseStatus(202)]` on the `Data` class (every route returning it) or on the
+controller method (that route; the method wins). When the status depends on your own runtime rule, register a
+`ResponseStatusResolver` in `scramble.laravel_data.status_resolver`: it gets the class, the route and the status
+found so far, and returns another one or `null` to keep it.
+
+```php
+class QueuedStatuses implements \Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver
+{
+    public function resolve(string $dataClass, RouteInfo $routeInfo, int $status): ?int
+    {
+        return method_exists($dataClass, 'responseStatus') ? $dataClass::responseStatus() : null;
+    }
+}
+```
+
 A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
 `include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
 `allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
