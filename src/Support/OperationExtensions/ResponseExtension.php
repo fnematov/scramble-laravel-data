@@ -4,7 +4,9 @@ namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
 use Fnematov\ScrambleLaravelData\Attributes\IgnoreResponse;
 use Fnematov\ScrambleLaravelData\Attributes\Response as ResponseAttribute;
+use Fnematov\ScrambleLaravelData\Attributes\ResponseStatus;
 use Fnematov\ScrambleLaravelData\Attributes\WithRelations;
+use Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver;
 use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
@@ -147,11 +149,37 @@ class ResponseExtension extends OperationExtension
     {
         $dataClass = $response instanceof Response ? $response->getAttribute('laravelDataClass') : null;
 
-        if (is_string($dataClass) && $response->code === 200) {
-            $response->code = LaravelDataTypeToSchema::responseStatus($dataClass, $routeInfo->method);
+        if (is_string($dataClass) && class_exists($dataClass) && $response->code === 200) {
+            $status = $this->declaredStatus($dataClass, $routeInfo)
+                ?? LaravelDataTypeToSchema::responseStatus($dataClass, $routeInfo->method);
+
+            $response->code = $this->statusResolver()?->resolve($dataClass, $routeInfo, $status) ?? $status;
         }
 
         return $response;
+    }
+
+    /**
+     * @param  class-string  $dataClass
+     */
+    private function declaredStatus(string $dataClass, RouteInfo $routeInfo): ?int
+    {
+        $attribute = $routeInfo->reflectionAction()?->getAttributes(ResponseStatus::class)[0]
+            ?? (new \ReflectionClass($dataClass))->getAttributes(ResponseStatus::class)[0]
+            ?? null;
+
+        return $attribute?->newInstance()->status;
+    }
+
+    private function statusResolver(): ?ResponseStatusResolver
+    {
+        $class = $this->config->get('laravel_data.status_resolver', config('scramble.laravel_data.status_resolver'));
+
+        if (! is_string($class) || ! is_a($class, ResponseStatusResolver::class, true)) {
+            return null;
+        }
+
+        return app($class);
     }
 
     private function applyResponseTypeModifyingAttributes(Type $returnType, RouteInfo $routeInfo): Type

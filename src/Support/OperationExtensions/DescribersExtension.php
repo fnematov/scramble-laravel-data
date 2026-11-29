@@ -11,6 +11,7 @@ use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
 use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Routing\Router;
 use ReflectionNamedType;
 
@@ -34,6 +35,9 @@ class DescribersExtension extends OperationExtension
         if ($describers === []) {
             return;
         }
+
+        // The HTTP kernel hands the router its middleware aliases and groups when it is built.
+        app(HttpKernel::class);
 
         $router = app(Router::class);
         $aliases = $router->getMiddleware();
