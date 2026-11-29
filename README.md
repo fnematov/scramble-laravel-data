@@ -86,7 +86,9 @@ back to the property types and a warning diagnostic names the class. Only one sc
 `Data` class. A `Data` that rebuilds its input in `prepareForPipeline()` reads request fields that are not its
 properties, so its request schema is left untyped with a warning — document that body explicitly; its response
 schema is typed as usual. A route taking a request `Data` documents the `422` laravel-data answers when
-validation fails, as a `FormRequest` route does.
+validation fails, as a `FormRequest` route does. A property filled from the route
+(`#[FromRouteParameter]`, `#[FromRouteParameterProperty]`) is no request field and is left out of the request
+schema; with `replaceWhenPresentInPayload: false` the body may still send it, so it is kept but optional.
 
 An action that reads its input from the request instead of taking it as an argument declares it:
 

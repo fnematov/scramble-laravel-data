@@ -56,6 +56,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionProperty;
 use ReflectionUnionType;
+use Spatie\LaravelData\Attributes\FromRouteParameter;
 use Spatie\LaravelData\Attributes\Validation\StringValidationAttribute;
 use Spatie\LaravelData\Attributes\Validation\ValidationAttribute;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -205,6 +206,12 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 }
 
                 $property = new ReflectionProperty($className, $dataProperty->name);
+                $fromRoute = $input ? self::routeParameterSource($property) : null;
+
+                // A value laravel-data always takes from the route is no request field.
+                if ($fromRoute?->replaceWhenPresentInPayload && $fromRoute->replaceWhenPresentInBody) {
+                    continue;
+                }
 
                 $propertyName = self::mappedName($dataProperty, $input);
                 $propertyType = $property->getType();
@@ -236,7 +243,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
 
                 $schema->addProperty($propertyName, $openApiType);
 
-                if ($isRequired) {
+                if ($isRequired && ! $fromRoute) {
                     $required[] = $propertyName;
                 }
             }
@@ -257,6 +264,13 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
         } finally {
             unset(self::$buildingClasses[$className]);
         }
+    }
+
+    private static function routeParameterSource(ReflectionProperty $property): ?FromRouteParameter
+    {
+        $attribute = $property->getAttributes(FromRouteParameter::class, \ReflectionAttribute::IS_INSTANCEOF)[0] ?? null;
+
+        return $attribute?->newInstance();
     }
 
     /**
