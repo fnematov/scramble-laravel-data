@@ -38,6 +38,7 @@ class RelationsDocumentTransformer implements DocumentTransformer
         $this->index = $this->index($operations);
         $inference = config('scramble.relations.infer', true) ? new RelationsInference($pairs, $document->components) : null;
         $paths = new RelationPaths($document->components);
+        $anchor = $context->config->get('renderer') === 'fabric' ? RelationsMarkdown::FABRIC_ANCHOR : RelationsMarkdown::ELEMENTS_ANCHOR;
 
         /** @var array<string, array<string, list<array<string, mixed>>>> $sections */
         $sections = [];
@@ -117,9 +118,36 @@ class RelationsDocumentTransformer implements DocumentTransformer
 
             $operation->setExtensionProperty('relations', $ordered);
             $this->addLinks($operation, $ordered['next'] ?? []);
+            $this->markSources($operation, $ordered['input_from'] ?? [], $paths);
 
             if (config('scramble.relations.markdown', true)) {
-                $operation->description(trim($operation->description."\n\n".RelationsMarkdown::render($ordered)));
+                $operation->description(trim($operation->description."\n\n".RelationsMarkdown::render($ordered, $anchor)));
+            }
+        }
+    }
+
+    /**
+     * `x-source` on the parameter or request body field each `input_from` names: the operations (and response
+     * paths) its value comes from. A field in a shared component lists the sources of every operation using it.
+     *
+     * @param  list<array<string, mixed>>  $inputs
+     */
+    private function markSources(Operation $operation, array $inputs, RelationPaths $paths): void
+    {
+        foreach ($inputs as $input) {
+            if (! is_string($input['field'] ?? null) || ! is_string($input['operationId'] ?? null)) {
+                continue;
+            }
+
+            $source = array_filter(['operationId' => $input['operationId'], 'path' => $input['path'] ?? null], fn ($value) => $value !== null);
+
+            foreach ($paths->requestTargets($operation, $input['field']) as $target) {
+                $sources = $target->hasExtensionProperty('source') ? $target->getExtensionProperty('source') : [];
+                $sources = is_array($sources) ? $sources : [];
+
+                if (! in_array($source, $sources, true)) {
+                    $target->setExtensionProperty('source', [...$sources, $source]);
+                }
             }
         }
     }

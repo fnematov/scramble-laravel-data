@@ -83,6 +83,82 @@ class RelationPaths
         return $verdict;
     }
 
+    /**
+     * What carries a request field: the parameter of that name, and the schema of the field in each request body
+     * media type (a reference into a component is followed; a field that is itself a reference is left out).
+     *
+     * @return list<Parameter|Type>
+     */
+    public function requestTargets(Operation $operation, string $field): array
+    {
+        $targets = [];
+
+        foreach ($operation->parameters as $parameter) {
+            $parameter = $this->resolve($parameter);
+
+            if ($parameter instanceof Parameter && $parameter->name === $field) {
+                $targets[] = $parameter;
+            }
+        }
+
+        $body = $this->resolve($operation->requestBodyObject);
+
+        if (! $body instanceof RequestBodyObject) {
+            return $targets;
+        }
+
+        foreach (array_keys($body->content) as $mediaType) {
+            $node = $this->locate($this->mediaSchema($body->getContent($mediaType)), $field === '' ? [] : explode('.', $field));
+
+            if ($node !== null && ! in_array($node, $targets, true)) {
+                $targets[] = $node;
+            }
+        }
+
+        return $targets;
+    }
+
+    /**
+     * @param  list<string>  $segments
+     */
+    private function locate(mixed $node, array $segments): ?Type
+    {
+        if ($segments === []) {
+            return $node instanceof Type && ! $node instanceof Reference ? $node : null;
+        }
+
+        $type = $this->type($node);
+        $segment = array_shift($segments);
+        $items = 0;
+
+        while (str_ends_with($segment, '[]')) {
+            $segment = substr($segment, 0, -2);
+            $items++;
+        }
+
+        if (! $type instanceof ObjectType || ! array_key_exists($segment, $type->properties)) {
+            return null;
+        }
+
+        $node = $type->properties[$segment];
+
+        for ($i = 0; $i < $items; $i++) {
+            $array = $this->type($node);
+
+            if (! $array instanceof ArrayType) {
+                return null;
+            }
+
+            $node = $array->items;
+        }
+
+        if ($segments === []) {
+            return $node instanceof Type && ! $node instanceof Reference ? $node : null;
+        }
+
+        return $this->locate($node, $segments);
+    }
+
     private function mediaSchema(mixed $media): mixed
     {
         $media = $this->resolve($media);

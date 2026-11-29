@@ -9,6 +9,8 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType;
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use PhpParser\Node;
@@ -26,6 +28,13 @@ use Throwable;
 class QueryBuilderParametersExtension extends OperationExtension
 {
     private const QUERY_BUILDER_CLASS = 'Spatie\QueryBuilder\QueryBuilder';
+
+    private const INVALID_QUERY_EXCEPTIONS = [
+        'allowedFilters' => 'Spatie\QueryBuilder\Exceptions\InvalidFilterQuery',
+        'allowedSorts' => 'Spatie\QueryBuilder\Exceptions\InvalidSortQuery',
+        'allowedIncludes' => 'Spatie\QueryBuilder\Exceptions\InvalidIncludeQuery',
+        'allowedFields' => 'Spatie\QueryBuilder\Exceptions\InvalidFieldQuery',
+    ];
 
     public function handle(Operation $operation, RouteInfo $routeInfo): void
     {
@@ -71,6 +80,29 @@ class QueryBuilderParametersExtension extends OperationExtension
             $parameters,
             fn (Parameter $parameter) => ! in_array($parameter->name, $existing, true),
         )));
+
+        $this->addInvalidQueryResponses($operation, array_keys(array_filter($allowed)));
+    }
+
+    /**
+     * Query Builder rejects a filter, sort, include or field the action does not allow with a 400; the response is
+     * the one Scramble (or `scramble.errors`) documents for its exception.
+     *
+     * @param  list<string>  $allowedMethods
+     */
+    private function addInvalidQueryResponses(Operation $operation, array $allowedMethods): void
+    {
+        foreach ($allowedMethods as $method) {
+            $exception = self::INVALID_QUERY_EXCEPTIONS[$method] ?? null;
+
+            if ($exception === null) {
+                continue;
+            }
+
+            if ($response = $this->openApiTransformer->toResponse(new Generic($exception, [new LiteralIntegerType(400)]))) {
+                $operation->addResponseOnce($response);
+            }
+        }
     }
 
     /**

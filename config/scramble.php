@@ -278,6 +278,12 @@ return [
         'unresolved_types' => 'allow',
 
         /*
+         * Give every response Data component an `examples` value built from its properties: a property's
+         * `@example`, its default, the first enum case, the format (`date-time`, `email`, …) or a placeholder.
+         */
+        'examples' => true,
+
+        /*
          * Your own list response classes, documented from a static factory that names the item class:
          *
          * \App\Http\ListResponse::class => [

@@ -7,6 +7,7 @@ use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 require_once __DIR__.'/ProNudge/stubs/QueryBuilder.php';
+require_once __DIR__.'/ProNudge/stubs/QueryBuilderExceptions.php';
 
 function queryBuilderParametersTestParameters(): array
 {
@@ -47,6 +48,19 @@ it('documents the allowed includes and fields', function () {
         ->and($parameters['fields[user]']['schema'])->toBe(['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['name']]]);
 });
 
+it('documents the 400 Query Builder answers for a filter, sort, include or field it does not allow', function () {
+    $responses = generateForRoute(fn () => RouteFacade::get('api/posts', [QueryBuilderParametersTest_Controller::class, 'index']))['paths']['/posts']['get']['responses'];
+
+    expect($responses)->toHaveKey(400)
+        ->and($responses[400]['content']['application/json']['schema']['properties'])->toHaveKey('message');
+});
+
+it('documents no 400 for a Query Builder that allows nothing', function () {
+    $responses = generateForRoute(fn () => RouteFacade::get('api/posts', [QueryBuilderParametersTest_Controller::class, 'plain']))['paths']['/posts']['get']['responses'];
+
+    expect($responses)->not->toHaveKey(400);
+});
+
 class QueryBuilderParametersTest_Controller
 {
     public function index()
@@ -57,5 +71,10 @@ class QueryBuilderParametersTest_Controller
             ->allowedIncludes('user', 'comments')
             ->allowedFields(['id', 'title', 'user.name'])
             ->get();
+    }
+
+    public function plain()
+    {
+        return QueryBuilder::for(SamplePostModel::class)->get();
     }
 }

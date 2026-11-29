@@ -116,8 +116,13 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 | `#[DateFormat('Y-m-d')]` | `format: date` |
 | `#[DateFormat('Y-m-d H:i:s')]` | `format: date-time` |
 | `#[Min]`, `#[Max]`, `#[Size]`, `#[Between]` | `minLength`/`maxLength`, `minimum`/`maximum` or `minItems`/`maxItems`, picked from the property type |
-| `#[Regex]` | `pattern`, with the PHP delimiters stripped |
+| `#[Regex]` | `pattern`, with the PHP delimiters stripped (see below) |
 | `#[Nullable]` | nullable type |
+
+A PHP regex — from `#[Regex]` or a `regex:` rule, any delimiter — becomes an ECMA-262 `pattern`. What it cannot
+carry is reported as a warning naming the field: a modifier other than `u` (`/i`, `/x`, `/m`, …) is dropped
+from the pattern, and a pattern using a PCRE-only construct (lookbehind, an atomic group, a conditional, an
+inline modifier such as `(?i)`, a backtracking verb) is left out.
 
 ### Responses
 
@@ -143,8 +148,11 @@ class QueuedStatuses implements \Fnematov\ScrambleLaravelData\Contracts\Response
 A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
 `include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
 `allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
-returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
-cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
+returns `null` or `'*'`). A lazy property is documented as always sent (required) when it is listed in
+`includeProperties()`, or when every `new self(...)` / `new static(...)` in the Data's own factories passes it
+`Lazy::…()->defaultIncluded()` (or a plain value); `Lazy::when()`, a lazy without `defaultIncluded()`, or a
+`defaultIncluded($condition)` leaves it optional. A Data built only outside its own class is read from
+`includeProperties()` alone.
 
 OpenAPI keys an operation's responses by status, so two responses with one status (two errors that both answer
 `409`, say) are merged into one instead of the last silently replacing the first: the descriptions joined with
@@ -267,6 +275,11 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   constructor's `@param` description) describes the property, `@example` lines become `examples` (JSON
   when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
   phpdoc reads them
+- **Examples** — every response `Data` component gets an `examples` value built from its properties: the
+  property's `@example`, else its default, the first enum case, a nested component's own example, a sample
+  for the format (`date-time`, `email`, `uuid`, …) or a placeholder of the type; a key that cannot be sampled
+  truthfully (a `pattern`, a binary string, `mixed`, a self-reference) is left out. Set
+  `scramble.laravel_data.examples` to `false` to turn it off
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type — a list whose element type is written nowhere included — stops the export with its class and
   name instead of being documented untyped
@@ -284,6 +297,10 @@ read from the action's source — the package itself is not required:
 
 Names given as string literals, arrays of them or `AllowedFilter::exact('id')`-style factories are read;
 anything computed is skipped. Renamed parameters in `config('query-builder.parameters')` are followed.
+
+Query Builder rejects a filter, sort, include or field the action does not allow with `400 Bad Request`
+(`InvalidFilterQuery` and its siblings), so such a route documents that `400` — the response Scramble, or your
+`scramble.errors` classifier, gives the exception.
 
 ### Fabric viewer, self-hosted
 
@@ -358,9 +375,19 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
 
 - `x-relations` on the operation — `input_from`, `used_by` (computed as the reverse of every `input_from`),
   `next` and `before`;
+- `x-source` on the parameter or request body field an `input_from` names — a list of
+  `{operationId, path}`; a field of a shared component lists the sources of every operation that uses it;
 - an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
-  `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
+  anchor — `#/operations/<operationId>` for Stoplight Elements, `#operations/<operationId>` when
+  `scramble.renderer` is `fabric` (the Fabric relations panel uses the same) — for viewers that render neither
+  (`scramble.relations.markdown`).
+
+`php artisan scramble:export --arazzo=api.arazzo.json` also writes the declared flows as an
+[Arazzo 1.0](https://spec.openapis.org/arazzo/latest.html) document over the exported OpenAPI file: every
+chain of declared `#[Next]` relations from an operation no declared `next` leads to is a workflow, one step per
+operation, a `next` parameter taken from a runtime expression (`$response.body#/data/id`) being an output of the
+step before and the value of the next step's parameter. Inferred flows are left out.
 
 Without any declaration the export also **infers** relations, marked `inferred: true` and never overriding a
 declared one (`scramble.relations.infer`, on by default):
