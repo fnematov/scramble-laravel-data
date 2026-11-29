@@ -29,6 +29,7 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Types\StringType as OpenApiSt
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type as OpenApiType;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\UnknownType as OpenApiUnknownType;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\LaravelData\LazyDefaults;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\MorphMap;
 use Fnematov\ScrambleLaravelData\Support\LaravelData\PropertyDocs;
 use Fnematov\ScrambleLaravelData\Support\RuleTransforming\PhpRegex;
@@ -185,7 +186,7 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             $schema = new OpenApiObjectType;
             $required = [];
             $rules = $input && $transformer ? self::validationRules($className, $transformer) : null;
-            $defaultIncludes = $input ? [] : self::defaultIncludes($className);
+            $defaultIncludes = $input ? [] : [...self::defaultIncludes($className), ...LazyDefaults::alwaysIncluded($className)];
 
             foreach (app(DataConfig::class)->getDataClass($className)->properties as $dataProperty) {
                 // laravel-data never reads a computed property from the request, nor sends a hidden one.

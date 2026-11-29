@@ -146,8 +146,11 @@ class QueuedStatuses implements \Fnematov\ScrambleLaravelData\Contracts\Response
 A response `Data` (or a collection of it) that allows request partials documents them as query parameters:
 `include`, `exclude`, `only` and `except`, each a comma-separated list, present only when
 `allowedRequestIncludes()` & co. allow it, with the allowed names as an `enum` (no `enum` when the method
-returns `null` or `'*'`). A lazy property's `defaultIncluded()` or `Lazy::when()` is decided at runtime and
-cannot be read statically; list a lazy property in `includeProperties()` to document it as always sent.
+returns `null` or `'*'`). A lazy property is documented as always sent (required) when it is listed in
+`includeProperties()`, or when every `new self(...)` / `new static(...)` in the Data's own factories passes it
+`Lazy::…()->defaultIncluded()` (or a plain value); `Lazy::when()`, a lazy without `defaultIncluded()`, or a
+`defaultIncluded($condition)` leaves it optional. A Data built only outside its own class is read from
+`includeProperties()` alone.
 
 OpenAPI keys an operation's responses by status, so two responses with one status (two errors that both answer
 `409`, say) are merged into one instead of the last silently replacing the first: the descriptions joined with
