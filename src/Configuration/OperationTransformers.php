@@ -8,6 +8,7 @@ use Fnematov\ScrambleLaravelData\Support\OperationExtensions\DescribersExtension
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ErrorResponsesExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\GlobalParametersExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\QueryBuilderParametersExtension;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RelationsExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestBodyExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RequestEssentialsExtension;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\ResponseExtension;
@@ -64,6 +65,7 @@ class OperationTransformers
             QueryBuilderParametersExtension::class,
             DescribersExtension::class,
             GlobalParametersExtension::class,
+            RelationsExtension::class,
         ];
 
         return array_values(array_unique([

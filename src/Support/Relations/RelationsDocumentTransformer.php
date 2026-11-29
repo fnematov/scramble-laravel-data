@@ -1,0 +1,200 @@
+<?php
+
+namespace Fnematov\ScrambleLaravelData\Support\Relations;
+
+use Fnematov\ScrambleLaravelData\Attributes\Before;
+use Fnematov\ScrambleLaravelData\Attributes\InputFrom;
+use Fnematov\ScrambleLaravelData\Attributes\Next;
+use Fnematov\ScrambleLaravelData\Attributes\UserInput;
+use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
+use Fnematov\ScrambleLaravelData\Diagnostics\GenericDiagnostic;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\Link;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Response;
+use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RelationsExtension;
+use LogicException;
+
+/**
+ * Turns the relations collected per operation into the document: `x-relations` on each operation
+ * (`input_from`, `used_by` — the reverse of every `input_from` — `next`, `before`), an OpenAPI link on the
+ * first 2xx response for each `next`, and a Markdown section in the description for viewers that render
+ * neither. A relation naming a route that is not documented is reported, or fails the export in strict mode.
+ */
+class RelationsDocumentTransformer implements DocumentTransformer
+{
+    /** @var array<string, Operation> */
+    private array $index = [];
+
+    public function handle(OpenApi $document, OpenApiContext $context): void
+    {
+        $operations = $this->operations($document);
+        $this->index = $this->index($operations);
+
+        /** @var array<string, array<string, list<array<string, mixed>>>> $sections */
+        $sections = [];
+
+        foreach ($operations as $operation) {
+            $relations = $operation->getAttribute(RelationsExtension::ATTRIBUTE);
+
+            if (! is_array($relations) || ! $relations) {
+                continue;
+            }
+
+            $self = $this->label($operation);
+
+            foreach ($relations as $relation) {
+                $section = match (true) {
+                    $relation instanceof UserInput => ['input_from', array_filter(['field' => $relation->field, 'user_input' => true, 'note' => $relation->note], fn ($v) => $v !== null)],
+                    $relation instanceof InputFrom => ['input_from', array_filter([
+                        'field' => $relation->field,
+                        'operationId' => $this->resolve($relation->route, $self, $context),
+                        'path' => $relation->path,
+                        'note' => $relation->note,
+                        'inferred' => $relation->inferred ?: null,
+                    ], fn ($v) => $v !== null)],
+                    $relation instanceof Next => ['next', array_filter([
+                        'operationId' => $this->resolve($relation->route, $self, $context),
+                        'why' => $relation->why,
+                        'parameters' => $relation->parameters ?: null,
+                        'inferred' => $relation->inferred ?: null,
+                    ], fn ($v) => $v !== null)],
+                    $relation instanceof Before => ['before', array_filter([
+                        'operationId' => $this->resolve($relation->route, $self, $context),
+                        'why' => $relation->why,
+                    ], fn ($v) => $v !== null)],
+                    default => null,
+                };
+
+                if ($section !== null && ! in_array($section[1], $sections[$self][$section[0]] ?? [], true)) {
+                    $sections[$self][$section[0]][] = $section[1];
+                }
+            }
+        }
+
+        foreach ($sections as $self => $operationSections) {
+            foreach ($operationSections['input_from'] ?? [] as $input) {
+                $source = $input['operationId'] ?? null;
+
+                if (is_string($source) && isset($this->index[$source])) {
+                    $entry = ['operationId' => $self, 'field' => $input['field'] ?? null];
+
+                    if (! in_array($entry, $sections[$source]['used_by'] ?? [], true)) {
+                        $sections[$source]['used_by'][] = $entry;
+                    }
+                }
+            }
+        }
+
+        foreach ($sections as $self => $operationSections) {
+            $operation = $this->index[$self] ?? null;
+
+            if (! $operation) {
+                continue;
+            }
+
+            $ordered = array_filter([
+                'input_from' => $operationSections['input_from'] ?? [],
+                'used_by' => $operationSections['used_by'] ?? [],
+                'next' => $operationSections['next'] ?? [],
+                'before' => $operationSections['before'] ?? [],
+            ]);
+
+            $operation->setExtensionProperty('relations', $ordered);
+            $this->addLinks($operation, $ordered['next'] ?? []);
+
+            if (config('scramble.relations.markdown', true)) {
+                $operation->description(trim($operation->description."\n\n".RelationsMarkdown::render($ordered)));
+            }
+        }
+    }
+
+    /**
+     * @return list<Operation>
+     */
+    private function operations(OpenApi $document): array
+    {
+        $operations = [];
+
+        foreach ($document->paths as $path) {
+            array_push($operations, ...array_values($path->operations));
+        }
+
+        return $operations;
+    }
+
+    /**
+     * Every name an operation can be referred to by: its operationId, its route name and `METHOD /uri`.
+     *
+     * @param  list<Operation>  $operations
+     * @return array<string, Operation>
+     */
+    private function index(array $operations): array
+    {
+        $index = [];
+
+        foreach ($operations as $operation) {
+            foreach ([$operation->operationId, $operation->getAttribute('routeName'), $operation->getAttribute('routeUri')] as $name) {
+                if (is_string($name) && $name !== '' && ! isset($index[$name])) {
+                    $index[$name] = $operation;
+                }
+            }
+        }
+
+        return $index;
+    }
+
+    private function label(Operation $operation): string
+    {
+        return $operation->operationId ?? strtoupper($operation->method).' '.$operation->path;
+    }
+
+    private function resolve(string $route, string $self, OpenApiContext $context): string
+    {
+        if (isset($this->index[$route])) {
+            return $this->label($this->index[$route]);
+        }
+
+        $message = "{$self}: the relation names '{$route}', which is not a documented route";
+
+        if (config('scramble.relations.strict', false)) {
+            throw new LogicException($message.'.');
+        }
+
+        $context->diagnostics->reportOnce(new GenericDiagnostic(DiagnosticSeverity::Warning, $message.'; it is kept as written.'));
+
+        return $route;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $next
+     */
+    private function addLinks(Operation $operation, array $next): void
+    {
+        $response = collect($operation->responses ?? [])
+            ->first(fn ($response) => $response instanceof Response && (int) $response->code >= 200 && (int) $response->code < 300);
+
+        if (! $response instanceof Response) {
+            return;
+        }
+
+        foreach ($next as $item) {
+            $target = $item['operationId'] ?? null;
+
+            if (! is_string($target) || ! isset($this->index[$target])) {
+                continue;
+            }
+
+            $parameters = $item['parameters'] ?? [];
+            $why = $item['why'] ?? null;
+
+            $response->addLink($target, new Link(
+                operationId: $target,
+                parameters: is_array($parameters) ? $parameters : [],
+                description: is_string($why) ? $why : null,
+            ));
+        }
+    }
+}

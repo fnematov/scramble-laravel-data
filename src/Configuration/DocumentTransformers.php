@@ -3,6 +3,7 @@
 namespace Fnematov\ScrambleLaravelData\Configuration;
 
 use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
+use Fnematov\ScrambleLaravelData\Support\Relations\RelationsDocumentTransformer;
 use Illuminate\Support\Arr;
 
 class DocumentTransformers
@@ -45,7 +46,7 @@ class DocumentTransformers
      */
     public function all(): array
     {
-        $base = $this->transformers;
+        $base = $this->transformers ?: [RelationsDocumentTransformer::class];
 
         return array_values(array_unique([
             ...$this->prepends,

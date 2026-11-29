@@ -288,6 +288,41 @@ The docs views load their files with subresource integrity and can put a nonce o
 Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
 the config cacheable (`php artisan config:cache`), a closure does not.
 
+### Endpoint relations
+
+Each operation can say where its request fields come from, which operations read its response and what a
+client usually calls next:
+
+```php
+use Fnematov\ScrambleLaravelData\Attributes\{Before, InputFrom, Next, Source, UserInput};
+
+#[UserInput('note')]
+#[InputFrom('manager_id', 'staff.index', note: 'From the staff picker.')]
+#[Next('orders.approve', why: 'Send it for approval.', parameters: ['order' => '$response.body#/data/id'])]
+#[Before('companies.index')]
+public function store(OrderData $data): OrderData { /* ... */ }
+
+class OrderData extends Data
+{
+    public function __construct(
+        #[Source('companies.index', 'data[].id')]
+        public int $company_id,
+    ) {}
+}
+```
+
+A relation names its target by route name, operationId or `METHOD /uri`. The export writes them as:
+
+- `x-relations` on the operation — `input_from`, `used_by` (computed as the reverse of every `input_from`),
+  `next` and `before`;
+- an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
+- a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
+  `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
+
+Relations kept outside the controllers come from `RelationProvider` classes listed in
+`scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
+with `scramble.relations.strict`.
+
 ## Extension points
 
 ### Error responses in your own shape
