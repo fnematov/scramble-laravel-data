@@ -92,7 +92,8 @@ Spatie validation attributes are translated into real OpenAPI keywords instead o
 | `#[Email]` | `format: email` |
 | `#[Url]` | `format: uri` |
 | `#[Uuid]` / `#[Ulid]` | `format: uuid` / `format: ulid` |
-| `#[IP]`, `#[IPv4]` | `format: ipv4` |
+| `#[IP]` | `anyOf` of `format: ipv4` and `format: ipv6` |
+| `#[IPv4]` | `format: ipv4` |
 | `#[IPv6]` | `format: ipv6` |
 | `#[DateFormat('Y-m-d')]` | `format: date` |
 | `#[DateFormat('Y-m-d H:i:s')]` | `format: date-time` |
@@ -211,8 +212,35 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   `scramble.laravel_data.text_keyed_maps` to `fail` to refuse them (an empty map serialises as `[]`)
 - **Array shapes** — `array{…}` and `list<array{…}>` from the property's `@var` or the constructor's `@param`,
   with optional keys (`key?:`) left out of `required` and values resolved like any property
+- **Dates** — any `DateTimeInterface` (the interface itself included) is a `string`, `format: date` when the
+  format laravel-data writes (`#[WithTransformer(DateTimeInterfaceTransformer::class, format: …)]`, else
+  `data.date_format`) has no time part, `date-time` otherwise; a request reads `#[WithCast]`'s format instead
+- **`mixed`** — any value (`{}`); **scalar unions** such as `int|string|null` — `anyOf`, collapsed to a type
+  list when every member is a plain type; **`true` / `false`** — a `boolean` with that `const`
+- **Polymorphic `Data`** — an abstract `Data` implementing `PropertyMorphableData` is `oneOf` the classes
+  `morph()` resolves, with a `discriminator` on its `#[PropertyForMorph]` property. The values are the enum
+  cases when that property is a backed enum, otherwise the string literals in `morph()`; each is kept only
+  when calling `morph()` with it returns a subclass (request schemas map to the `…Request` components)
+- **Docblocks** — the class summary describes the schema; a property's summary (else its `@var` or the
+  constructor's `@param` description) describes the property, `@example` lines become `examples` (JSON
+  when they parse as JSON, text otherwise) and `@deprecated` marks it deprecated. One tag per line, as
+  phpdoc reads them
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type stops the export with its class and name instead of being documented untyped
+
+### Spatie Query Builder parameters
+
+A route whose action builds `QueryBuilder::for(...)` (spatie/laravel-query-builder) documents what it allows,
+read from the action's source — the package itself is not required:
+
+- `allowedFilters()` — one `filter[name]` parameter per filter, described by its kind (partial, `exact`,
+  `scope`, …)
+- `allowedSorts()` — `sort`, a comma-separated list whose `enum` holds each field and its `-` descending form
+- `allowedIncludes()` — `include`; `allowedFields()` — one `fields[resource]` per resource, the model's own
+  table for unprefixed fields
+
+Names given as string literals, arrays of them or `AllowedFilter::exact('id')`-style factories are read;
+anything computed is skipped. Renamed parameters in `config('query-builder.parameters')` are followed.
 
 ### Fabric viewer, self-hosted
 
@@ -259,6 +287,54 @@ The docs views load their files with subresource integrity and can put a nonce o
 
 Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
 the config cacheable (`php artisan config:cache`), a closure does not.
+
+### Endpoint relations
+
+Each operation can say where its request fields come from, which operations read its response and what a
+client usually calls next:
+
+```php
+use Fnematov\ScrambleLaravelData\Attributes\{Before, InputFrom, Next, Source, UserInput};
+
+#[UserInput('note')]
+#[InputFrom('manager_id', 'staff.index', note: 'From the staff picker.')]
+#[Next('orders.approve', why: 'Send it for approval.', parameters: ['order' => '$response.body#/data/id'])]
+#[Before('companies.index')]
+public function store(OrderData $data): OrderData { /* ... */ }
+
+class OrderData extends Data
+{
+    public function __construct(
+        #[Source('companies.index', 'data[].id')]
+        public int $company_id,
+    ) {}
+}
+```
+
+A relation names its target by route name, operationId or `METHOD /uri`. The export writes them as:
+
+- `x-relations` on the operation — `input_from`, `used_by` (computed as the reverse of every `input_from`),
+  `next` and `before`;
+- an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
+- a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
+  `#/operations/<operationId>` anchor, for viewers that render neither (`scramble.relations.markdown`).
+
+Without any declaration the export also **infers** relations, marked `inferred: true` and never overriding a
+declared one (`scramble.relations.infer`, on by default):
+
+- a request field's source — the table of its `exists` rule, a route parameter (`{company}`, with the bound
+  model's route key), or an `*_id` / `*_ids` name — is the list operation of that resource
+  (`GET …/companies`), at `data[].id` or `[].id` depending on its response;
+- creating (`POST …/companies`), updating (`PUT|PATCH …/companies/{company}`) or listing a resource leads
+  to its show operation, linked through the created id, the path parameter or the first listed id.
+
+The Fabric viewer also shows a **Relations** panel (bottom right) listing each operation's relations with
+links to them; it appears only when the document has relations and carries the CSP nonce. Elements shows the
+Markdown section.
+
+Relations kept outside the controllers come from `RelationProvider` classes listed in
+`scramble.relations.providers`. A relation naming an undocumented route is a warning, or fails the export
+with `scramble.relations.strict`.
 
 ## Extension points
 

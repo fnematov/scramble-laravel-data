@@ -35,6 +35,7 @@
         openApiDocument: specificationString,
     });
 </script>
+@include('scramble::relations-panel', ['spec' => $spec, 'nonce' => $nonce])
 @endif
 </body>
 </html>

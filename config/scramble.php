@@ -304,4 +304,24 @@ return [
      */
     // 'security_strategy' => \Fnematov\ScrambleLaravelData\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
     'security_strategy' => null,
+
+    /*
+     * Endpoint relations: where a request field comes from (`input_from`), which operations read a response
+     * (`used_by`) and the usual flow (`next`, `before`), written as `x-relations`, OpenAPI links and a
+     * Markdown section. Declare them with #[InputFrom], #[UserInput], #[Next], #[Before] on the action or
+     * #[Source] on a Data property, or list RelationProvider classes here.
+     */
+    'relations' => [
+        'providers' => [],
+
+        // Fail the export when a relation names a route that is not documented, instead of warning.
+        'strict' => false,
+
+        // Append the relations to the operation description as Markdown.
+        'markdown' => true,
+
+        // Infer relations from the document: `*_id` fields, `exists` rules and route parameters point at
+        // the list of their resource; create, update and list lead to the show operation.
+        'infer' => true,
+    ],
 ];

@@ -68,6 +68,63 @@ class PropertyDocs
         return $keyType !== null && str_contains(strtolower($keyType), 'string');
     }
 
+    /**
+     * What the property's docblock says about it: its summary (else the `@var` or constructor `@param`
+     * description), its `@example` values (JSON when they parse as JSON, text otherwise) and `@deprecated`.
+     *
+     * @return array{description: string, examples: list<array<mixed>|scalar|null>, deprecated: bool}
+     */
+    public static function meta(ReflectionProperty $property): array
+    {
+        $docComment = $property->getDocComment();
+        $doc = $docComment === false ? null : PhpDoc::parse($docComment);
+
+        $summary = $doc?->getAttribute('summary');
+        $description = is_string($summary) ? $summary : '';
+        $description = $description !== '' ? $description : trim($doc?->getVarTagValues()[0]->description ?? '');
+
+        $constructor = $property->getDeclaringClass()->getConstructor();
+
+        if ($description === '' && $property->isPromoted() && $constructor && ($constructorDoc = $constructor->getDocComment()) !== false) {
+            foreach (PhpDoc::parse($constructorDoc)->getParamTagValues() as $param) {
+                if ($param->parameterName === '$'.$property->getName()) {
+                    $description = trim($param->description);
+                }
+            }
+        }
+
+        $examples = [];
+
+        foreach ($doc?->getTagsByName('@example') ?? [] as $tag) {
+            $value = trim((string) $tag->value);
+
+            if ($value !== '') {
+                $decoded = json_decode($value, true);
+                $examples[] = json_last_error() === JSON_ERROR_NONE && (is_scalar($decoded) || is_array($decoded) || $decoded === null) ? $decoded : $value;
+            }
+        }
+
+        return [
+            'description' => $description,
+            'examples' => $examples,
+            'deprecated' => $doc !== null && $doc->getDeprecatedTagValues() !== [],
+        ];
+    }
+
+    /**
+     * The summary of the class docblock.
+     */
+    public static function classSummary(string $className): string
+    {
+        if (! class_exists($className) || ($docComment = (new \ReflectionClass($className))->getDocComment()) === false) {
+            return '';
+        }
+
+        $summary = PhpDoc::parse($docComment)->getAttribute('summary');
+
+        return is_string($summary) ? $summary : '';
+    }
+
     public static function rebuildsInput(string $className): bool
     {
         return method_exists($className, 'prepareForPipeline')
