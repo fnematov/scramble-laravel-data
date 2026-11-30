@@ -34,6 +34,9 @@ use PHPStan\PhpDocParser\Ast\PhpDoc\UsesTagValueNode;
 
 class ClassDefinition implements ClassDefinitionContract
 {
+    /** @var array<string, Type|null> Case names mapped to backing types; unit cases have no backing type. */
+    public array $enumCases = [];
+
     private bool $propagatesTemplates = false;
 
     /** @var array<string, true> */
@@ -92,6 +95,14 @@ class ClassDefinition implements ClassDefinitionContract
         }
 
         $this->loadedMethods[$name] = true;
+
+        if (
+            isset($this->methods[$name])
+            && $this->methods[$name]->definingClassName === $this->name
+            && $this->methods[$name]->isFullyAnalyzed()
+        ) {
+            return $this->methods[$name];
+        }
 
         /** @var \ReflectionMethod|null $reflectionMethod */
         $reflectionMethod = rescue(
@@ -295,6 +306,8 @@ class ClassDefinition implements ClassDefinitionContract
                 ),
             );
 
+            FunctionLikeAstDefinitionBuilder::resolveFunctionParameterDefaults($methodScope, $this->methods[$name]);
+
             FunctionLikeAstDefinitionBuilder::resolveFunctionReturnReferences($methodScope, $this->methods[$name]);
 
             FunctionLikeAstDefinitionBuilder::resolveFunctionExceptions($methodScope, $this->methods[$name]);
@@ -372,7 +385,10 @@ class ClassDefinition implements ClassDefinitionContract
             if ($definition = $this->getIndex()->getClass($type->name)) {
                 foreach ($definition->templateTypes as $i => $templateType) {
                     $concreteType = (new TypeWalker)->map(
-                        $type->templateTypes[$i] ?? $templateType->default ?? new UnknownType,
+                        $type->templateTypes[$i]
+                            ?? $this->templateTypes[$i]
+                            ?? $templateType->default
+                            ?? new UnknownType,
                         fn ($t) => $t instanceof ObjectType ? $classTemplatesByName->get($t->name, $t) : $t,
                     );
 

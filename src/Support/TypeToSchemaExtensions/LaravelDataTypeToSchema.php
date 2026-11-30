@@ -238,9 +238,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             if ($transformer && $components) {
                 $ref = ClassBasedReference::create('schemas', $className, $components);
 
-                if (! $components->hasSchema($ref->fullName)) {
+                if (! $components->hasSchema($className)) {
                     $schema = self::buildSchemaFromDataClass($className, $transformer, $components);
-                    $components->addSchema($ref->fullName, Schema::fromType($schema));
+                    $components->addSchema($className, Schema::fromType($schema));
                 }
 
                 return $ref;
@@ -299,9 +299,9 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
             if ($transformer && $components) {
                 $ref = ClassBasedReference::create('schemas', $itemClassName, $components);
 
-                if (! $components->hasSchema($ref->fullName)) {
+                if (! $components->hasSchema($itemClassName)) {
                     $schema = self::buildSchemaFromDataClass($itemClassName, $transformer, $components);
-                    $components->addSchema($ref->fullName, Schema::fromType($schema));
+                    $components->addSchema($itemClassName, Schema::fromType($schema));
                 }
 
                 $arrayType->setItems($ref);

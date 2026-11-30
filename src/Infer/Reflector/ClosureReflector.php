@@ -9,7 +9,6 @@ use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
 use Fnematov\ScrambleLaravelData\Infer\Visitors\PhpDocResolver;
 use Fnematov\ScrambleLaravelData\Support\IndexBuilders\IndexBuilder;
-use Fnematov\ScrambleLaravelData\Support\IndexBuilders\ScopeCollector;
 use Laravel\SerializableClosure\Support\ReflectionClosure;
 use PhpParser\NameContext;
 use PhpParser\Node;
@@ -143,21 +142,18 @@ class ClosureReflector
             throw new \LogicException('Cannot get AST node of closure');
         }
 
-        $scopeCollector = new ScopeCollector;
-
         $closureDefinition = (new Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder(
             '{closure}',
             $functionLikeNode,
             app(Infer::class)->index,
             new FileNameResolver($this->getNameContext()),
-            indexBuilders: [...$indexBuilders, $scopeCollector],
+            indexBuilders: $indexBuilders,
             withSideEffects: $withSideEffects,
         ))->build();
 
-        if (! $scope = $scopeCollector->getScope($closureDefinition)) {
-            throw new \LogicException('Cannot get scope of closure');
-        }
+        $scope = $closureDefinition->getScope();
 
+        Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder::resolveFunctionParameterDefaults($scope, $closureDefinition);
         Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder::resolveFunctionReturnReferences($scope, $closureDefinition);
         Infer\DefinitionBuilders\FunctionLikeAstDefinitionBuilder::resolveFunctionExceptions($scope, $closureDefinition);
 

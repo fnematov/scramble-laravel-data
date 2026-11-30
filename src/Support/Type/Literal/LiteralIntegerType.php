@@ -4,6 +4,7 @@ namespace Fnematov\ScrambleLaravelData\Support\Type\Literal;
 
 use Fnematov\ScrambleLaravelData\Support\Type\Contracts\LiteralType;
 use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 
 class LiteralIntegerType extends IntegerType implements LiteralType
 {
@@ -17,6 +18,11 @@ class LiteralIntegerType extends IntegerType implements LiteralType
     public function getValue(): int
     {
         return $this->value;
+    }
+
+    public function isSame(Type $type)
+    {
+        return $type instanceof static && $type->value === $this->value;
     }
 
     public function toString(): string

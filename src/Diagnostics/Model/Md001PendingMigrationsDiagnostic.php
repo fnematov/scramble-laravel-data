@@ -1,0 +1,33 @@
+<?php
+
+namespace Fnematov\ScrambleLaravelData\Diagnostics\Model;
+
+use Fnematov\ScrambleLaravelData\Diagnostics\AbstractDiagnostic;
+use Fnematov\ScrambleLaravelData\Diagnostics\ClassContext;
+use Fnematov\ScrambleLaravelData\Diagnostics\CodeLocation;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
+use ReflectionClass;
+
+class Md001PendingMigrationsDiagnostic extends AbstractDiagnostic
+{
+    public static function forModel(string $modelClass, string $table): self
+    {
+        return new self(
+            DiagnosticSeverity::Warning,
+            "Cannot read database schema for `$modelClass`: table `$table` does not exist",
+            context: new ClassContext($modelClass),
+            codeLocation: CodeLocation::fromReflection(new ReflectionClass($modelClass)),
+            tip: 'Run `php artisan migrate`, or use a database with the required migrations applied. Without the table, Scramble cannot use database column information for model attributes.',
+        );
+    }
+
+    public function code(): string
+    {
+        return 'MD001';
+    }
+
+    public function shouldRenderCodeSnippet(): bool
+    {
+        return false;
+    }
+}

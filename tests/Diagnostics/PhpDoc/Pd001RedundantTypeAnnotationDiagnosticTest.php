@@ -1,0 +1,90 @@
+<?php
+
+use Fnematov\ScrambleLaravelData\Diagnostics\PhpDoc\Pd001RedundantTypeAnnotationDiagnostic;
+use Fnematov\ScrambleLaravelData\GeneratorConfig;
+use Fnematov\ScrambleLaravelData\Infer;
+use Fnematov\ScrambleLaravelData\OpenApiContext;
+use Fnematov\ScrambleLaravelData\Support\Generator\OpenApi;
+use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
+use Fnematov\ScrambleLaravelData\Support\PhpDoc;
+use Fnematov\ScrambleLaravelData\Support\Type\ArrayItemType_;
+use Fnematov\ScrambleLaravelData\Support\Type\BooleanType;
+use Fnematov\ScrambleLaravelData\Support\Type\IntegerType;
+use Fnematov\ScrambleLaravelData\Support\Type\KeyedArrayType;
+use Fnematov\ScrambleLaravelData\Support\Type\StringType;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
+
+beforeEach(function () {
+    $this->context = new OpenApiContext(new OpenApi('3.1.0'), new GeneratorConfig);
+    $this->transformer = new TypeTransformer(app(Infer::class), $this->context);
+});
+
+it('reports PD001 when @var repeats an inferred type', function () {
+    $docNode = PhpDoc::parse('/** @var string */');
+    $docNode->setAttribute('sourceClass', Pd001RedundantTypeAnnotationDiagnosticTest_Resource::class);
+
+    $item = new ArrayItemType_('name', new StringType);
+    $item->setAttribute('docNode', $docNode);
+
+    $this->transformer->transform($item);
+
+    expect($this->context->diagnostics->all()->sole())
+        ->toBeInstanceOf(Pd001RedundantTypeAnnotationDiagnostic::class);
+});
+
+it('does not report PD001 when @var adds information', function () {
+    $item = new ArrayItemType_('error', new UnknownType);
+    $item->setAttribute('docNode', PhpDoc::parse('/** @var array{msg: string, code: int} */'));
+
+    $this->transformer->transform($item);
+
+    expect($this->context->diagnostics->all())->toBeEmpty();
+});
+
+it('does not report PD001 when @var types array values that are inferred as unknown', function () {
+    $inferred = new KeyedArrayType([
+        new ArrayItemType_('foo', new UnknownType),
+        new ArrayItemType_('bar', new UnknownType),
+    ]);
+
+    $item = new ArrayItemType_('payload', $inferred);
+    $item->setAttribute('docNode', PhpDoc::parse('/** @var array{foo?: string, bar?: string} */'));
+
+    $this->transformer->transform($item);
+
+    expect($this->context->diagnostics->all())->toBeEmpty();
+});
+
+it('reports PD001 for @var string on cast-inferred datetimes', function () {
+    $inferred = tap(new StringType, fn (StringType $t) => $t->setAttribute('format', 'date-time'));
+
+    $item = new ArrayItemType_('created_at', $inferred);
+    $item->setAttribute('docNode', PhpDoc::parse('/** @var string */'));
+
+    $this->transformer->transform($item);
+
+    expect($this->context->diagnostics->all()->sole())
+        ->toBeInstanceOf(Pd001RedundantTypeAnnotationDiagnostic::class);
+});
+
+it('does not report PD001 when @var narrows int to an integer range', function (string $doc, ArrayItemType_ $item) {
+    $item->setAttribute('docNode', PhpDoc::parse($doc));
+
+    $this->transformer->transform($item);
+
+    expect($this->context->diagnostics->all())->toBeEmpty();
+})->with([
+    'direct item' => fn () => [
+        '/** @var non-negative-int */',
+        new ArrayItemType_('weeks', new IntegerType),
+    ],
+    'array shape item' => fn () => [
+        '/** @var array{weeks: int<0, max>, this_week: bool} */',
+        new ArrayItemType_('streak', new KeyedArrayType([
+            new ArrayItemType_('weeks', new IntegerType),
+            new ArrayItemType_('this_week', new BooleanType),
+        ])),
+    ],
+]);
+
+class Pd001RedundantTypeAnnotationDiagnosticTest_Resource {}

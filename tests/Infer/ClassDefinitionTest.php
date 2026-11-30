@@ -8,6 +8,8 @@ use Fnematov\ScrambleLaravelData\Infer\Extensions\AfterClassDefinitionCreatedExt
 use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\ClassDefinitionCreatedEvent;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\Scramble;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\ShallowFunctionDefinition;
+use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
 use Fnematov\ScrambleLaravelData\Support\Type\GenericClassStringType;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralIntegerType;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
@@ -61,6 +63,7 @@ class AfterFoo_ClassDefinitionTest implements AfterClassDefinitionCreatedExtensi
         $event->classDefinition->properties['prop'] = new ClassPropertyDefinition(
             type: new GenericClassStringType($t),
             defaultType: new GenericClassStringType(new ObjectType(Builder::class)),
+            attributes: [],
         );
     }
 }
@@ -92,6 +95,7 @@ class AfterBar_ClassDefinitionTest implements AfterClassDefinitionCreatedExtensi
         $event->classDefinition->properties['prop'] = new ClassPropertyDefinition(
             type: new GenericClassStringType($t),
             defaultType: new GenericClassStringType(new ObjectType(Builder::class)),
+            attributes: [],
         );
     }
 }
@@ -193,6 +197,69 @@ it('understands method calls type', function () {
 
     expect($type->methods['bar']->type->toString())->toBe('(): int(1)');
 });
+
+it('infers return type for custom eloquent collection methods that chain other methods', function () {
+    $def = analyzeFile(__DIR__.'/files/custom_collection_chain.php')
+        ->getClassDefinition('CustomCollectionChainTest_Collection');
+
+    expect($def->methods['published']->getReturnType()->toString())
+        ->toBe('static')
+        ->and($def->methods['publishedFeatured']->getReturnType()->toString())
+        ->toBe('static');
+});
+
+it('binds parent collection template at same index when child uses a different template name', function () {
+    Scramble::infer()
+        ->configure()
+        ->buildDefinitionsUsingReflectionFor([
+            ParentWithTvalue_ClassDefinitionTest::class,
+        ]);
+
+    $def = app(Index::class)->getClass(ChildWithTmodel_ClassDefinitionTest::class);
+
+    expect($def->getMethod('first')->getReturnType()->toString())
+        ->toBe('TValue');
+});
+/**
+ * @template TKey
+ * @template TValue
+ */
+class ParentWithTvalue_ClassDefinitionTest
+{
+    /** @return TValue */
+    public function first() {}
+}
+
+class ChildWithTmodel_ClassDefinitionTest extends ParentWithTvalue_ClassDefinitionTest {}
+
+it('preserves shallow methods on their defining class and analyzes child overrides', function () {
+    $parent = $this->classAnalyzer->analyze(ParentWithShallowMethod_ClassDefinitionTest::class);
+    $parent->methods['value'] = new ShallowFunctionDefinition(
+        type: new FunctionType('value', returnType: new LiteralIntegerType(2)),
+        definingClassName: ParentWithShallowMethod_ClassDefinitionTest::class,
+    );
+
+    $child = $this->classAnalyzer->analyze(ChildWithMethodOverride_ClassDefinitionTest::class);
+
+    expect($parent->getMethodDefinition('value')->getReturnType()->toString())->toBe('int(2)')
+        ->and($child->getMethodDefinition('value')->getReturnType()->toString())->toBe('int(3)');
+});
+
+class ParentWithShallowMethod_ClassDefinitionTest
+{
+    public function value()
+    {
+        return 1;
+    }
+}
+
+class ChildWithMethodOverride_ClassDefinitionTest extends ParentWithShallowMethod_ClassDefinitionTest
+{
+    public function value()
+    {
+        return 3;
+    }
+}
 
 it('infers templated property fetch type', function () {
     $type = analyzeFile(__DIR__.'/files/class_with_property_fetch_in_method.php')

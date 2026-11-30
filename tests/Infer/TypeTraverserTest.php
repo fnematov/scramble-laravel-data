@@ -2,6 +2,7 @@
 
 namespace Fnematov\ScrambleLaravelData\Tests\Infer;
 
+use Fnematov\ScrambleLaravelData\Support\Type\AbstractTypeVisitor;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
 use Fnematov\ScrambleLaravelData\Support\Type\Literal\LiteralStringType;
 use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
@@ -31,3 +32,23 @@ test('mutates type', function () {
 
     $traverser->traverse($type);
 })->skip();
+
+test('replaces each occurrence of a shared type', function () {
+    $traverser = new TypeTraverser([
+        new class extends AbstractTypeVisitor
+        {
+            public function leave(Type $type): ?Type
+            {
+                return $type instanceof ObjectType && $type->name === 'replace_me'
+                    ? new LiteralStringType('replaced')
+                    : null;
+            }
+        },
+    ]);
+
+    $shared = new ObjectType('replace_me');
+
+    $type = $traverser->traverse(new Generic('self', [$shared, $shared]));
+
+    expect($type->toString())->toBe('self<string(replaced), string(replaced)>');
+});

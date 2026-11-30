@@ -6,6 +6,7 @@ use Closure;
 use Fnematov\ScrambleLaravelData\Infer\Context;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\ScrambleServiceProvider;
+use Fnematov\ScrambleLaravelData\Support\Helpers\JsonResourceHelper;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\RulesToParameters;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Routing\Route;
@@ -42,6 +43,8 @@ class TestCase extends Orchestra
     {
         Context::reset();
 
+        JsonResourceHelper::$jsonResourcesModelTypesCache = [];
+
         Scramble::$tagResolver = null;
         Scramble::$enforceSchemaRules = [];
         Scramble::$defaultRoutesIgnored = false;
@@ -60,6 +63,8 @@ class TestCase extends Orchestra
     public function getEnvironmentSetUp($app)
     {
         config()->set('database.default', 'testing');
+        config()->set('scout.driver', 'collection');
+        config()->set('permission.table_names.roles', 'roles');
     }
 
     protected function defineDatabaseMigrations()

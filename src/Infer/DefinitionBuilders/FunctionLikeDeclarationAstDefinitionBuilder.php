@@ -8,6 +8,8 @@ use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
 use Fnematov\ScrambleLaravelData\Support\Type\MixedType;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\StaticReference;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
 use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
@@ -47,7 +49,15 @@ class FunctionLikeDeclarationAstDefinitionBuilder implements FunctionLikeDefinit
             return new UnknownType;
         }
 
-        return TypeHelper::createTypeFromTypeNode($returnType);
+        $type = TypeHelper::createTypeFromTypeNode($returnType);
+
+        if ($type instanceof ObjectType
+            && $type->name === StaticReference::PARENT
+            && $this->classDefinition?->parentFqn) {
+            return new ObjectType($this->classDefinition->parentFqn);
+        }
+
+        return $type;
     }
 
     /** @return array<string, Type> */

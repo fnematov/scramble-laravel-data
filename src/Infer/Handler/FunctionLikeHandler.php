@@ -8,8 +8,15 @@ use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeDeclaratio
 use Fnematov\ScrambleLaravelData\Infer\DefinitionBuilders\FunctionLikeDeclarationPhpDocDefinitionBuilder;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
+use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\ObjectType;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\StaticReference;
+use Fnematov\ScrambleLaravelData\Support\Type\SelfType;
 use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
+use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\TypeHelper;
+use Fnematov\ScrambleLaravelData\Support\Type\TypeWalker;
+use Fnematov\ScrambleLaravelData\Support\Type\UnknownType;
 use Illuminate\Support\Str;
 use PhpParser\Node;
 use PhpParser\Node\FunctionLike;
@@ -54,11 +61,15 @@ class FunctionLikeHandler implements CreatesScope
         $fnDefinition
             ->setAstNode($node)
             ->setScope($scope)
-            ->setDeclarationDefinition($this->buildDeclarationDefinition($node, $scope));
+            ->setDeclarationDefinition($declaration = $this->buildDeclarationDefinition($node, $scope));
 
         $fnDefinition->isFullyAnalyzed = true;
 
         if ($node instanceof Node\Expr\ArrowFunction || $node instanceof Node\Expr\Closure) {
+            $declaredReturnType = $declaration->getReturnType();
+            $fnType->declaredReturnType = $declaredReturnType instanceof UnknownType
+                ? null
+                : $this->bindClosureLateStaticReturnType($declaredReturnType, $scope);
             $scope->setType($node, $fnType);
         }
 
@@ -224,6 +235,27 @@ class FunctionLikeHandler implements CreatesScope
             ->toArray();
 
         return array_merge($assignPropertiesToThisNodes, $promotedProperties);
+    }
+
+    private function bindClosureLateStaticReturnType(Type $type, Scope $scope): Type
+    {
+        if (! $className = $scope->context->classDefinition?->name) {
+            return $type;
+        }
+
+        return (new TypeWalker)->map($type, function (Type $t) use ($className) {
+            if (! $t instanceof ObjectType || ! in_array($t->name, [StaticReference::STATIC, StaticReference::SELF], true)) {
+                return $t;
+            }
+
+            if ($t instanceof Generic) {
+                $t->name = $className;
+
+                return $t;
+            }
+
+            return new SelfType($className);
+        });
     }
 
     private function buildDeclarationDefinition(FunctionLike $node, Scope $scope): FunctionLikeDefinition

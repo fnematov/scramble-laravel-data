@@ -17,9 +17,12 @@ class ArrayItemType_ extends AbstractType
 
     public function nodes(): array
     {
-        return ['value'];
+        return ['keyType', 'value'];
     }
 
+    /**
+     * @phpstan-assert-if-true null|int $this->key
+     */
     public function isNumericKey()
     {
         return $this->key === null || is_numeric($this->key);

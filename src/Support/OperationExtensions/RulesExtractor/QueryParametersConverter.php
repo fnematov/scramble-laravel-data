@@ -88,9 +88,10 @@ class QueryParametersConverter
         }
 
         if (Str::endsWith($parameter->name, '[]') && $parameter->schema && ! $parameter->schema->type instanceof ArrayType) {
-            $parameter->schema->type = (new ArrayType)
-                ->setItems($parameter->schema->type)
-                ->addProperties($parameter->schema->type);
+            $parentType = $paramsByName->get(Str::beforeLast($originalParameter->name, '.*'))?->schema?->type;
+            $arrayType = $parentType instanceof ArrayType ? $parentType->clone() : new ArrayType;
+
+            $parameter->schema->type = $arrayType->setItems($parameter->schema->type);
         }
 
         return $parameter;
@@ -98,6 +99,11 @@ class QueryParametersConverter
 
     private function maybeMarkDeepParameter(Parameter $parameter): Parameter
     {
+        // if parameter has serialization attributes set (style or explode), we do not mark parameter with extension property
+        if ($parameter->explode !== null || $parameter->style !== null) {
+            return $parameter;
+        }
+
         $isDeep = in_array($parameter->schema?->type->type, ['array', 'object', null], strict: true);
 
         if ($isDeep) {

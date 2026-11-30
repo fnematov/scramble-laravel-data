@@ -9,7 +9,7 @@ use ReflectionMethod;
 test('builds the definition for is_null', function () {
     $def = (new FunctionLikeReflectionDefinitionBuilder('is_null'))->build();
 
-    expect($def->type->toString())->toBe('(null|mixed): boolean');
+    expect($def->type->toString())->toBe('(mixed): boolean');
 });
 
 test('builds the definition for phpstan-this-out', function () {
@@ -20,7 +20,7 @@ test('builds the definition for phpstan-this-out', function () {
     ))->build();
 
     expect($def->getSelfOutType()?->toString())->toBe('self<int>');
-});
+})->skip(fn () => ! method_exists(\PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode::class, 'getSelfOutTypeTagValues'));
 
 /**
  * @template T

@@ -9,10 +9,9 @@ use Fnematov\ScrambleLaravelData\Support\Generator\Components;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
 use Fnematov\ScrambleLaravelData\Support\Generator\TypeTransformer;
-use Fnematov\ScrambleLaravelData\Support\Type\ArrayType;
 use Fnematov\ScrambleLaravelData\Support\Type\Generic;
+use Fnematov\ScrambleLaravelData\Support\Type\Reference\MethodCallReferenceType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
-use Fnematov\ScrambleLaravelData\Support\TypeManagers\CursorPaginatorTypeManager;
 use Illuminate\Pagination\CursorPaginator;
 
 class CursorPaginatorTypeToSchema extends TypeToSchemaExtension
@@ -40,11 +39,16 @@ class CursorPaginatorTypeToSchema extends TypeToSchemaExtension
      */
     public function toSchema(Type $type)
     {
-        if (! $collectedType = $this->getCollectedType($type)) {
+        if (! $normalizedType = $this->toNormalizedPaginatorType(CursorPaginator::class, $type)) {
             return null;
         }
 
-        $paginatorArray = (new CursorPaginatorTypeManager)->getToArrayType(new ArrayType($collectedType));
+        $paginatorArray = Infer\Services\ReferenceTypeResolver::getInstance()
+            ->resolve(new Infer\Scope\GlobalScope, new MethodCallReferenceType(
+                $normalizedType,
+                'toArray',
+                []
+            ));
 
         return $this->openApiTransformer->transform($paginatorArray);
     }

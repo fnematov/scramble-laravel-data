@@ -3,23 +3,37 @@
 namespace Fnematov\ScrambleLaravelData;
 
 use Closure;
+use Fnematov\ScrambleLaravelData\Configuration\ApiPath;
 use Fnematov\ScrambleLaravelData\Configuration\DocumentTransformers;
+use Fnematov\ScrambleLaravelData\Configuration\JsonApiConfig;
 use Fnematov\ScrambleLaravelData\Configuration\OperationTransformers;
 use Fnematov\ScrambleLaravelData\Configuration\ParametersExtractors;
+use Fnematov\ScrambleLaravelData\Configuration\RendererConfig;
 use Fnematov\ScrambleLaravelData\Configuration\RuleTransformers;
 use Fnematov\ScrambleLaravelData\Configuration\ServerVariables;
 use Fnematov\ScrambleLaravelData\Contracts\AllRulesSchemasTransformer;
 use Fnematov\ScrambleLaravelData\Contracts\RuleTransformer;
+use Fnematov\ScrambleLaravelData\Contracts\SecurityDocumentationStrategy;
+use Fnematov\ScrambleLaravelData\Enums\JsonApiArraySerialization;
 use Fnematov\ScrambleLaravelData\Support\Generator\ServerVariable;
+use Fnematov\ScrambleLaravelData\Support\Generator\Tag;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use ReflectionFunction;
 use ReflectionNamedType;
 
+use function DeepCopy\deep_copy;
+
 class GeneratorConfig
 {
+    /** @var list<Tag> */
+    public array $tags = [];
+
+    public bool $createMissingParents = true;
+
     /**
      * @var (Closure(Router, mixed): Route)|string|null
      */
@@ -35,7 +49,13 @@ class GeneratorConfig
      */
     public Closure $operationMethodsResolver;
 
+    /**
+     * Whether JsonResource schemas consider known eager-loaded Eloquent relations.
+     */
+    private bool $eagerLoadAnalysis = true;
+
     public function __construct(
+        public readonly string $name = Scramble::DEFAULT_API,
         private array $config = [],
         private ?Closure $routeResolver = null,
         public readonly ParametersExtractors $parametersExtractors = new ParametersExtractors,
@@ -44,6 +64,8 @@ class GeneratorConfig
         public readonly RuleTransformers $ruleTransformers = new RuleTransformers,
         public readonly ServerVariables $serverVariables = new ServerVariables,
         ?Closure $operationMethodsResolver = null,
+        public JsonApiConfig $jsonApi = new JsonApiConfig,
+        private ?ApiPath $resolvedApiPath = null,
     ) {
         $this->operationMethodsResolver = $operationMethodsResolver ?: fn (Route $r) => $r->methods()[0];
     }
@@ -51,6 +73,7 @@ class GeneratorConfig
     public function config(array $config)
     {
         $this->config = $config;
+        $this->resolvedApiPath = null;
 
         return $this;
     }
@@ -66,6 +89,32 @@ class GeneratorConfig
         }
 
         return $this;
+    }
+
+    public function routeResolver(): ?Closure
+    {
+        return $this->routeResolver;
+    }
+
+    public function renderer(): RendererConfig
+    {
+        $renderer = $this->get('renderer', 'elements');
+        $defaults = RendererConfig::defaults()[$renderer] ?? ['view' => 'scramble::docs'];
+
+        if ($renderer === 'elements' && Arr::has($this->config, 'ui.logo')) {
+            $ui = $this->get('ui', []);
+
+            return new RendererConfig(array_merge(
+                $defaults,
+                $this->get('renderers.elements', []),
+                collect(is_array($ui) ? $ui : [])->mapWithKeys(fn ($v, $k) => [Str::camel($k) => $v])->all(),
+            ));
+        }
+
+        return new RendererConfig(array_merge(
+            $defaults,
+            $this->get('renderers.'.$renderer, []),
+        ));
     }
 
     /**
@@ -91,10 +140,13 @@ class GeneratorConfig
     {
         $expectedDomain = $this->get('api_domain');
 
-        $isBaseMatching = ! ($prefix = $this->get('api_path', 'api')) || Str::startsWith($route->uri, $prefix);
-
-        return $isBaseMatching
+        return $this->apiPath()->matches($route->uri)
             && (! $expectedDomain || $route->getDomain() === $expectedDomain);
+    }
+
+    public function apiPath(): ApiPath
+    {
+        return $this->resolvedApiPath ??= ApiPath::from($this->get('api_path'), 'api');
     }
 
     public function afterOpenApiGenerated(?callable $afterOpenApiGenerated = null)
@@ -113,8 +165,50 @@ class GeneratorConfig
     public function useConfig(array $config): static
     {
         $this->config = $config;
+        $this->resolvedApiPath = null;
 
         return $this;
+    }
+
+    public function cloneWithoutExposing(?string $name = null): self
+    {
+        $clone = new self(
+            name: $name ?? $this->name,
+            config: $this->config,
+            routeResolver: $this->routeResolver,
+            parametersExtractors: clone $this->parametersExtractors,
+            operationTransformers: clone $this->operationTransformers,
+            documentTransformers: clone $this->documentTransformers,
+            ruleTransformers: clone $this->ruleTransformers,
+            serverVariables: clone $this->serverVariables,
+            operationMethodsResolver: $this->operationMethodsResolver,
+            jsonApi: clone $this->jsonApi,
+        );
+
+        $clone->eagerLoadAnalysis = $this->eagerLoadAnalysis;
+        $clone->tags = deep_copy($this->tags);
+        $clone->createMissingParents = $this->createMissingParents;
+
+        return $clone;
+    }
+
+    public function withoutEagerLoadAnalysis(): static
+    {
+        $this->eagerLoadAnalysis = false;
+
+        return $this;
+    }
+
+    public function withEagerLoadAnalysis(): static
+    {
+        $this->eagerLoadAnalysis = true;
+
+        return $this;
+    }
+
+    public function eagerLoadAnalysis(): bool
+    {
+        return $this->eagerLoadAnalysis;
     }
 
     public function withParametersExtractors(callable $callback): static
@@ -193,6 +287,30 @@ class GeneratorConfig
     }
 
     /**
+     * Defines document tags, replacing any previously configured tags.
+     * Explicit metadata takes precedence over metadata inferred from groups.
+     *
+     * A tag may name a parent that no tag declares. By default the parent is
+     * added as a bare tag, so the document stays valid. With
+     * `createMissingParents: false` generation fails instead, so every parent
+     * has to be declared here, with its description.
+     *
+     * @param  list<Tag>  $tags
+     */
+    public function withTags(array $tags, bool $createMissingParents = true): static
+    {
+        $this->tags = $tags;
+        $this->createMissingParents = $createMissingParents;
+
+        return $this;
+    }
+
+    public function openApiVersion(): OpenApiVersion
+    {
+        return $this->get('openapi_version', OpenApiVersion::V3_1);
+    }
+
+    /**
      * @param  (callable(ServerVariables): void)|array<string, ServerVariable>  $variables
      */
     public function withServerVariables(callable|array $variables)
@@ -230,8 +348,51 @@ class GeneratorConfig
         return $this;
     }
 
+    public function jsonApi(
+        JsonApiArraySerialization $arraySerialization = JsonApiArraySerialization::Comma,
+        ?int $maxRelationshipDepth = null,
+    ): static {
+        $this->jsonApi = new JsonApiConfig(
+            arraySerialization: $arraySerialization,
+            maxRelationshipDepth: $maxRelationshipDepth,
+        );
+
+        return $this;
+    }
+
     public function get(string $key, mixed $default = null)
     {
         return Arr::get($this->config, $key, $default);
+    }
+
+    public function securityStrategy(): ?SecurityDocumentationStrategy
+    {
+        $value = $this->get('security_strategy');
+
+        if ($value === null) {
+            return null;
+        }
+
+        [$class, $options] = is_string($value)
+            ? [$value, []]
+            : (is_array($value) && count($value) === 2 && is_string($value[0])
+                ? [$value[0], $value[1]]
+                : [null, []]);
+
+        if ($class === null) {
+            throw new InvalidArgumentException(
+                'Invalid scramble.security_strategy config. Expected null, a class-string, or [class-string, options array].'
+            );
+        }
+
+        $strategy = app($class, is_array($options) ? $options : []);
+
+        if (! $strategy instanceof SecurityDocumentationStrategy) {
+            throw new InvalidArgumentException(
+                "Security strategy [{$class}] must implement ".SecurityDocumentationStrategy::class.'.'
+            );
+        }
+
+        return $strategy;
     }
 }

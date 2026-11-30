@@ -2,17 +2,31 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Type;
 
+use WeakMap;
+
 class TypeTraverser
 {
+    /** @var WeakMap<Type, Type> */
+    private WeakMap $traversedTypes;
+
     /**
      * @param  TypeVisitor[]  $visitors
      */
     public function __construct(
         private array $visitors = [],
-    ) {}
+    ) {
+        $this->traversedTypes = new WeakMap;
+    }
 
     public function traverse(Type $type): Type
     {
+        if (isset($this->traversedTypes[$type])) {
+            return $this->traversedTypes[$type];
+        }
+
+        $this->traversedTypes[$type] = $type;
+        $originalType = $type;
+
         $enterResult = $this->enterType($type);
 
         if ($enterResult === TypeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN) {
@@ -28,6 +42,9 @@ class TypeTraverser
 
             foreach ($propertiesWithNodes as $propertyWithNode) {
                 $node = $type->$propertyWithNode;
+                if (! $node) {
+                    continue;
+                }
                 if (! is_array($node)) {
                     $type->$propertyWithNode = $this->traverse($node);
                 } else {
@@ -43,7 +60,7 @@ class TypeTraverser
             $type = $leaveResult;
         }
 
-        return $type;
+        return $this->traversedTypes[$originalType] = $type;
     }
 
     private function enterType(Type $type): Type|int|null
