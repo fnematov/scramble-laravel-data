@@ -19,6 +19,21 @@ class ObjectType extends Type
         parent::__construct('object');
     }
 
+    /**
+     * @param  array<string, Type>  $properties
+     * @param  list<string>  $required
+     */
+    public static function make(array $properties = [], array $required = []): self
+    {
+        $object = new self;
+
+        foreach ($properties as $name => $property) {
+            $object->addProperty($name, $property);
+        }
+
+        return $object->setRequired($required);
+    }
+
     public function clone(): static
     {
         $clone = parent::clone();
@@ -34,6 +49,10 @@ class ObjectType extends Type
         return $clone;
     }
 
+    /**
+     * @param  Type|null  $propertyType
+     * @return $this
+     */
     public function addProperty(string $name, $propertyType)
     {
         $this->properties[$name] = $propertyType;
@@ -41,6 +60,7 @@ class ObjectType extends Type
         return $this;
     }
 
+    /** @return bool */
     public function hasProperty(string $name)
     {
         return array_key_exists($name, $this->properties);
@@ -51,6 +71,10 @@ class ObjectType extends Type
         return $this->properties[$name];
     }
 
+    /**
+     * @param  array<string>  $keys
+     * @return $this
+     */
     public function setRequired(array $keys)
     {
         $this->required = $keys;
@@ -58,6 +82,10 @@ class ObjectType extends Type
         return $this;
     }
 
+    /**
+     * @param  array<string>  $keys
+     * @return $this
+     */
     public function addRequired(array $keys)
     {
         $this->required = array_merge(
@@ -68,6 +96,7 @@ class ObjectType extends Type
         return $this;
     }
 
+    /** @return $this */
     public function additionalProperties(Type $type)
     {
         $this->additionalProperties = $type;

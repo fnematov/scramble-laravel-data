@@ -94,4 +94,18 @@ class OAuthFlows implements JsonSerializable, OpenApiSerializable
             ])
         ), $this->extensionPropertiesToArray());
     }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     */
+    public static function __set_state(array $properties): static
+    {
+        $flows = (new \ReflectionClass(static::class))->newInstanceWithoutConstructor();
+
+        foreach ($properties as $name => $value) {
+            $flows->$name = $value;
+        }
+
+        return $flows;
+    }
 }

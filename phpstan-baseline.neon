@@ -85,42 +85,6 @@ parameters:
 			path: src/Attributes/QueryParameter.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:append\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:append\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:prepend\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:prepend\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:use\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/DocumentTransformers.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Configuration\\DocumentTransformers\:\:\$appends type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -163,42 +127,6 @@ parameters:
 			path: src/Configuration/GeneratorConfigCollection.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:append\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:append\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:prepend\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:prepend\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:use\(\) has parameter \$transformers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/OperationTransformers.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Configuration\\OperationTransformers\:\:\$appends type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -227,24 +155,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: src/Configuration/ServerVariables.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\ServerVariables\:\:use\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Configuration/ServerVariables.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Configuration\\ServerVariables\:\:use\(\) has parameter \$items with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Configuration/ServerVariables.php
-
-		-
-			message: '#^Parameter \#1 \$content of method NunoMaduro\\Collision\\Highlighter\:\:highlight\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Console/Commands/Components/Code.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Console\\Commands\\Components\\TermsOfContentItem\:\:getLineWidth\(\) has no return type specified\.$#'
@@ -301,18 +211,6 @@ parameters:
 			path: src/Exceptions/InvalidSchema.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Exceptions\\InvalidSchema\:\:createForSchema\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Exceptions/InvalidSchema.php
-
-		-
-			message: '#^Parameter \#1 \$filePath of class Fnematov\\ScrambleLaravelData\\Console\\Commands\\Components\\Code constructor expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Exceptions/InvalidSchema.php
-
-		-
 			message: '#^Part \$action \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
@@ -355,18 +253,6 @@ parameters:
 			path: src/Extensions/TypeToSchemaExtension.php
 
 		-
-			message: '#^Cannot access property \$servers on \(TValue of mixed\)\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Generator.php
-
-		-
-			message: '#^Cannot call method servers\(\) on TValue of mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Generator.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:__invoke\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -379,38 +265,8 @@ parameters:
 			path: src/Generator.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:createSchemaEnforceTraverser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Generator.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:foreachOperation\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Generator.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:makeOpenApi\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Generator.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:moveSameAlternativeServersToPath\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Generator.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Generator\:\:setUniqueOperationId\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Generator.php
-
-		-
-			message: '#^Parameter \#1 \$key of method Illuminate\\Support\\Collection\<TKey of \(int\|string\),TValue\>\:\:every\(\) expects \(callable\(Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation, int\|string\)\: bool\)\|Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\|string, Closure\(Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\)\: int\<0, max\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: src/Generator.php
 
@@ -695,12 +551,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: src/Infer/Extensions/Event/StaticMethodCallEvent.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Infer\\Extensions\\ExtensionsBroker\:\:__construct\(\) has parameter \$extensions with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Infer/Extensions/ExtensionsBroker.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Infer\\Extensions\\ExtensionsBroker\:\:afterClassDefinitionCreated\(\) has parameter \$event with no type specified\.$#'
@@ -1435,19 +1285,7 @@ parameters:
 			path: src/OpenApiVisitor.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\OpenApiVisitor\\SchemaEnforceVisitor\:\:enter\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/OpenApiVisitor/SchemaEnforceVisitor.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\OpenApiVisitor\\SchemaEnforceVisitor\:\:popReferences\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/OpenApiVisitor/SchemaEnforceVisitor.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\OpenApiVisitor\\SchemaEnforceVisitor\:\:validateSchema\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/OpenApiVisitor/SchemaEnforceVisitor.php
@@ -1567,19 +1405,7 @@ parameters:
 			path: src/Reflection/ReflectionRoute.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:afterOpenApiGenerated\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Scramble.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:defineServerVariables\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Scramble.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:enforceSchema\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Scramble.php
@@ -1587,18 +1413,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:enforceSchema\(\) has parameter \$ignorePaths with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Scramble.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:extendOpenApi\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Scramble.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:preventSchema\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Scramble.php
 
@@ -1629,18 +1443,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:registerUiRoute\(\) should return Illuminate\\Routing\\Route but returns array\<string\>\|Illuminate\\Routing\\Route\.$#'
 			identifier: return.type
-			count: 1
-			path: src/Scramble.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:resolveTagsUsing\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Scramble.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Scramble\:\:routes\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Scramble.php
 
@@ -1840,12 +1642,6 @@ parameters:
 			path: src/Support/Generator/Combined/AllOf.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Combined\\AllOf\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Combined/AllOf.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -1866,12 +1662,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Combined\\AnyOf\:\:setItems\(\) has parameter \$items with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Support/Generator/Combined/AnyOf.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Combined\\AnyOf\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Combined/AnyOf.php
 
@@ -1975,12 +1765,6 @@ parameters:
 			path: src/Support/Generator/InfoObject.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\InfoObject\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/InfoObject.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\OpenApi\:\:addPath\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2029,32 +1813,8 @@ parameters:
 			path: src/Support/Generator/OpenApi.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:addParameters\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:addParameters\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:addRequestBodyObject\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:addResponse\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:addSecurity\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Operation.php
 
@@ -2065,62 +1825,8 @@ parameters:
 			path: src/Support/Generator/Operation.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:deprecated\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:description\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:make\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:servers\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:setMethod\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:setOperationId\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:setPath\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:setTags\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:setTags\(\) has parameter \$tags with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Support/Generator/Operation.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Operation\:\:summary\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Operation.php
 
@@ -2236,38 +1942,8 @@ parameters:
 			path: src/Support/Generator/Reference.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:description\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/RequestBodyObject.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:make\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/RequestBodyObject.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:required\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/RequestBodyObject.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:setContent\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/RequestBodyObject.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:toArray\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/RequestBodyObject.php
-
-		-
-			message: '#^Property Fnematov\\ScrambleLaravelData\\Support\\Generator\\RequestBodyObject\:\:\$content \(array\<string, Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\>\) does not accept array\<string, Fnematov\\ScrambleLaravelData\\Support\\Generator\\Reference\|Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: src/Support/Generator/RequestBodyObject.php
 
@@ -2279,12 +1955,6 @@ parameters:
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Response\:\:getContent\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Response.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Response\:\:make\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Response.php
@@ -2304,18 +1974,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\:\:createFromParameters\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/Support/Generator/Schema.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\:\:fromType\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Schema.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\:\:setType\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Schema.php
 
@@ -2386,18 +2044,6 @@ parameters:
 			path: src/Support/Generator/SecurityScheme.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\SecuritySchemes\\ApiKeySecurityScheme\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/SecuritySchemes/ApiKeySecurityScheme.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\SecuritySchemes\\HttpSecurityScheme\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/SecuritySchemes/HttpSecurityScheme.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\SecuritySchemes\\OAuthFlow\:\:addScope\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2426,18 +2072,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/SecuritySchemes/Oauth2SecurityScheme.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\SecuritySchemes\\Oauth2SecurityScheme\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/SecuritySchemes/Oauth2SecurityScheme.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\SecuritySchemes\\OpenIdConnectUrlSecurityScheme\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/SecuritySchemes/OpenIdConnectUrlSecurityScheme.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Server\:\:make\(\) has no return type specified\.$#'
@@ -2524,12 +2158,6 @@ parameters:
 			path: src/Support/Generator/Types/ArrayType.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ArrayType\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ArrayType.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ArrayType\:\:\$maxItems has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -2540,12 +2168,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/Support/Generator/Types/ArrayType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\MixedType\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/MixedType.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\NumberType\:\:__construct\(\) has parameter \$type with no type specified\.$#'
@@ -2578,12 +2200,6 @@ parameters:
 			path: src/Support/Generator/Types/NumberType.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\NumberType\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/NumberType.php
-
-		-
 			message: '#^Property Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\NumberType\:\:\$max has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -2596,61 +2212,7 @@ parameters:
 			path: src/Support/Generator/Types/NumberType.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:addProperty\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:addProperty\(\) has parameter \$propertyType with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:addRequired\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:addRequired\(\) has parameter \$keys with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:additionalProperties\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:getProperty\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:hasProperty\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:setRequired\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:setRequired\(\) has parameter \$keys with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/Support/Generator/Types/ObjectType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\ObjectType\:\:toArray\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Types/ObjectType.php
@@ -2676,12 +2238,6 @@ parameters:
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\StringType\:\:setMin\(\) has parameter \$min with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: src/Support/Generator/Types/StringType.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\Generator\\Types\\StringType\:\:toArray\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: src/Support/Generator/Types/StringType.php
 
@@ -2807,12 +2363,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Support/Helpers/JsonResourceHelper.php
-
-		-
-			message: '#^Parameter \#1 \$string of static method Illuminate\\Support\\Str\:\:of\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Support/Helpers/JsonResourceHelper.php
@@ -2974,18 +2524,6 @@ parameters:
 			path: src/Support/InferExtensions/ModelExtension.php
 
 		-
-			message: '#^Property Fnematov\\ScrambleLaravelData\\Support\\InferExtensions\\ModelExtension\:\:\$cache has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/Support/InferExtensions/ModelExtension.php
-
-		-
-			message: '#^Unsafe access to private property Fnematov\\ScrambleLaravelData\\Support\\InferExtensions\\ModelExtension\:\:\$cache through static\:\:\.$#'
-			identifier: staticClassAccess.privateProperty
-			count: 1
-			path: src/Support/InferExtensions/ModelExtension.php
-
-		-
 			message: '#^Property PhpParser\\Node\\Expr\\Variable\:\:\$name \(PhpParser\\Node\\Expr\|string\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 2
@@ -2998,20 +2536,8 @@ parameters:
 			path: src/Support/InferExtensions/TypeTraceInfer.php
 
 		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\OperationBuilder\:\:build\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/OperationBuilder.php
-
-		-
 			message: '#^Access to an undefined property Fnematov\\ScrambleLaravelData\\Support\\Type\\Type\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 1
-			path: src/Support/OperationExtensions/ErrorResponsesExtension.php
-
-		-
-			message: '#^Cannot access property \$type on Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\|null\.$#'
-			identifier: property.nonObject
 			count: 1
 			path: src/Support/OperationExtensions/ErrorResponsesExtension.php
 
@@ -3050,12 +2576,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Support/OperationExtensions/ErrorResponsesExtension.php
-
-		-
-			message: '#^Cannot access property \$type on Fnematov\\ScrambleLaravelData\\Support\\Generator\\Schema\|null\.$#'
-			identifier: property.nonObject
-			count: 5
-			path: src/Support/OperationExtensions/ParameterExtractor/AttributesParametersExtractor.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\OperationExtensions\\ParameterExtractor\\AttributesParametersExtractor\:\:createNamedAttributes\(\) has parameter \$attributeArguments with no value type specified in iterable type array\.$#'
@@ -3128,12 +2648,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: src/Support/OperationExtensions/ParameterExtractor/PathParametersExtractor.php
-
-		-
-			message: '#^Access to an undefined property PhpParser\\Node\\Arg\|PhpParser\\Node\\VariadicPlaceholder\:\:\$value\.$#'
-			identifier: property.notFound
-			count: 2
-			path: src/Support/OperationExtensions/ParameterExtractor/ValidateCallParametersExtractor.php
 
 		-
 			message: '#^Access to an undefined property PhpParser\\Node\\Expr\\Error\|PhpParser\\Node\\Expr\\Variable\:\:\$name\.$#'
@@ -3227,12 +2741,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$class of function class_basename expects object\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Support/OperationExtensions/RequestEssentialsExtension.php
-
-		-
-			message: '#^Parameter \#1 \.\.\.\$values of method Illuminate\\Support\\Collection\<int,string\>\:\:push\(\) expects non\-falsy\-string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Support/OperationExtensions/RequestEssentialsExtension.php
@@ -3598,20 +3106,8 @@ parameters:
 			path: src/Support/ResponseExtractor/ModelInfo.php
 
 		-
-			message: '#^Parameter \#1 \$items of method Illuminate\\Support\\Collection\<string,string\>\:\:merge\(\) expects Illuminate\\Contracts\\Support\\Arrayable\<non\-falsy\-string, mixed\>\|iterable\<non\-falsy\-string, mixed\>, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Support/ResponseExtractor/ModelInfo.php
-
-		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/Support/ResponseExtractor/ModelInfo.php
-
-		-
-			message: '#^Property Fnematov\\ScrambleLaravelData\\Support\\ResponseExtractor\\ModelInfo\:\:\$cache type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/Support/ResponseExtractor/ModelInfo.php
 
@@ -3904,12 +3400,6 @@ parameters:
 			path: src/Support/Type/TypeHelper.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_values expects array, array\|ArrayAccess given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Support/Type/TypeHelper.php
-
-		-
 			message: '#^Unsafe call to private method Fnematov\\ScrambleLaravelData\\Support\\Type\\TypeHelper\:\:getArg\(\) through static\:\:\.$#'
 			identifier: staticClassAccess.privateMethod
 			count: 1
@@ -3998,12 +3488,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: src/Support/TypeToSchemaExtensions/EloquentCollectionToSchema.php
-
-		-
-			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\TypeToSchemaExtensions\\JsonResourceTypeToSchema\:\:reference\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/Support/TypeToSchemaExtensions/JsonResourceTypeToSchema.php
 
 		-
 			message: '#^Method Fnematov\\ScrambleLaravelData\\Support\\TypeToSchemaExtensions\\JsonResourceTypeToSchema\:\:shouldHandle\(\) has no return type specified\.$#'

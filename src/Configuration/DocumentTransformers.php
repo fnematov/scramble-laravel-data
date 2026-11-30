@@ -13,7 +13,10 @@ class DocumentTransformers
 
     protected array $prepends = [];
 
-    public function append(array|callable|string $transformers)
+    /**
+     * @param  array<mixed>|callable|string  $transformers
+     */
+    public function append(array|callable|string $transformers): static
     {
         $this->appends = array_merge(
             $this->appends,
@@ -23,7 +26,10 @@ class DocumentTransformers
         return $this;
     }
 
-    public function prepend(array|callable|string $transformers)
+    /**
+     * @param  array<mixed>|callable|string  $transformers
+     */
+    public function prepend(array|callable|string $transformers): static
     {
         $this->prepends = array_merge(
             $this->prepends,
@@ -33,7 +39,10 @@ class DocumentTransformers
         return $this;
     }
 
-    public function use(array $transformers)
+    /**
+     * @param  array<mixed>  $transformers
+     */
+    public function use(array $transformers): static
     {
         $this->transformers = $transformers;
 

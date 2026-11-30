@@ -1,0 +1,23 @@
+{
+    "package": "@scalar/api-reference",
+    "version": "1.78.1",
+    "license": "MIT",
+    "tarball": "https://registry.npmjs.org/@scalar/api-reference/-/api-reference-1.78.1.tgz",
+    "tarball_integrity": "sha512-d2M/gvqTkvrm7YAxcCxqM1xUvB58Ec1yhfw3uPeioHeaK+6j81MU9Z3nmFkIU6O5kMZMprG3dR9VdmxOG8potA==",
+    "fetched": "2026-11-30",
+    "files": {
+        "script": {
+            "file": "standalone-db9d00b7.js",
+            "from": "dist/browser/standalone.js",
+            "cdn": "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.1/dist/browser/standalone.js",
+            "sha256": "db9d00b7ee9259ef90554cbf8b6b0f671c9e0fe8540a33d845630fee68cbb966",
+            "integrity": "sha384-HVpqul+lojb2wwVK554SYr5rD2XqgJZqkYKGl4MyZarBSg+rHR9F0x1LVgzgj7JZ"
+        }
+    },
+    "license_files": {
+        "LICENSE": {
+            "from": "https://raw.githubusercontent.com/scalar/scalar/20151e227922fb9423f71ff8e6f8b6b04c668917/LICENSE",
+            "sha256": "380cd0a6ad700e1f821f2a509f0dd9ff835041cee2d43daf5dedc1adb2bcc620"
+        }
+    }
+}

@@ -2,4 +2,6 @@
 
 namespace Spatie\LaravelData;
 
-class Data {}
+if (! class_exists(Data::class)) {
+    class Data {}
+}

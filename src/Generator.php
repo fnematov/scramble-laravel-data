@@ -8,6 +8,8 @@ use Fnematov\ScrambleLaravelData\Contracts\DocumentTransformer;
 use Fnematov\ScrambleLaravelData\Contracts\RouteProvider;
 use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
 use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\Infer\AnalysisCaches;
+use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\OpenApiVisitor\SchemaEnforceVisitor;
 use Fnematov\ScrambleLaravelData\Support\ContainerUtils;
 use Fnematov\ScrambleLaravelData\Support\Generator\Components;
@@ -45,6 +47,19 @@ class Generator
         return $this;
     }
 
+    /**
+     * Every generation analyses the code from scratch. A method analysed by an earlier generation in the same
+     * container is already in the index, so the index builders that collect the parameters it reads from the
+     * request would not run again, and the inference context would keep extensions bound to an older index.
+     * The static caches are flushed again once the document is built, so a worker keeps no analysis between exports.
+     */
+    private function startFreshAnalysis(): void
+    {
+        app()->forgetInstance(Infer::class);
+        app()->forgetInstance(Index::class);
+        AnalysisCaches::flush();
+    }
+
     private function configureInference(DiagnosticsCollector $diagnostics): void
     {
         Scramble::infer()
@@ -56,6 +71,17 @@ class Generator
     }
 
     public function generate(GeneratorConfig $config): GeneratorResult
+    {
+        $this->startFreshAnalysis();
+
+        try {
+            return $this->build($config);
+        } finally {
+            AnalysisCaches::flush();
+        }
+    }
+
+    private function build(GeneratorConfig $config): GeneratorResult
     {
         $routes = $this->routeProvider->get($config);
         $config = $this->configureSecurityStrategy($routes, $config);
@@ -177,9 +203,15 @@ class Generator
                 ? $defaultProtocol.'://'.$domain.'/'.$config->apiPath()->serverPath()
                 : $config->apiPath()->serverPath(),
         ];
+        $relative = (bool) $config->get('servers_relative', false);
+
         foreach ($servers as $description => $url) {
+            $url = $relative && ! str_contains((string) $url, '://')
+                ? '/'.ltrim((string) $url, '/')
+                : url($url ?: '/');
+
             $openApi->addServer(
-                (new ServerFactory($config->serverVariables->all()))->make(url($url ?: '/'), $description)
+                (new ServerFactory($config->serverVariables->all()))->make($url, (string) $description)
             );
         }
 

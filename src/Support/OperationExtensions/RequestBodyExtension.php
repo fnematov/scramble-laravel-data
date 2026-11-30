@@ -33,6 +33,21 @@ class RequestBodyExtension implements OperationTransformer
 {
     const HTTP_METHODS_WITHOUT_REQUEST_BODY = ['get', 'delete', 'head'];
 
+    /**
+     * Where validated input is documented: query for GET and HEAD; for DELETE, `scramble.delete_body`
+     * (`body` by default — Laravel reads a DELETE body, and a field such as a password must stay out of the URL).
+     *
+     * @return 'query'|'body'
+     */
+    public static function validatedInputLocation(string $method): string
+    {
+        return match (mb_strtolower($method)) {
+            'get', 'head' => 'query',
+            'delete' => config('scramble.delete_body', 'body') === 'query' ? 'query' : 'body',
+            default => 'body',
+        };
+    }
+
     public function __construct(
         protected TypeTransformer $openApiTransformer,
         protected GeneratorConfig $config,
@@ -78,7 +93,11 @@ class RequestBodyExtension implements OperationTransformer
             return;
         }
 
-        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY)) {
+        // A DELETE keeps a body when an extractor put parameters there explicitly, as laravel-data does.
+        $deleteWithBody = $operation->method === 'delete'
+            && collect($allParams)->contains(fn (Parameter $p) => $p->in === 'body');
+
+        if (in_array($operation->method, static::HTTP_METHODS_WITHOUT_REQUEST_BODY) && ! $deleteWithBody) {
             $operation->addParameters($this->prepareQueryParams($allParams));
 
             return;
@@ -109,7 +128,7 @@ class RequestBodyExtension implements OperationTransformer
                 return $r;
             })
             ->filter(fn (ParametersExtractionResult $r) => count($r->parameters) || $r->schemaName)
-            ->map($this->makeSchemaFromResults(...));
+            ->map(fn (ParametersExtractionResult $r) => $this->makeSchemaFromResults($r, $operation->method));
 
         if ($schemas->isEmpty()) {
             return;
@@ -142,7 +161,7 @@ class RequestBodyExtension implements OperationTransformer
         return false;
     }
 
-    protected function makeSchemaFromResults(ParametersExtractionResult $result): Type
+    protected function makeSchemaFromResults(ParametersExtractionResult $result, string $method): Type
     {
         $requestBodySchema = Schema::createFromParameters(
             $parameters = $this->unescapeEscapedDotNamedParameters($this->convertDotNamedParamsToComplexStructures($result->parameters))
@@ -156,14 +175,25 @@ class RequestBodyExtension implements OperationTransformer
             return $requestBodySchema->type;
         }
 
-        $components = $this->openApiTransformer->getComponents();
-        if (! $components->hasSchema($result->schemaName)) {
-            $requestBodySchema->type->setDescription($result->description ?: '');
+        $requestBodySchema->type->setDescription($result->description ?: '');
 
-            $components->addSchema($result->schemaName, $requestBodySchema);
+        $schemaName = $result->schemaName;
+        $components = $this->openApiTransformer->getComponents();
+
+        // The same request may have different rules depending on the HTTP method,
+        // so it gets a method-prefixed schema when the rules do not match the stored one.
+        if (
+            $components->hasSchema($schemaName)
+            && $components->getSchema($schemaName)->toArray() !== $requestBodySchema->toArray()
+        ) {
+            $schemaName = Str::studly(mb_strtolower($method)).$schemaName;
         }
 
-        return new Reference('schemas', $result->schemaName, $components);
+        if (! $components->hasSchema($schemaName)) {
+            $components->addSchema($schemaName, $requestBodySchema);
+        }
+
+        return new Reference('schemas', $schemaName, $components);
     }
 
     /**

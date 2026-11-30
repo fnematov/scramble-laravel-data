@@ -5,13 +5,14 @@ namespace Fnematov\ScrambleLaravelData;
 use Fnematov\ScrambleLaravelData\Configuration\GeneratorConfigCollection;
 use Fnematov\ScrambleLaravelData\Configuration\InferConfig;
 use Fnematov\ScrambleLaravelData\Configuration\OperationTransformers;
-use Fnematov\ScrambleLaravelData\Configuration\ParametersExtractors;
 use Fnematov\ScrambleLaravelData\Console\Commands\AnalyzeDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\CacheDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ClearDocumentationCache;
+use Fnematov\ScrambleLaravelData\Console\Commands\DiffDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ExportDocumentation;
 use Fnematov\ScrambleLaravelData\Contracts\RouteProvider as RouteProviderContract;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\AddDocumentTags;
+use Fnematov\ScrambleLaravelData\DocumentTransformers\ApplyExampleProviders;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\CleanupUnusedResponseReferencesTransformer;
 use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
@@ -25,8 +26,10 @@ use Fnematov\ScrambleLaravelData\Infer\Scope\Index;
 use Fnematov\ScrambleLaravelData\Infer\Scope\LazyShallowReflectionIndex;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileParser;
 use Fnematov\ScrambleLaravelData\Support\DevTools;
+use Fnematov\ScrambleLaravelData\Support\DocsAssets;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthenticationExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\AuthorizationExceptionToResponseExtension;
+use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\ErrorEnvelopeExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\HttpExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\NotFoundExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Support\ExceptionToResponseExtensions\ValidationExceptionToResponseExtension;
@@ -50,6 +53,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\AfterResourceCollection
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\AfterResponseDefinitionCreatedExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ArrayMergeReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ArrStaticMethodReturnTypeExtension;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\DateTimeMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\EloquentBuilderExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\FacadeStaticMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonApiResourceCollectionMethodReturnTypeExtension;
@@ -57,6 +61,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonApiResourceMethodRe
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonResourceExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\JsonResponseMethodReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\LaravelDataPaginatedInferExtension;
+use Fnematov\ScrambleLaravelData\Support\InferExtensions\ListEnvelopeInferExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ModelExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\PaginateMethodsReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\PossibleExceptionInfer;
@@ -72,9 +77,7 @@ use Fnematov\ScrambleLaravelData\Support\InferExtensions\TransformsToResourceCol
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TranslationReturnTypeExtension;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\TypeTraceInfer;
 use Fnematov\ScrambleLaravelData\Support\InferExtensions\ValidatorTypeInfer;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\LaravelDataRequestBodyNudgeExtractor;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\LaravelDataReturnTypeNudgeExtension;
-use Fnematov\ScrambleLaravelData\Support\ProNudge\Extensions\QueryBuilderUsageNudgeExtension;
+use Fnematov\ScrambleLaravelData\Support\Relations\RelationsDocumentTransformer;
 use Fnematov\ScrambleLaravelData\Support\RouteProviders\RouteProvider;
 use Fnematov\ScrambleLaravelData\Support\Type\FunctionType;
 use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
@@ -91,10 +94,12 @@ use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiPaginated
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiResourceResponseToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonApiResourceTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\JsonResourceTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataCollectionTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataListTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataPaginatedTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LengthAwarePaginatorTypeToSchema;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\ListEnvelopeTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PaginatedResourceResponseTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PaginatorTypeToSchema;
 use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\PlainObjectToSchema;
@@ -136,6 +141,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
             ->hasCommand(AnalyzeDocumentation::class)
             ->hasCommand(CacheDocumentation::class)
             ->hasCommand(ClearDocumentationCache::class)
+            ->hasCommand(DiffDocumentation::class)
             ->hasViews('scramble');
 
         $this->app->singleton(FileParser::class, function () {
@@ -217,6 +223,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     AfterEnumRuleDefinitionCreatedExtension::class,
                     AfterInRuleDefinitionCreatedExtension::class,
                     LaravelDataPaginatedInferExtension::class,
+                    ListEnvelopeInferExtension::class,
                 ]);
 
                 return array_merge(
@@ -237,6 +244,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
 
                         new ArrayMergeReturnTypeExtension,
                         new TranslationReturnTypeExtension,
+                        new DateTimeMethodReturnTypeExtension,
 
                         /* Keep this extension last, so the trace info is preserved. */
                         new TypeTraceInfer,
@@ -302,8 +310,10 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     JsonApiPaginatedResourceResponseToSchemaExtension::class,
                     CarbonInterfaceToSchema::class,
                     LaravelDataTypeToSchema::class,
+                    LaravelDataCollectionTypeToSchema::class,
                     LaravelDataListTypeToSchema::class,
                     LaravelDataPaginatedTypeToSchema::class,
+                    ListEnvelopeTypeToSchema::class,
                     VoidTypeToSchema::class,
                 ], $typesToSchemaExtensions),
                 exceptionToResponseExtensionsClasses: $parameters['exceptionToResponseExtensions'] ?? array_merge([
@@ -312,6 +322,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
                     AuthenticationExceptionToResponseExtension::class,
                     HttpExceptionToResponseExtension::class,
                     NotFoundExceptionToResponseExtension::class,
+                    ErrorEnvelopeExceptionToResponseExtension::class,
                 ], $exceptionToResponseExtensions),
             );
         });
@@ -319,6 +330,12 @@ class ScrambleServiceProvider extends PackageServiceProvider
 
     public function bootingPackage()
     {
+        foreach (DocsAssets::BUNDLES as $bundle) {
+            $this->publishes([
+                DocsAssets::distPath($bundle) => public_path(DocsAssets::publicDirectory($bundle)),
+            ], [DocsAssets::publishTag($bundle), 'scramble-assets']);
+        }
+
         Scramble::configure()
             ->useConfig(config('scramble'))
             ->withOperationTransformers(function (OperationTransformers $transformers) {
@@ -333,6 +350,8 @@ class ScrambleServiceProvider extends PackageServiceProvider
             })
             ->withDocumentTransformers([
                 AddDocumentTags::class,
+                RelationsDocumentTransformer::class,
+                ApplyExampleProviders::class,
                 CleanupUnusedResponseReferencesTransformer::class,
             ]);
 
@@ -346,27 +365,9 @@ class ScrambleServiceProvider extends PackageServiceProvider
             Scramble::configure()->expose(false);
         }
 
-        $this->registerProNudge();
-
         $this->app->booted(function () {
             $this->registerRoutes();
         });
-    }
-
-    private function registerProNudge(): void
-    {
-        if (class_exists('Dedoc\ScramblePro\ScrambleProServiceProvider')) {
-            return;
-        }
-
-        Scramble::configure()
-            ->withOperationTransformers([
-                LaravelDataReturnTypeNudgeExtension::class,
-                QueryBuilderUsageNudgeExtension::class,
-            ])
-            ->withParametersExtractors(function (ParametersExtractors $extractors) {
-                $extractors->append(LaravelDataRequestBodyNudgeExtractor::class);
-            });
     }
 
     private function registerRoutes(): void

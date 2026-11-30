@@ -11,6 +11,7 @@ use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\Rule
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Routing\Route;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Spatie\LaravelData\LaravelDataServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -56,6 +57,7 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
+            LaravelDataServiceProvider::class,
             ScrambleServiceProvider::class,
         ];
     }
@@ -65,6 +67,8 @@ class TestCase extends Orchestra
         config()->set('database.default', 'testing');
         config()->set('scout.driver', 'collection');
         config()->set('permission.table_names.roles', 'roles');
+        // Exact-schema assertions elsewhere; tests/Examples turns providers on.
+        config()->set('scramble.examples.providers', []);
     }
 
     protected function defineDatabaseMigrations()

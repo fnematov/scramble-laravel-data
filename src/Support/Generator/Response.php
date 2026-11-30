@@ -46,6 +46,13 @@ class Response implements JsonSerializable, OpenApiSerializable
         return new self($code);
     }
 
+    public static function json(int|string $code, string $description, Type $body): self
+    {
+        return (new self($code))
+            ->setDescription($description)
+            ->setContent('application/json', $body instanceof Reference ? $body : Schema::fromType($body));
+    }
+
     /**
      * @return $this
      */

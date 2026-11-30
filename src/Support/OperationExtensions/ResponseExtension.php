@@ -4,13 +4,16 @@ namespace Fnematov\ScrambleLaravelData\Support\OperationExtensions;
 
 use Fnematov\ScrambleLaravelData\Attributes\IgnoreResponse;
 use Fnematov\ScrambleLaravelData\Attributes\Response as ResponseAttribute;
+use Fnematov\ScrambleLaravelData\Attributes\ResponseStatus;
 use Fnematov\ScrambleLaravelData\Attributes\WithRelations;
+use Fnematov\ScrambleLaravelData\Contracts\ResponseStatusResolver;
 use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
 use Fnematov\ScrambleLaravelData\Infer\Services\FileNameResolver;
 use Fnematov\ScrambleLaravelData\Support\Generator\Combined\AnyOf;
 use Fnematov\ScrambleLaravelData\Support\Generator\Header;
 use Fnematov\ScrambleLaravelData\Support\Generator\Link;
 use Fnematov\ScrambleLaravelData\Support\Generator\Operation;
+use Fnematov\ScrambleLaravelData\Support\Generator\Parameter;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Response;
 use Fnematov\ScrambleLaravelData\Support\Generator\Schema;
@@ -19,8 +22,11 @@ use Fnematov\ScrambleLaravelData\Support\JsonResource\AppliesWithRelationsAttrib
 use Fnematov\ScrambleLaravelData\Support\RouteInfo;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Fnematov\ScrambleLaravelData\Support\Type\Union;
+use Fnematov\ScrambleLaravelData\Support\TypeToSchemaExtensions\LaravelDataTypeToSchema;
 use Illuminate\Support\Collection;
 use ReflectionAttribute;
+use Spatie\LaravelData\Support\DataConfig;
+use Spatie\LaravelData\Support\Partials\PartialType;
 
 class ResponseExtension extends OperationExtension
 {
@@ -40,6 +46,53 @@ class ResponseExtension extends OperationExtension
             }
 
             $operation->addResponse($response);
+        }
+
+        $this->addLaravelDataPartials($operation, $responses);
+    }
+
+    /**
+     * The include/exclude/only/except query parameters laravel-data reads for the response Data, as it allows them.
+     *
+     * @param  Collection<int, Response|Reference>  $responses
+     */
+    private function addLaravelDataPartials(Operation $operation, Collection $responses): void
+    {
+        $dataClasses = $responses
+            ->map(fn ($response) => $response instanceof Response ? $response->getAttribute('laravelDataPartials') : null)
+            ->filter(fn ($class) => is_string($class) && class_exists($class))
+            ->unique();
+
+        $className = $dataClasses->first();
+
+        if ($dataClasses->count() !== 1 || ! is_string($className)) {
+            return;
+        }
+
+        $dataClass = app(DataConfig::class)->getDataClass($className);
+        $existing = array_map(fn ($parameter) => $parameter instanceof Parameter ? $parameter->name : null, $operation->parameters);
+
+        foreach (PartialType::cases() as $partialType) {
+            $allowed = $partialType->getAllowedPartials($dataClass);
+            $name = $partialType->getRequestParameterName();
+
+            if ($allowed === [] || in_array($name, $existing, true)) {
+                continue;
+            }
+
+            $items = new OpenApiTypes\StringType;
+
+            if ($allowed !== null && ! in_array('*', $allowed, true)) {
+                $items->enum(array_values($allowed));
+            }
+
+            $operation->addParameters([
+                Parameter::make($name, 'query')
+                    ->description("Comma-separated lazy properties to {$partialType->getVerb()} in the response.")
+                    ->setSchema(Schema::fromType((new OpenApiTypes\ArrayType)->setItems($items)))
+                    ->setStyle('form')
+                    ->setExplode(false),
+            ]);
         }
     }
 
@@ -76,6 +129,7 @@ class ResponseExtension extends OperationExtension
             })
             ->map($this->openApiTransformer->toResponse(...))
             ->filter()
+            ->map(fn (Response|Reference $response) => $this->applyLaravelDataStatus($response, $routeInfo))
             ->unique(fn ($response) => ($response instanceof Response ? $response->code : 'ref').':'.json_encode($response->toArray()))
             ->values();
 
@@ -89,6 +143,43 @@ class ResponseExtension extends OperationExtension
             ->values()
             ->concat($references)
             ->values();
+    }
+
+    private function applyLaravelDataStatus(Response|Reference $response, RouteInfo $routeInfo): Response|Reference
+    {
+        $dataClass = $response instanceof Response ? $response->getAttribute('laravelDataClass') : null;
+
+        if (is_string($dataClass) && class_exists($dataClass) && $response->code === 200) {
+            $status = $this->declaredStatus($dataClass, $routeInfo)
+                ?? LaravelDataTypeToSchema::responseStatus($dataClass, $routeInfo->method);
+
+            $response->code = $this->statusResolver()?->resolve($dataClass, $routeInfo, $status) ?? $status;
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param  class-string  $dataClass
+     */
+    private function declaredStatus(string $dataClass, RouteInfo $routeInfo): ?int
+    {
+        $attribute = $routeInfo->reflectionAction()?->getAttributes(ResponseStatus::class)[0]
+            ?? (new \ReflectionClass($dataClass))->getAttributes(ResponseStatus::class)[0]
+            ?? null;
+
+        return $attribute?->newInstance()->status;
+    }
+
+    private function statusResolver(): ?ResponseStatusResolver
+    {
+        $class = $this->config->get('laravel_data.status_resolver', config('scramble.laravel_data.status_resolver'));
+
+        if (! is_string($class) || ! is_a($class, ResponseStatusResolver::class, true)) {
+            return null;
+        }
+
+        return app($class);
     }
 
     private function applyResponseTypeModifyingAttributes(Type $returnType, RouteInfo $routeInfo): Type

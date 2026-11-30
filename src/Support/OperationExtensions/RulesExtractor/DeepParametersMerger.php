@@ -226,10 +226,14 @@ class DeepParametersMerger
                 $base->addProperty($key, (new ObjectType)->addProperties($existingType));
             }
 
-            return $this->getOrCreateDeepTypeContainer(
-                $base->properties[$key],
+            $container = $base->properties[$key] ?? new UnknownType;
+            $deepContainer = $this->getOrCreateDeepTypeContainer(
+                $container,
                 collect($path)->splice(1)->values()->all(),
             );
+            $base->properties[$key] = $container;
+
+            return $deepContainer;
         }
     }
 

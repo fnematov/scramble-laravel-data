@@ -15,6 +15,7 @@ class Schema implements JsonSerializable, OpenApiSerializable
 
     private ?string $title = null;
 
+    /** @return static */
     public static function fromType(Type $type)
     {
         $schema = new static;
@@ -23,6 +24,7 @@ class Schema implements JsonSerializable, OpenApiSerializable
         return $schema;
     }
 
+    /** @return $this */
     private function setType(Type $type)
     {
         $this->type = $type;
@@ -45,7 +47,7 @@ class Schema implements JsonSerializable, OpenApiSerializable
                 $type->addProperty($parameter->name, $paramType);
             })
             ->tap(fn (Collection $params) => $type->setRequired(
-                $params->where('required', true)->map->name->values()->all()
+                $params->where('required', true)->map(fn (Parameter $parameter): string => $parameter->name)->values()->all()
             ));
 
         return $schema;

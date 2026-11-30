@@ -84,6 +84,28 @@ class Operation implements JsonSerializable, OpenApiSerializable
         return $this;
     }
 
+    /**
+     * Adds the response unless the operation already has it: the same component reference, or an identical inline response.
+     *
+     * @return $this
+     */
+    public function addResponseOnce(Response|Reference $response): self
+    {
+        foreach ($this->responses ?? [] as $existing) {
+            $same = $existing instanceof Reference && $response instanceof Reference
+                ? $existing->referenceType === $response->referenceType && $existing->fullName === $response->fullName
+                : $existing instanceof Response && $response instanceof Response
+                    && $existing->code === $response->code
+                    && json_encode($existing->toArray()) === json_encode($response->toArray());
+
+            if ($same) {
+                return $this;
+            }
+        }
+
+        return $this->addResponse($response);
+    }
+
     public function addCallback(string $name, Callback|Reference $callback): self
     {
         $this->callbacks[$name] = $callback;
