@@ -296,7 +296,8 @@ The item class comes from the factory call or a `@return ListResponse<UserData>`
   property's `@example`, else its default, the first enum case, a nested component's own example, a sample
   for the format (`date-time`, `email`, `uuid`, …) or a placeholder of the type; a key that cannot be sampled
   truthfully (a `pattern`, a binary string, `mixed`, a self-reference) is left out. Set
-  `scramble.laravel_data.examples` to `false` to turn it off
+  `scramble.laravel_data.examples` to `false` to turn it off. The property values themselves come from the
+  [example providers](#example-providers), so the component example carries the same realistic values
 - **Strict mode** — with `scramble.laravel_data.unresolved_types` set to `fail`, a property the export
   cannot type — a list whose element type is written nowhere included — stops the export with its class and
   name instead of being documented untyped
@@ -511,6 +512,54 @@ an argument whose class extends the key matches too.
 
 A describer is built through the container and can ask for the `TypeTransformer`, the `GeneratorConfig` or
 `Infer` in its constructor.
+
+### Example providers
+
+Every schema node without an example — a component property, a parameter, a request body field, a response
+field — gets one from the providers in `scramble.examples.providers`, asked in order. The first non-null
+value that **satisfies the node's own schema** (type, format, enum, pattern, length, range) wins; a value that
+does not is dropped and the next provider is asked, so a wrong guess never ships. A `$ref` never gets a
+sibling example and no component is renamed: the providers run on the finished document.
+
+```php
+'examples' => [
+    'providers' => [
+        \App\OpenApi\DomainExampleProvider::class,                                   // yours first
+        \Fnematov\ScrambleLaravelData\Support\Examples\GenericExampleProvider::class, // the default
+    ],
+],
+```
+
+```php
+use Fnematov\ScrambleLaravelData\Contracts\ExampleProvider;
+use Fnematov\ScrambleLaravelData\Support\Examples\ExampleContext;
+
+final class DomainExampleProvider implements ExampleProvider
+{
+    public function example(ExampleContext $context): mixed
+    {
+        return match ($context->name) {
+            'inn' => '123456789',
+            'legal_name' => 'Acme LLC',
+            default => null, // the next provider decides
+        };
+    }
+}
+```
+
+`ExampleContext` carries the node's `name`, its dotted `path` (`items.*.sku`, the shape of a validation key;
+a parameter's path is its name, `filter[status]`), the `location` (`component`, `body`, `response`, `query`,
+`path`, `header`, `cookie`), the owning `class` of a component, the field's validation `rules` when the node
+was built from them (`rule('digits')` → `['9']`) and the OpenAPI `schema` itself, with `type()`, `format()`,
+`enum()`, `pattern()`, `nullable()`, `minimum()`/`maximum()`, `minLength()`/`maxLength()` and
+`minItems()`/`maxItems()`.
+
+The built-in `GenericExampleProvider` is deterministic (no randomness, no Faker): the first enum case; a
+value per format (`email`, `uri`, `uuid`, `date`, `date-time`, `ipv4`, `ipv6`, …); a value read from the name
+(`id` and `*_id` → a small positive integer, `email`, `phone`, `url`, `*_at` → a date-time, `*_date` → a date,
+`page`/`per_page`, `lat`/`lng`, …) or a `digits:N` rule (an N-digit string); booleans `true`; otherwise a
+short phrase from the name, fitted to the length bounds. It leaves alone a node with a default, a const or a
+`pattern`. An empty `providers` list adds no examples.
 
 ### Global parameters and response headers
 

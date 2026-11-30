@@ -7,6 +7,7 @@ use DateTimeInterface;
 use Fnematov\ScrambleLaravelData\Attributes\SchemaName;
 use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticSeverity;
 use Fnematov\ScrambleLaravelData\Diagnostics\GenericDiagnostic;
+use Fnematov\ScrambleLaravelData\DocumentTransformers\ApplyExampleProviders;
 use Fnematov\ScrambleLaravelData\Extensions\TypeToSchemaExtension;
 use Fnematov\ScrambleLaravelData\Infer;
 use Fnematov\ScrambleLaravelData\OpenApiContext;
@@ -273,8 +274,12 @@ class LaravelDataTypeToSchema extends TypeToSchemaExtension
                 $schema->setDescription($summary);
             }
 
-            if (! $input && config('scramble.laravel_data.examples', true) && ($example = SchemaExample::forComponent($schema)) !== null) {
-                $schema->examples([$example]);
+            if (! $input && config('scramble.laravel_data.examples', true)) {
+                $schema->setAttribute(ApplyExampleProviders::AUTO_EXAMPLE, true);
+
+                if (($example = SchemaExample::forComponent($schema)) !== null) {
+                    $schema->examples([$example]);
+                }
             }
 
             return $schema;
