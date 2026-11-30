@@ -3,21 +3,19 @@
 namespace Fnematov\ScrambleLaravelData\Support\Relations;
 
 /**
- * The `x-relations` of an operation as Markdown, linking each operation by the viewer's anchor: `#/operations/<id>`
- * for Stoplight Elements, `#operations/<id>` for Fabric.
+ * The `x-relations` of an operation as Markdown, linking each operation by the hash the active viewer opens it
+ * under (`OperationAnchor`).
  */
 class RelationsMarkdown
 {
-    public const ELEMENTS_ANCHOR = '#/operations/';
-
-    public const FABRIC_ANCHOR = '#operations/';
-
     /**
      * @param  array<string, list<array<string, mixed>>>  $relations
+     * @param  ?callable(string): string  $href  the anchor of an operationId; Stoplight Elements' by default
      */
-    public static function render(array $relations, string $anchor = self::ELEMENTS_ANCHOR): string
+    public static function render(array $relations, ?callable $href = null): string
     {
-        $link = fn (mixed $operationId) => self::link($operationId, $anchor);
+        $href ??= fn (string $operationId) => OperationAnchor::for('elements')->href($operationId);
+        $link = fn (mixed $operationId) => self::link($operationId, $href);
         $sections = [];
 
         if ($lines = array_map(fn (array $item) => self::input($item, $link), $relations['input_from'] ?? [])) {
@@ -60,11 +58,14 @@ class RelationsMarkdown
         return is_scalar($value) ? (string) $value : '';
     }
 
-    private static function link(mixed $operationId, string $anchor): string
+    /**
+     * @param  callable(string): string  $href
+     */
+    private static function link(mixed $operationId, callable $href): string
     {
         $id = is_string($operationId) ? $operationId : '';
 
-        return '[`'.$id.'`]('.$anchor.rawurlencode($id).')';
+        return '[`'.$id.'`]('.$href($id).')';
     }
 
     /**

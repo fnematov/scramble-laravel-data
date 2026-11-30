@@ -38,7 +38,18 @@ class RelationsDocumentTransformer implements DocumentTransformer
         $this->index = $this->index($operations);
         $inference = config('scramble.relations.infer', true) ? new RelationsInference($pairs, $document->components) : null;
         $paths = new RelationPaths($document->components);
-        $anchor = $context->config->get('renderer') === 'fabric' ? RelationsMarkdown::FABRIC_ANCHOR : RelationsMarkdown::ELEMENTS_ANCHOR;
+        $anchor = OperationAnchor::for($context->config->get('renderer'));
+        $documentPaths = [];
+
+        foreach ($pairs as [$path, $operation]) {
+            $documentPaths[spl_object_id($operation)] = $path;
+        }
+
+        $href = function (string $operationId) use ($anchor, $documentPaths) {
+            $operation = $this->index[$operationId] ?? null;
+
+            return $anchor->href($operationId, $operation, $operation ? $documentPaths[spl_object_id($operation)] ?? null : null);
+        };
 
         /** @var array<string, array<string, list<array<string, mixed>>>> $sections */
         $sections = [];
@@ -121,7 +132,7 @@ class RelationsDocumentTransformer implements DocumentTransformer
             $this->markSources($operation, $ordered['input_from'] ?? [], $paths);
 
             if (config('scramble.relations.markdown', true)) {
-                $operation->description(trim($operation->description."\n\n".RelationsMarkdown::render($ordered, $anchor)));
+                $operation->description(trim($operation->description."\n\n".RelationsMarkdown::render($ordered, $href)));
             }
         }
     }
