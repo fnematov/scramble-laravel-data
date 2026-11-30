@@ -3,13 +3,11 @@
 namespace Fnematov\ScrambleLaravelData\OpenApiVisitor;
 
 use Fnematov\ScrambleLaravelData\AbstractOpenApiVisitor;
-use Fnematov\ScrambleLaravelData\Exceptions\InvalidSchema;
-use Fnematov\ScrambleLaravelData\Exceptions\RouteAware;
+use Fnematov\ScrambleLaravelData\Diagnostics\DiagnosticsCollector;
 use Fnematov\ScrambleLaravelData\OpenApiTraverser;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\Support\Generator\Reference;
 use Fnematov\ScrambleLaravelData\Support\Generator\Types\Type;
-use Illuminate\Routing\Route;
 
 class SchemaEnforceVisitor extends AbstractOpenApiVisitor
 {
@@ -18,17 +16,21 @@ class SchemaEnforceVisitor extends AbstractOpenApiVisitor
     protected static array $handledReferences = [];
 
     public function __construct(
-        private Route $route,
+        private DiagnosticsCollector $diagnostics,
         private bool $throwExceptions = true,
-        protected array &$exceptions = [],
     ) {}
+
+    public static function flushHandledReferences(): void
+    {
+        static::$handledReferences = [];
+    }
 
     public function popReferences()
     {
         return tap($this->operationReferences, fn () => $this->operationReferences = []);
     }
 
-    public function enter($object, array $path = [])
+    public function enter($object, array $path = []): void
     {
         if ($object instanceof Reference) {
             if (array_key_exists($object->fullName, static::$handledReferences)) {
@@ -43,28 +45,18 @@ class SchemaEnforceVisitor extends AbstractOpenApiVisitor
         }
     }
 
-    protected function validateSchema($object, $path)
+    protected function validateSchema($object, $path): void
     {
-        $exceptions = [];
-        try {
-            $exceptions = Scramble::getSchemaValidator()->validate(
-                $object,
-                implode('/', array_map(OpenApiTraverser::normalizeJsonPointerReferenceToken(...), $path)),
-            );
-        } catch (InvalidSchema $e) {
-            $e->setRoute($this->route);
+        $pointer = implode('/', array_map(OpenApiTraverser::normalizeJsonPointerReferenceToken(...), $path));
 
-            if ($this->throwExceptions) {
-                throw $e;
-            }
+        [$diagnostics, $exception] = Scramble::getSchemaValidator()->validate($object, $pointer);
 
-            $this->exceptions[] = $e;
+        foreach ($diagnostics as $diagnostic) {
+            $this->diagnostics->report($diagnostic);
         }
-        foreach ($exceptions as $exception) {
-            if ($exception instanceof RouteAware) {
-                $exception->setRoute($this->route);
-            }
+
+        if ($this->throwExceptions && $exception) {
+            throw $exception;
         }
-        $this->exceptions = array_merge($this->exceptions, $exceptions);
     }
 }

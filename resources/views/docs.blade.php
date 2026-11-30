@@ -1,15 +1,25 @@
+@php
+    $elementsScript = \Fnematov\ScrambleLaravelData\Support\DocsAssets::file($config, 'elements', 'script');
+    $elementsStyle = \Fnematov\ScrambleLaravelData\Support\DocsAssets::file($config, 'elements', 'style');
+    $published = $elementsScript['published'] && $elementsStyle['published'];
+    $nonce = \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config);
+@endphp
 <!doctype html>
-<html lang="en" data-theme="{{ $config->get('ui.theme', 'light') }}">
+<html lang="en" data-theme="{{ $config->renderer()->get('theme', 'light') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="color-scheme" content="{{ $config->get('ui.theme', 'light') }}">
+    <meta name="color-scheme" content="{{ $config->renderer()->get('theme', 'light') }}">
     <title>{{ $config->get('ui.title') ?? config('app.name') . ' - API Docs' }}</title>
 
-    <script src="https://unpkg.com/@stoplight/elements@8.4.2/web-components.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements@8.4.2/styles.min.css">
+    @if($published)
+    <script src="{{ $elementsScript['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsScript) }}{{ $nonce }}></script>
+    <link rel="stylesheet" href="{{ $elementsStyle['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsStyle) }}{{ $nonce }}>
+    @endif
 
-    <script>
+    @include('scramble::dev-tools', ['renderer' => 'elements'])
+
+    <script{{ $nonce }}>
         const originalFetch = window.fetch;
 
         // intercept TryIt requests and add the XSRF-TOKEN header,
@@ -49,9 +59,9 @@
         };
     </script>
 
-    <style>
+    <style{{ $nonce }}>
         html, body { margin:0; height:100%; }
-        body { background-color: var(--color-canvas); }
+        body { background-color: var(--color-canvas); height: 100vh; overflow-y: hidden; }
         /* issues about the dark theme of stoplight/mosaic-code-viewer using web component:
          * https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
          */
@@ -75,25 +85,30 @@
         }
     </style>
 </head>
-<body style="height: 100vh; overflow-y: hidden">
+<body>
+@if(! $published)
+    <p>
+        The Stoplight Elements viewer is not published yet. Run
+        <code>php artisan vendor:publish --tag=scramble-elements-assets --force</code>,
+        or set <code>scramble.ui.assets.elements.source</code> to <code>cdn</code>.
+    </p>
+@else
 <elements-api
     id="docs"
-    tryItCredentialsPolicy="{{ $config->get('ui.try_it_credentials_policy', 'include') }}"
-    router="hash"
-    @if($config->get('ui.hide_try_it')) hideTryIt="true" @endif
-    @if($config->get('ui.hide_schemas')) hideSchemas="true" @endif
-    @if($config->get('ui.logo')) logo="{{ $config->get('ui.logo') }}" @endif
-    @if($config->get('ui.layout')) layout="{{ $config->get('ui.layout') }}" @endif
+    @foreach($config->renderer()->all(except: ['theme']) as $key => $value)
+        @continue(! $value)
+        {{ $key }}="{{ $value === true ? 'true' : ($value === false ? 'false' : $value) }}"
+    @endforeach
 />
-<script>
+<script{{ $nonce }}>
     (async () => {
         const docs = document.getElementById('docs');
         docs.apiDescriptionDocument = @json($spec);
     })();
 </script>
 
-@if($config->get('ui.theme', 'light') === 'system')
-    <script>
+@if($config->renderer()->get('theme', 'light') === 'system')
+    <script{{ $nonce }}>
         var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
         function updateTheme(e) {
@@ -109,6 +124,7 @@
         mediaQuery.addEventListener('change', updateTheme);
         updateTheme(mediaQuery);
     </script>
+@endif
 @endif
 </body>
 </html>

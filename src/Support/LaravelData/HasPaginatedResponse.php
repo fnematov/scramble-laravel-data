@@ -10,6 +10,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * Usage:
  *   return UserData::paginated(User::query()->paginate());
  *   return UserData::list(User::query()->get());
+ *
+ * @deprecated Return laravel-data's own `Data::collect()` (documented as its `{data, links, meta}` envelope)
+ *             or declare your envelope in `scramble.laravel_data.list_envelopes`. Removed in the next major.
  */
 trait HasPaginatedResponse
 {

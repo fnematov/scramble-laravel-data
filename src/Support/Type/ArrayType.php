@@ -16,12 +16,12 @@ class ArrayType extends AbstractType
 
     public function getOffsetValueType(Type $offset): Type
     {
-        return $this->value;
+        return TypeHelper::markMayBeUndefinedInCoalesce($this->value);
     }
 
-    public function accepts(Type $otherType): bool
+    protected function acceptsAtomic(Type $otherType): bool
     {
-        if (parent::accepts($otherType)) {
+        if (parent::acceptsAtomic($otherType)) {
             return true;
         }
 

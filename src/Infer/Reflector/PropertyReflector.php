@@ -44,6 +44,11 @@ class PropertyReflector
         );
     }
 
+    public static function flushCache(): void
+    {
+        self::$cache = [];
+    }
+
     public function getPropertyCode(): string
     {
         return $this->getPropertyNodeDeclarationSource();
@@ -76,6 +81,7 @@ class PropertyReflector
         $attributeBracketDepth = 0;
         $inParamList = false;
         $paramParenDepth = 0;
+        $pendingClosures = 0;
         $result = '';
 
         foreach ($tokens as $t) {
@@ -163,6 +169,18 @@ class PropertyReflector
                 // stop collecting at the semicolon that closes this property
                 if ($text === ';' && $braceLevel === 1) {
                     break;
+                }
+
+                if ($id === T_FUNCTION && $braceLevel === 1) {
+                    $pendingClosures++;
+                }
+
+                if ($text === '}' && $braceLevel === 1) {
+                    if ($pendingClosures === 0) {
+                        break;
+                    }
+
+                    $pendingClosures--;
                 }
             }
         }

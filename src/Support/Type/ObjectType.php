@@ -2,20 +2,30 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Type;
 
+use Fnematov\ScrambleLaravelData\Infer\Context;
 use Fnematov\ScrambleLaravelData\Infer\Contracts\ArgumentTypeBag;
 use Fnematov\ScrambleLaravelData\Infer\Definition\FunctionLikeDefinition;
 use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\MethodCallEvent;
 use Fnematov\ScrambleLaravelData\Infer\Extensions\Event\PropertyFetchEvent;
-use Fnematov\ScrambleLaravelData\Infer\Extensions\ExtensionsBroker;
 use Fnematov\ScrambleLaravelData\Infer\Scope\GlobalScope;
 use Fnematov\ScrambleLaravelData\Infer\Scope\Scope;
 use Fnematov\ScrambleLaravelData\Infer\UnresolvableArgumentTypeBag;
 
 class ObjectType extends AbstractType
 {
+    /**
+     * @var array<string, Type>
+     */
+    public array $propertyTypes = [];
+
     public function __construct(
         public string $name,
     ) {}
+
+    public function nodes(): array
+    {
+        return ['propertyTypes'];
+    }
 
     public function isInstanceOf(string $className): bool
     {
@@ -28,16 +38,42 @@ class ObjectType extends AbstractType
 
     public function isSame(Type $type)
     {
-        return false;
+        if (! $type instanceof static || $type->name !== $this->name) {
+            return false;
+        }
+
+        if (count($type->propertyTypes) !== count($this->propertyTypes)) {
+            return false;
+        }
+
+        foreach ($this->propertyTypes as $propertyName => $propertyType) {
+            if (! isset($type->propertyTypes[$propertyName]) || ! $propertyType->isSame($type->propertyTypes[$propertyName])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function withAssignedPropertyType(string $propertyName, Type $assignedType): static
+    {
+        $result = $this->clone();
+        $result->propertyTypes[$propertyName] = $assignedType;
+
+        return $result;
     }
 
     public function getPropertyType(string $propertyName, Scope $scope = new GlobalScope): Type
     {
-        if ($propertyType = app(ExtensionsBroker::class)->getPropertyType(new PropertyFetchEvent(
+        if ($propertyType = Context::getInstance()->extensionsBroker->getPropertyType(new PropertyFetchEvent(
             instance: $this,
             name: $propertyName,
             scope: $scope,
         ))) {
+            return $propertyType;
+        }
+
+        if ($propertyType = $this->propertyTypes[$propertyName] ?? null) {
             return $propertyType;
         }
 
@@ -62,21 +98,22 @@ class ObjectType extends AbstractType
         $arguments = $arguments instanceof ArgumentTypeBag ? $arguments : new UnresolvableArgumentTypeBag($arguments);
         $classDefinition = $scope->index->getClass($this->name);
 
-        if ($returnType = app(ExtensionsBroker::class)->getMethodReturnType(new MethodCallEvent(
+        if ($returnType = Context::getInstance()->extensionsBroker->getMethodReturnType(new MethodCallEvent(
             instance: $this,
             name: $methodName,
             scope: $scope,
             arguments: $arguments,
-            methodDefiningClassName: $definingClassName = $classDefinition ? $classDefinition->getMethodDefiningClassName($methodName, $scope->index) : $this->name,
+            methodDefiningClassName: $classDefinition ? $classDefinition->getMethodDefiningClassName($methodName, $scope->index) : $this->name,
         ))) {
             return $returnType;
         }
 
-        /*
-         * For now, when parent class is in `vendor`, we may do not know that certain definition exists.
-         */
+        if (! $classDefinition) {
+            return new UnknownType;
+        }
+
         if (! $methodDefinition = $this->getMethodDefinition($methodName)) {
-            return new UnknownType("No method {$definingClassName}@{$methodName} definition found, it may be located in `vendor` which is not analyzed.");
+            return new NeverType;
         }
 
         $returnType = $methodDefinition->getReturnType();
@@ -87,13 +124,18 @@ class ObjectType extends AbstractType
             : $returnType;
     }
 
-    public function accepts(Type $otherType): bool
+    protected function acceptsAtomic(Type $otherType): bool
     {
         if (! $otherType instanceof ObjectType) {
             return false;
         }
 
         return is_a($otherType->name, $this->name, true);
+    }
+
+    public function acceptedBy(Type $otherType): bool
+    {
+        return $otherType->accepts($this);
     }
 
     public function toString(): string

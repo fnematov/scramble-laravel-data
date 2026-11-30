@@ -34,6 +34,11 @@ class MethodReflector
         );
     }
 
+    public static function flushCache(): void
+    {
+        self::$cache = [];
+    }
+
     public function getNameContext(): NameContext
     {
         return $this->getClassReflector()->getNameContext();

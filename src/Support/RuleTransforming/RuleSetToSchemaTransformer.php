@@ -61,6 +61,8 @@ class RuleSetToSchemaTransformer
             $schema->setAttribute('required', $isRequired);
         }
 
+        $schema->setAttribute('validationRules', self::ruleNames($rules));
+
         return $schema;
     }
 
@@ -99,6 +101,7 @@ class RuleSetToSchemaTransformer
 
         $extensions = $this->config
             ->instances(RuleTransformer::class, [
+                RuleSetToSchemaTransformer::class => $this,
                 TypeTransformer::class => $this->openApiTransformer,
                 RulesMapper::class => new RulesMapper($this->openApiTransformer, $this),
             ])
@@ -186,6 +189,17 @@ class RuleSetToSchemaTransformer
                 }
             })
             ->sortByDesc(self::rulesSorter(...));
+    }
+
+    /**
+     * The rules as plain strings (`digits:9`), an object rule as its class name, for example providers to read.
+     *
+     * @param  Collection<int, Rule>  $rules
+     * @return list<string>
+     */
+    private static function ruleNames(Collection $rules): array
+    {
+        return array_values($rules->map(fn ($rule) => is_string($rule) ? $rule : $rule::class)->all());
     }
 
     /**

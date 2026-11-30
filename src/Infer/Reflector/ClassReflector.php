@@ -34,6 +34,11 @@ class ClassReflector
         );
     }
 
+    public static function flushCache(): void
+    {
+        self::$cache = [];
+    }
+
     public function getReflection(): ReflectionClass
     {
         return new ReflectionClass($this->className);

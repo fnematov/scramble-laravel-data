@@ -37,6 +37,8 @@ class DeepParametersMerger
      */
     private function handleNested(Collection $parameters): Collection
     {
+        $originalKeys = $parameters->keys();
+
         /**
          * @var Collection<string, Parameter> $forcedFlatParameters
          * @var Collection<string, Parameter> $maybeDeepParameters
@@ -93,7 +95,10 @@ class DeepParametersMerger
 
         return $parameters
             ->merge($forcedFlatParameters)
-            ->merge($nested);
+            ->merge($nested)
+            ->sortBy(fn ($_, $key) => $originalKeys->search(
+                fn ($k) => $k === $key || self::splitOnUnescapedDots($k)[0] === $key
+            ));
     }
 
     private function setDeepType(Type &$base, string $key, Parameter $parameter): void
@@ -142,7 +147,7 @@ class DeepParametersMerger
                 ->addRequired($parameter->required ? [$settingKey] : []);
         }
 
-        if ($isSettingArrayItems && $containingType instanceof ObjectType) {
+        if ($isSettingArrayItems) {
             $containingType->properties = collect($containingType->properties)
                 ->map(fn ($prop) => $prop instanceof UnknownType ? $typeToSet : $prop)
                 ->all();
@@ -168,7 +173,7 @@ class DeepParametersMerger
 
         if (count($path) === 1) {
             if ($key !== '*' && $base instanceof ArrayType) {
-                $base = new ObjectType;
+                $base = (new ObjectType)->addProperties($base);
             }
 
             return $base;
@@ -221,10 +226,14 @@ class DeepParametersMerger
                 $base->addProperty($key, (new ObjectType)->addProperties($existingType));
             }
 
-            return $this->getOrCreateDeepTypeContainer(
-                $base->properties[$key],
+            $container = $base->properties[$key] ?? new UnknownType;
+            $deepContainer = $this->getOrCreateDeepTypeContainer(
+                $container,
                 collect($path)->splice(1)->values()->all(),
             );
+            $base->properties[$key] = $container;
+
+            return $deepContainer;
         }
     }
 
@@ -236,7 +245,7 @@ class DeepParametersMerger
         }
 
         $paramType->setDescription($parameter->description);
-        $paramType->example($parameter->example);
+        $paramType->examples([$parameter->example]);
 
         return $paramType;
     }

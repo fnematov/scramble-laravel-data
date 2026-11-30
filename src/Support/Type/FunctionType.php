@@ -2,6 +2,8 @@
 
 namespace Fnematov\ScrambleLaravelData\Support\Type;
 
+use Closure;
+
 class FunctionType extends AbstractType implements FunctionLikeType
 {
     public string $name;
@@ -9,6 +11,12 @@ class FunctionType extends AbstractType implements FunctionLikeType
     public array $arguments;
 
     public Type $returnType;
+
+    /**
+     * Native or phpdoc return from the AST pass. Not a type-graph node, so
+     * resolution still walks `$returnType` (the inferred body, including references).
+     */
+    public ?Type $declaredReturnType = null;
 
     public array $templates = [];
 
@@ -46,11 +54,18 @@ class FunctionType extends AbstractType implements FunctionLikeType
         return $this->returnType;
     }
 
+    public function acceptedBy(Type $otherType): bool
+    {
+        return parent::acceptedBy($otherType)
+            || $otherType->isInstanceOf(Closure::class);
+    }
+
     public function isSame(Type $type)
     {
         return $type instanceof static
             && $this->returnType->isSame($type->returnType)
-            && collect($this->arguments)->every(fn (Type $t, $i) => $t->isSame($type->arguments[$i]));
+            && count($this->arguments) === count($type->arguments)
+            && collect(array_values($this->arguments))->every(fn (Type $t, $i) => $t->isSame(array_values($type->arguments)[$i]));
     }
 
     public function toString(): string

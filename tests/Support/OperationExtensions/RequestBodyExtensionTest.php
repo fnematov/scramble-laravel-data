@@ -52,7 +52,7 @@ it('generates request body only for certain http methods', function (string $met
     ['patch', true],
     ['get', false],
     ['head', false],
-    ['delete', false],
+    ['delete', true],
 ]);
 class RequestBodyExtensionTest__generates_request_body_only_for_certain_http_methods
 {
@@ -381,6 +381,72 @@ class RequestBodyExtensionTest__allows_specifying_query_position_and_default_for
     }
 }
 
+it('infers request parameters after a request chain', function () {
+    $openApiDocument = generateForRoute(function () {
+        return RouteFacade::get('api/test', [RequestBodyExtensionTest__infers_request_parameters_after_a_request_chain::class, 'index']);
+    });
+
+    expect($openApiDocument['paths']['/test']['get']['parameters'])
+        ->toContainEqual([
+            'name' => 'per_page',
+            'in' => 'query',
+            'schema' => [
+                'type' => 'string',
+            ],
+        ]);
+});
+class RequestBodyExtensionTest__infers_request_parameters_after_a_request_chain
+{
+    public function index(FormRequest $request)
+    {
+        $request->user()->getAuthIdentifier();
+        $request->get('per_page', config('app.pagination.per_page'));
+
+        return [];
+    }
+}
+
+it('infers request parameters when an object a method was called on is passed to the request', function () {
+    $openApiDocument = generateForRoute(function () {
+        return RouteFacade::get('api/test', [RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request::class, 'index']);
+    });
+
+    expect($openApiDocument['paths']['/test']['get']['parameters'])
+        ->toContainEqual([
+            'name' => 'season',
+            'in' => 'query',
+            'schema' => [
+                'type' => 'string',
+            ],
+        ]);
+});
+class RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request_Request extends FormRequest
+{
+    public function rules()
+    {
+        return ['season' => ['sometimes', 'string']];
+    }
+
+    public function pick(RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request_Thing $thing)
+    {
+        return $this->string('season')->toString();
+    }
+}
+class RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request_Thing
+{
+    public function touch() {}
+}
+class RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request
+{
+    public function index(RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request_Request $request, RequestBodyExtensionTest__infers_request_parameters_when_object_passed_to_request_Thing $thing)
+    {
+        $thing->touch();
+        $request->pick($thing);
+
+        return [];
+    }
+}
+
 it('ignores param in rules with annotation', function () {
     $openApiDocument = generateForRoute(function () {
         return RouteFacade::get('api/test/{id}', [RequestBodyExtensionTest__ignores_rules_param_with_annotation::class, 'index']);
@@ -553,6 +619,45 @@ class CustomSchemaNameFormRequest extends FormRequest
     }
 }
 
+it('makes separate schemas for form request shared between methods with different rules', function () {
+    $routes = collect([
+        RouteFacade::post('customers', [FormRequest_SharedBetweenMethods_Controller::class, 'store']),
+        RouteFacade::put('customers/{id}', [FormRequest_SharedBetweenMethods_Controller::class, 'update']),
+    ])->map->uri->toArray();
+
+    Scramble::routes(fn (Route $r) => in_array($r->uri, $routes));
+
+    $document = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
+
+    expect($document['paths']['/customers']['post']['requestBody']['content']['application/json']['schema'])
+        ->toBe(['$ref' => '#/components/schemas/SharedBetweenMethodsFormRequest'])
+        ->and($document['paths']['/customers/{id}']['put']['requestBody']['content']['application/json']['schema'])
+        ->toBe(['$ref' => '#/components/schemas/PutSharedBetweenMethodsFormRequest'])
+        ->and($document['components']['schemas']['SharedBetweenMethodsFormRequest']['required'])
+        ->toBe(['name', 'other'])
+        ->and($document['components']['schemas']['PutSharedBetweenMethodsFormRequest']['required'])
+        ->toBe(['name']);
+});
+class FormRequest_SharedBetweenMethods_Controller
+{
+    public function store(SharedBetweenMethodsFormRequest $request) {}
+
+    public function update(SharedBetweenMethodsFormRequest $request, string $id) {}
+}
+class SharedBetweenMethodsFormRequest extends FormRequest
+{
+    public function rules()
+    {
+        $rules = ['name' => ['required', 'string']];
+
+        if ($this->isMethod('POST')) {
+            $rules['other'] = ['required', 'string'];
+        }
+
+        return $rules;
+    }
+}
+
 it('allows to use validation on form request', function () {
     $routes = collect([
         RouteFacade::post('a', [AllowsBothFormRequestAndInlineValidationRules::class, 'a']),
@@ -563,7 +668,7 @@ it('allows to use validation on form request', function () {
 
     $document = app()->make(\Fnematov\ScrambleLaravelData\Generator::class)();
 
-    expect($document)->toMatchSnapshot();
+    expect($document)->toMatchJsonSnapshot();
 });
 class FormRequest_WithData extends FormRequest
 {
@@ -964,7 +1069,7 @@ it('gracefully handles unpacked method call in form request', function () {
             'type' => 'object',
             'properties' => [
                 'external_id' => [
-                    'type' => 'string',
+                    'type' => 'number',
                 ],
             ],
             'title' => 'CreateUserUnpack_RequestBodyExtensionTest',
@@ -986,5 +1091,32 @@ class CreateUserUnpack_RequestBodyExtensionTest extends FormRequest
     protected function someRules()
     {
         return ['numeric'];
+    }
+}
+
+it('does not crash when first-class callable syntax is used on a request method', function () {
+    $document = generateForRoute(function () {
+        return RouteFacade::put('test/{model}', [FirstClassCallable_RequestBodyExtensionTest_Controller::class, 'update']);
+    });
+
+    expect($document['paths']['/test/{model}']['put'])
+        ->toHaveKey('requestBody')
+        ->and($document['paths']['/test/{model}']['put']['requestBody']['content']['application/json']['schema'])
+        ->toHaveKey('$ref');
+});
+class FirstClassCallable_RequestBodyExtensionTest_Controller
+{
+    public function update(FirstClassCallable_RequestBodyExtensionTest_Request $request): \Illuminate\Http\Response
+    {
+        array_map($request->input(...), ['foo', 'bar']);
+
+        return response()->noContent();
+    }
+}
+class FirstClassCallable_RequestBodyExtensionTest_Request extends FormRequest
+{
+    public function rules(): array
+    {
+        return ['name' => 'string'];
     }
 }

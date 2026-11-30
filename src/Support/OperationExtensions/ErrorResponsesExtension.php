@@ -13,11 +13,15 @@ use Fnematov\ScrambleLaravelData\Support\Type\TemplateType;
 use Fnematov\ScrambleLaravelData\Support\Type\Type;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\Data;
 
 /**
  * This extension is responsible for adding exceptions to the method return type
@@ -34,7 +38,9 @@ class ErrorResponsesExtension extends OperationExtension
         $this->attachNotFoundException($operation, $methodType);
         $this->attachAuthorizationException($routeInfo, $methodType);
         $this->attachAuthenticationException($routeInfo, $methodType);
+        $this->attachThrottleException($routeInfo, $methodType);
         $this->attachCustomRequestExceptions($methodType);
+        $this->attachDataValidationException($methodType);
     }
 
     private function attachNotFoundException(Operation $operation, FunctionType $methodType)
@@ -77,7 +83,7 @@ class ErrorResponsesExtension extends OperationExtension
             return;
         }
 
-        $isAuthMiddleware = fn ($m) => is_string($m) && ($m === 'auth' || Str::startsWith($m, 'auth:'));
+        $isAuthMiddleware = fn ($m) => is_string($m) && (in_array($m, ['auth', Authenticate::class]) || Str::startsWith($m, ['auth:', Authenticate::class.':']));
 
         if (! collect($routeInfo->route->gatherMiddleware())->contains($isAuthMiddleware)) {
             return;
@@ -90,6 +96,43 @@ class ErrorResponsesExtension extends OperationExtension
         $methodType->exceptions = [
             ...$methodType->exceptions,
             new ObjectType(AuthenticationException::class),
+        ];
+    }
+
+    private function attachThrottleException(RouteInfo $routeInfo, FunctionType $methodType)
+    {
+        $isThrottleMiddleware = fn ($m) => is_string($m) && (in_array($m, ['throttle', ThrottleRequests::class]) || Str::startsWith($m, ['throttle:', ThrottleRequests::class.':']));
+
+        if (! collect($routeInfo->route->gatherMiddleware())->contains($isThrottleMiddleware)) {
+            return;
+        }
+
+        if (collect($methodType->exceptions)->contains(fn (Type $e) => $e->isInstanceOf(ThrottleRequestsException::class))) {
+            return;
+        }
+
+        $methodType->exceptions = [
+            ...$methodType->exceptions,
+            new ObjectType(ThrottleRequestsException::class),
+        ];
+    }
+
+    /**
+     * laravel-data validates a Data argument (body or query) before the action runs and answers 422 on failure.
+     */
+    private function attachDataValidationException(FunctionType $methodType): void
+    {
+        $takesData = collect($methodType->arguments)->contains(
+            fn (Type $argument) => ($argument instanceof TemplateType ? $argument->is : $argument)?->isInstanceOf(Data::class) ?? false,
+        );
+
+        if (! $takesData || collect($methodType->exceptions)->contains(fn (Type $e) => $e->isInstanceOf(ValidationException::class))) {
+            return;
+        }
+
+        $methodType->exceptions = [
+            ...$methodType->exceptions,
+            new ObjectType(ValidationException::class),
         ];
     }
 

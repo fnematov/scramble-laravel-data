@@ -6,10 +6,12 @@ use Closure;
 use Fnematov\ScrambleLaravelData\Infer\Context;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Fnematov\ScrambleLaravelData\ScrambleServiceProvider;
+use Fnematov\ScrambleLaravelData\Support\Helpers\JsonResourceHelper;
 use Fnematov\ScrambleLaravelData\Support\OperationExtensions\RulesExtractor\RulesToParameters;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Routing\Route;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Spatie\LaravelData\LaravelDataServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -42,6 +44,8 @@ class TestCase extends Orchestra
     {
         Context::reset();
 
+        JsonResourceHelper::$jsonResourcesModelTypesCache = [];
+
         Scramble::$tagResolver = null;
         Scramble::$enforceSchemaRules = [];
         Scramble::$defaultRoutesIgnored = false;
@@ -53,6 +57,7 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
+            LaravelDataServiceProvider::class,
             ScrambleServiceProvider::class,
         ];
     }
@@ -60,6 +65,10 @@ class TestCase extends Orchestra
     public function getEnvironmentSetUp($app)
     {
         config()->set('database.default', 'testing');
+        config()->set('scout.driver', 'collection');
+        config()->set('permission.table_names.roles', 'roles');
+        // Exact-schema assertions elsewhere; tests/Examples turns providers on.
+        config()->set('scramble.examples.providers', []);
     }
 
     protected function defineDatabaseMigrations()
