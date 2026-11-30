@@ -82,10 +82,11 @@ it('renders a panel that follows the open operation instead of listing the whole
         ->toContain('<style nonce="n0nce">#scramble-relations')
         ->toContain('scrambleRelationsPanel(')
         ->toContain('"orders.store":{"label":"POST /orders"')
-        ->toContain("route.startsWith('operations/')")
+        ->toContain("const anchor = '#operations\/';")
+        ->toContain('route.startsWith(anchor)')
         ->toContain("window.addEventListener('hashchange'")
         ->toContain('history.pushState')
-        ->toContain("link.href = '#operations/' + encodeURIComponent(operationId)")
+        ->toContain('link.href = anchor + encodeURIComponent(operationId)')
         ->not->toContain('specificationString), document')
         ->not->toContain('"orders.index"');
 });
