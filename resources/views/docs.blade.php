@@ -1,6 +1,7 @@
 @php
-    $elementsScript = \Fnematov\ScrambleLaravelData\Support\DocsAssets::asset($config, 'elements', 'script');
-    $elementsStyle = \Fnematov\ScrambleLaravelData\Support\DocsAssets::asset($config, 'elements', 'style');
+    $elementsScript = \Fnematov\ScrambleLaravelData\Support\DocsAssets::file($config, 'elements', 'script');
+    $elementsStyle = \Fnematov\ScrambleLaravelData\Support\DocsAssets::file($config, 'elements', 'style');
+    $published = $elementsScript['published'] && $elementsStyle['published'];
     $nonce = \Fnematov\ScrambleLaravelData\Support\DocsAssets::nonceAttribute($config);
 @endphp
 <!doctype html>
@@ -11,8 +12,10 @@
     <meta name="color-scheme" content="{{ $config->renderer()->get('theme', 'light') }}">
     <title>{{ $config->get('ui.title') ?? config('app.name') . ' - API Docs' }}</title>
 
-    <script src="{{ $elementsScript['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsScript) }}></script>
-    <link rel="stylesheet" href="{{ $elementsStyle['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsStyle) }}>
+    @if($published)
+    <script src="{{ $elementsScript['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsScript) }}{{ $nonce }}></script>
+    <link rel="stylesheet" href="{{ $elementsStyle['url'] }}"{{ \Fnematov\ScrambleLaravelData\Support\DocsAssets::integrityAttributes($elementsStyle) }}{{ $nonce }}>
+    @endif
 
     @include('scramble::dev-tools', ['renderer' => 'elements'])
 
@@ -56,9 +59,9 @@
         };
     </script>
 
-    <style>
+    <style{{ $nonce }}>
         html, body { margin:0; height:100%; }
-        body { background-color: var(--color-canvas); }
+        body { background-color: var(--color-canvas); height: 100vh; overflow-y: hidden; }
         /* issues about the dark theme of stoplight/mosaic-code-viewer using web component:
          * https://github.com/stoplightio/elements/issues/2188#issuecomment-1485461965
          */
@@ -82,7 +85,14 @@
         }
     </style>
 </head>
-<body style="height: 100vh; overflow-y: hidden">
+<body>
+@if(! $published)
+    <p>
+        The Stoplight Elements viewer is not published yet. Run
+        <code>php artisan vendor:publish --tag=scramble-elements-assets --force</code>,
+        or set <code>scramble.ui.assets.elements.source</code> to <code>cdn</code>.
+    </p>
+@else
 <elements-api
     id="docs"
     @foreach($config->renderer()->all(except: ['theme']) as $key => $value)
@@ -114,6 +124,7 @@
         mediaQuery.addEventListener('change', updateTheme);
         updateTheme(mediaQuery);
     </script>
+@endif
 @endif
 </body>
 </html>

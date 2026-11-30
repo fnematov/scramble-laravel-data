@@ -17,3 +17,7 @@
 /UPGRADING.md       export-ignore
 /phpstan.neon.dist  export-ignore
 /phpstan-baseline.neon  export-ignore
+/bin                export-ignore
+
+# Vendored viewer bundles: byte-exact, hashed in their manifests.
+/resources/dist/**   -text -diff linguist-vendored

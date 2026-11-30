@@ -1,0 +1,34 @@
+{
+    "package": "@stoplight/elements",
+    "version": "8.4.2",
+    "license": "Apache-2.0",
+    "tarball": "https://registry.npmjs.org/@stoplight/elements/-/elements-8.4.2.tgz",
+    "tarball_integrity": "sha512-nJUh/fYeNKSMH8Ff+5hTs3bGfupy43VH2r994ZCNOwgc+klrv90/WQeXgkzVtBgevQpYTUfNmYSXAz1b7f1v9w==",
+    "fetched": "2026-11-30",
+    "files": {
+        "script": {
+            "file": "web-components-6d523178.min.js",
+            "from": "web-components.min.js",
+            "cdn": "https://unpkg.com/@stoplight/elements@8.4.2/web-components.min.js",
+            "sha256": "6d523178b098cebc7497aeb6c5fbd55f9c9b5a13f37b8b9671a840e40bda42b9",
+            "integrity": "sha384-JQMvMNVvV8QXHXbrUyttKUojmPo2SI/3ztEsfv2seW/Gdqh8uvfVZSc/8rpCSYP4"
+        },
+        "style": {
+            "file": "styles-ef2254a3.min.css",
+            "from": "styles.min.css",
+            "cdn": "https://unpkg.com/@stoplight/elements@8.4.2/styles.min.css",
+            "sha256": "ef2254a3de21204243e3cc834454930c80739cf497e9192686d9d42dad1dba7e",
+            "integrity": "sha384-4SEI8azIKLxyKQW9QIuPrsJaVzrXaKHhlf82/u3KR1Cw5T9lYqsgzg+4MWygH2N2"
+        }
+    },
+    "license_files": {
+        "LICENSE": {
+            "from": "LICENSE",
+            "sha256": "d45c17f7ecc80e0deab3372ff352c7d00b7d573755c3c672088c21a376673698"
+        },
+        "web-components.min.js.LICENSE.txt": {
+            "from": "web-components.min.js.LICENSE.txt",
+            "sha256": "49b8ec8d2ed50f8b3cbb5756b33017c145c09034ce106dfae36342113bc05459"
+        }
+    }
+}

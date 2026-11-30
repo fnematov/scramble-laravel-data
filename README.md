@@ -320,14 +320,27 @@ Query Builder rejects a filter, sort, include or field the action does not allow
 (`InvalidFilterQuery` and its siblings), so such a route documents that `400` — the response Scramble, or your
 `scramble.errors` classifier, gives the exception.
 
-### Fabric viewer, self-hosted
+### Docs viewers, self-hosted
 
-The Fabric renderer (`'renderer' => 'fabric'`) loads a copy of upstream's Fabric build shipped with this
-package (`resources/dist/fabric/`, hashes in its `manifest.json`), with its SRI hash, instead of the
-unversioned preview build on `fabric-preview.pages.dev`. Publish it once, and again after every update:
+All three viewers — Elements (`'renderer' => 'elements'`, the default), Scalar (`'scalar'`) and Fabric
+(`'fabric'`) — load a pinned copy shipped with this package, with its SRI hash, so the docs page needs no
+third-party host:
+
+| Viewer | Bundled | License | Directory |
+|---|---|---|---|
+| Stoplight Elements | `@stoplight/elements` 8.4.2 (`web-components.min.js`, `styles.min.css`) | Apache-2.0 | `resources/dist/elements/` |
+| Scalar | `@scalar/api-reference` 1.78.1 (`dist/browser/standalone.js`) | MIT | `resources/dist/scalar/` |
+| Fabric | upstream's preview build | — | `resources/dist/fabric/` |
+
+Each directory holds a `manifest.json` (version, npm tarball and its sha512, every file's SHA-256 and
+SRI hash) and the viewer's license files. `php bin/docs-assets.php fetch` re-vendors Elements and Scalar
+from the npm registry, refusing a tarball whose sha512 is not the pinned one; `php bin/docs-assets.php verify`
+checks every file against its manifest.
+
+Publish the files once, and again after every update:
 
 ```shell
-php artisan vendor:publish --tag=scramble-fabric-assets --force
+php artisan vendor:publish --tag=scramble-assets --force
 ```
 
 or let Composer do it:
@@ -335,18 +348,28 @@ or let Composer do it:
 ```json
 "scripts": {
     "post-update-cmd": [
-        "@php artisan vendor:publish --tag=scramble-fabric-assets --force"
+        "@php artisan vendor:publish --tag=scramble-assets --force"
     ]
 }
 ```
 
-The file lands in `public/vendor/scramble/fabric/`; its name carries the first eight hex digits of its
-SHA-256, so a new build never hits a stale browser cache. Until it is published the docs page says so.
-Set `scramble.ui.assets.fabric.source` to `cdn` to load the preview build instead.
+`scramble-elements-assets`, `scramble-scalar-assets` and `scramble-fabric-assets` publish one viewer each.
+The files land in `public/vendor/scramble/<viewer>/`; each name carries the first eight hex digits of its
+SHA-256, so a new build never hits a stale browser cache. Until they are published the docs page says so.
+
+Set `scramble.ui.assets.<viewer>.source` to `cdn` to load the same pinned files from unpkg (Elements) or
+jsdelivr (Scalar) with the same SRI hash; for Fabric, `cdn` loads upstream's unversioned preview build.
+
+Scalar is configured to stay on your host: no `proxyUrl` (its "Try it" requests go straight from the
+browser, not through `proxy.scalar.com`), `telemetry` off, `withDefaultFonts` off (no `fonts.scalar.com`),
+the agent and MCP features disabled. A config published before this release still carries
+`'proxyUrl' => 'https://proxy.scalar.com'` and `'cdn' => …` under `renderers.scalar` — remove both; `cdn` is
+no longer read, `ui.assets.scalar.script` replaces the file instead.
 
 ### Docs page under a Content-Security-Policy
 
-The docs views load their files with subresource integrity and can put a nonce on their inline scripts:
+The docs views load their files with subresource integrity and put a nonce on every `<script>`, `<style>`
+and stylesheet `<link>`:
 
 ```php
 // config/scramble.php
@@ -354,17 +377,33 @@ The docs views load their files with subresource integrity and can put a nonce o
     // a literal, or a callable / invokable class receiving the request
     'csp_nonce' => [\App\Http\Middleware\ContentSecurityPolicy::class, 'nonce'],
 
-    // override a viewer's file; a key left out keeps the pinned default
+    // replace a viewer's file; a key left out keeps the bundled copy
     'assets' => [
         'elements' => [
-            'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
+            'script' => ['url' => '/js/elements.js', 'integrity' => 'sha384-…'],
         ],
     ],
 ],
 ```
 
-Elements 8.4.2 is loaded from unpkg with its SRI hash by default. A callable array or a class name keeps
-the config cacheable (`php artisan config:cache`), a closure does not.
+A callable array or a class name keeps the config cacheable (`php artisan config:cache`), a closure does not.
+
+The smallest policy each viewer renders under with the bundled files (checked in headless Chrome, every
+request same-origin; `connect-src 'self'` is what "Try it" needs for an API on the same host):
+
+| Viewer | Content-Security-Policy |
+|---|---|
+| Elements | `default-src 'none'; script-src 'nonce-…'; style-src 'self' 'unsafe-inline'; connect-src 'self'` |
+| Scalar | `default-src 'none'; script-src 'nonce-…'; style-src 'unsafe-inline'; connect-src 'self'` |
+| Fabric | `default-src 'none'; script-src 'nonce-…' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'` |
+
+- `style-src 'unsafe-inline'`: all three inject styles at runtime. Keep the nonce out of `style-src`: a
+  nonce there disables `'unsafe-inline'`.
+- Elements loads its stylesheet from your host, hence `'self'` in `style-src`.
+- Fabric compiles WebAssembly, hence `'wasm-unsafe-eval'` (not `'unsafe-eval'`).
+- Scalar needs no `'unsafe-eval'`: its schema library probes `Function('')` once and falls back, which a
+  `report-uri` records as one `script-src` violation per page load.
+- Add `img-src` for a logo or images in your descriptions, and `connect-src` for an API on another host.
 
 ### Endpoint relations
 

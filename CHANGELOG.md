@@ -4,6 +4,10 @@ All notable changes to `scramble` will be documented in this file.
 
 ## Unreleased
 
+- Elements (8.4.2) and Scalar (`@scalar/api-reference` 1.78.1) are bundled like Fabric: `resources/dist/{elements,scalar}/` with a manifest (version, tarball sha512, SHA-256 and SRI per file) and their licenses, published with `scramble-elements-assets` / `scramble-scalar-assets` or all three with `scramble-assets`, loaded locally with SRI by default (`ui.assets.<viewer>.source` = `local`; `cdn` loads the same pinned files from unpkg / jsdelivr). `bin/docs-assets.php fetch|verify` re-vendors and checks them. **Upgrade:** run `php artisan vendor:publish --tag=scramble-assets --force`, or set the source to `cdn`.
+- Scalar no longer routes "Try it" through `proxy.scalar.com` (no default `proxyUrl`), loads no fonts from `fonts.scalar.com`, and has telemetry, the agent and MCP off; `renderers.scalar.cdn` is no longer read (use `ui.assets.scalar.script`). Its CSRF header is sent only when the `XSRF-TOKEN` cookie exists.
+- Every `<script>`, `<style>` and stylesheet `<link>` of the three docs views carries `ui.csp_nonce`; the README lists the smallest CSP each viewer runs under.
+
 - `ThrottleRequestsDescriber` adds no 429 to a route whose action carries `#[IgnoreResponse(429)]` or whose name or URI matches `scramble.throttle.except`, for a throttled route that does not answer with the documented error envelope.
 - The static analysis caches (reflectors with their parsed AST, name contexts, resource models, the schema-enforcement references) are flushed when a generation starts and when it ends (`Infer\AnalysisCaches::flush()`), so a long-lived worker or test suite keeps no analysis between exports and a second export re-checks every schema.
 - Every generation analyses the code from scratch (a fresh `Infer` and `Index`, a fresh inference context): a second export in the same container no longer loses the body and query parameters inferred from `$request->…` calls.

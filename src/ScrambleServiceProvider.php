@@ -330,9 +330,11 @@ class ScrambleServiceProvider extends PackageServiceProvider
 
     public function bootingPackage()
     {
-        $this->publishes([
-            DocsAssets::fabricDistPath() => public_path(DocsAssets::FABRIC_PUBLIC_DIRECTORY),
-        ], 'scramble-fabric-assets');
+        foreach (DocsAssets::BUNDLES as $bundle) {
+            $this->publishes([
+                DocsAssets::distPath($bundle) => public_path(DocsAssets::publicDirectory($bundle)),
+            ], [DocsAssets::publishTag($bundle), 'scramble-assets']);
+        }
 
         Scramble::configure()
             ->useConfig(config('scramble'))
