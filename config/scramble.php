@@ -271,6 +271,20 @@ return [
     ],
 
     /*
+     * Examples for every schema node that has none: component properties, parameters, request bodies and responses.
+     */
+    'examples' => [
+        /*
+         * \Fnematov\ScrambleLaravelData\Contracts\ExampleProvider classes, asked in order; the first non-null value
+         * that satisfies the node's schema (type, format, enum, pattern, length, range) wins. Put your domain provider
+         * before the generic one; an empty list adds no examples.
+         */
+        'providers' => [
+            \Fnematov\ScrambleLaravelData\Support\Examples\GenericExampleProvider::class,
+        ],
+    ],
+
+    /*
      * How Laravel Data properties the export cannot describe exactly are handled.
      */
     'laravel_data' => [

@@ -12,6 +12,7 @@ use Fnematov\ScrambleLaravelData\Console\Commands\DiffDocumentation;
 use Fnematov\ScrambleLaravelData\Console\Commands\ExportDocumentation;
 use Fnematov\ScrambleLaravelData\Contracts\RouteProvider as RouteProviderContract;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\AddDocumentTags;
+use Fnematov\ScrambleLaravelData\DocumentTransformers\ApplyExampleProviders;
 use Fnematov\ScrambleLaravelData\DocumentTransformers\CleanupUnusedResponseReferencesTransformer;
 use Fnematov\ScrambleLaravelData\Extensions\ExceptionToResponseExtension;
 use Fnematov\ScrambleLaravelData\Extensions\OperationExtension;
@@ -348,6 +349,7 @@ class ScrambleServiceProvider extends PackageServiceProvider
             ->withDocumentTransformers([
                 AddDocumentTags::class,
                 RelationsDocumentTransformer::class,
+                ApplyExampleProviders::class,
                 CleanupUnusedResponseReferencesTransformer::class,
             ]);
 
