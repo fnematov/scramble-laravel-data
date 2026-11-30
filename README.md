@@ -435,9 +435,10 @@ A relation names its target by route name, operationId or `METHOD /uri`. The exp
   `{operationId, path}`; a field of a shared component lists the sources of every operation that uses it;
 - an OpenAPI **link** on the first 2xx response for every `next`, with its `parameters`;
 - a Markdown **Input from / Used by / Next / Before** section in the description, linking operations by their
-  anchor — `#/operations/<operationId>` for Stoplight Elements, `#operations/<operationId>` when
-  `scramble.renderer` is `fabric` (the Fabric relations panel uses the same) — for viewers that render neither
-  (`scramble.relations.markdown`).
+  anchor in the viewer `scramble.renderer` names — `#/operations/<operationId>` for Stoplight Elements (and any
+  renderer it does not know), `#operations/<operationId>` for Fabric (the Fabric relations panel uses the same),
+  Scalar's navigation id `#tag/<tag slug>/<METHOD><path>` (`#<METHOD><path>` for an untagged operation) for
+  Scalar — for viewers that render neither (`scramble.relations.markdown`).
 
 The Fabric viewer adds a **Relations** panel that follows the operation currently open: its `x-relations` and the
 links of its responses, each related operation a link that opens it. On the overview, or on an operation without
