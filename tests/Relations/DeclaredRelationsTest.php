@@ -81,6 +81,22 @@ it('links operations in the Markdown section by the anchor Fabric routes to when
         ->not->toContain('(#/operations/');
 });
 
+it('links operations in the Markdown section by the navigation id Scalar routes to when Scalar renders the docs', function () {
+    config()->set('scramble.renderer', 'scalar');
+
+    expect(declaredRelationsTestOperation(declaredRelationsTestSpec(), '/rel/orders', 'post')['description'])
+        ->toContain("\n- `company_id` ← [`companies.index`](#tag/declaredrelationstest-company/GET/rel/companies) `data[].id`")
+        ->toContain("**Next**\n\n- [`orders.approve`](#tag/declaredrelationstest-order/POST/rel/orders/%7Border%7D/approve) — Send the order for approval.")
+        ->not->toContain('operations/');
+});
+
+it('links operations in the Markdown section the Stoplight Elements way under a renderer it does not know', function () {
+    config()->set('scramble.renderer', 'custom');
+
+    expect(declaredRelationsTestOperation(declaredRelationsTestSpec(), '/rel/orders', 'post')['description'])
+        ->toContain('[`companies.index`](#/operations/companies.index)');
+});
+
 it('reads relations from a configured provider', function () {
     config()->set('scramble.relations.providers', [DeclaredRelationsTest_Provider::class]);
 

@@ -20,16 +20,17 @@
         const list = panel.querySelector('[data-relations-list]');
         const title = panel.querySelector('[data-relations-title]');
         const titles = {input_from: 'Input from', used_by: 'Used by', next: 'Next', before: 'Before'};
+        const anchor = {{ \Illuminate\Support\Js::from(\Fnematov\ScrambleLaravelData\Support\Relations\OperationAnchor::FABRIC) }};
 
         function openOperation() {
-            const route = window.location.hash.replace(/^#/, '');
+            const route = window.location.hash;
 
-            if (!route.startsWith('operations/')) {
+            if (!route.startsWith(anchor)) {
                 return null;
             }
 
             try {
-                const id = decodeURIComponent(route.slice('operations/'.length));
+                const id = decodeURIComponent(route.slice(anchor.length));
 
                 return Object.prototype.hasOwnProperty.call(operations, id) ? operations[id] : null;
             } catch {
@@ -39,7 +40,7 @@
 
         function operationLink(operationId) {
             const link = document.createElement('a');
-            link.href = '#operations/' + encodeURIComponent(operationId);
+            link.href = anchor + encodeURIComponent(operationId);
             link.textContent = operationId;
 
             return link;
