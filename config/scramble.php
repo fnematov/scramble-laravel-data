@@ -69,23 +69,26 @@ return [
         'csp_nonce' => null,
 
         /*
-         * The files a viewer loads, each `['url' => …, 'integrity' => 'sha384-…']`. A key left out keeps
-         * the package default (Elements 8.4.2 from unpkg, pinned with subresource integrity); set
-         * `integrity` to null to load an asset without it.
+         * The files each viewer loads. `local` (the default) serves the pinned copy shipped with the
+         * package, published with `php artisan vendor:publish --tag=scramble-assets --force` and loaded
+         * with its SRI hash, so the page needs no third-party host. `cdn` loads the same pinned files
+         * from unpkg / jsdelivr (Fabric: upstream's unversioned preview build).
+         *
+         * `script` / `style` replace a file outright: `['url' => …, 'integrity' => 'sha384-…']`;
+         * set `integrity` to null to load it without one.
          */
         'assets' => [
-            /*
-             * `local` serves the Fabric build shipped with the package, published with
-             * `php artisan vendor:publish --tag=scramble-fabric-assets --force` and loaded with its SRI hash;
-             * `cdn` loads upstream's unversioned preview build instead.
-             */
             'fabric' => [
                 'source' => 'local',
             ],
-            // 'elements' => [
-            //     'script' => ['url' => '/vendor/elements/web-components.min.js', 'integrity' => 'sha384-…'],
-            //     'style' => ['url' => '/vendor/elements/styles.min.css', 'integrity' => 'sha384-…'],
-            // ],
+            'elements' => [
+                'source' => 'local',
+                // 'script' => ['url' => '/js/elements.js', 'integrity' => 'sha384-…'],
+                // 'style' => ['url' => '/css/elements.css', 'integrity' => 'sha384-…'],
+            ],
+            'scalar' => [
+                'source' => 'local',
+            ],
         ],
     ],
 
@@ -115,15 +118,17 @@ return [
         ],
         /*
          * Scalar API reference config options: https://scalar.com/products/api-references/configuration
+         * No `proxyUrl`: "Try it" calls go straight from the browser instead of through proxy.scalar.com.
          */
         'scalar' => [
             'view' => 'scramble::scalar',
-            'cdn' => 'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
             'theme' => 'laravel',
-            'proxyUrl' => 'https://proxy.scalar.com',
             'darkMode' => false,
             'showDeveloperTools' => 'never',
             'agent' => ['disabled' => true],
+            'mcp' => ['disabled' => true],
+            'telemetry' => false,
+            'withDefaultFonts' => false,
             'credentials' => 'include',
         ],
         'fabric' => [

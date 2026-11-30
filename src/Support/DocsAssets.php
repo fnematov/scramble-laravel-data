@@ -8,12 +8,18 @@ use Illuminate\Support\HtmlString;
 /**
  * The files the docs viewers load and the CSP nonce of their inline scripts.
  *
- * `ui.assets.<renderer>.<name>` overrides a default `{url, integrity}` key by key, so a published
- * config that predates a default keeps working; `ui.csp_nonce` is a literal, a callable or an
- * invokable class given the current request.
+ * Each viewer's bundle ships in `resources/dist/<renderer>/` (pinned, hashed in its `manifest.json`,
+ * vendored by `bin/docs-assets.php`) and is published to `public/vendor/scramble/<renderer>/`;
+ * `ui.assets.<renderer>.source` = `cdn` loads the same pinned files from a CDN instead.
+ * `ui.assets.<renderer>.<name>` overrides a `{url, integrity}` key by key, so a published config
+ * that predates a default keeps working; `ui.csp_nonce` is a literal, a callable or an invokable
+ * class given the current request.
  */
 class DocsAssets
 {
+    public const BUNDLES = ['fabric', 'elements', 'scalar'];
+
+    /** The CDN copies of the bundled files: the same bytes, so the same integrity. */
     public const DEFAULTS = [
         'elements' => [
             'script' => [
@@ -25,15 +31,36 @@ class DocsAssets
                 'integrity' => 'sha384-4SEI8azIKLxyKQW9QIuPrsJaVzrXaKHhlf82/u3KR1Cw5T9lYqsgzg+4MWygH2N2',
             ],
         ],
+        'scalar' => [
+            'script' => [
+                'url' => 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.1/dist/browser/standalone.js',
+                'integrity' => 'sha384-HVpqul+lojb2wwVK554SYr5rD2XqgJZqkYKGl4MyZarBSg+rHR9F0x1LVgzgj7JZ',
+            ],
+        ],
     ];
 
     public const FABRIC_CDN = 'https://main.fabric-preview.pages.dev/fabric.js';
 
     public const FABRIC_PUBLIC_DIRECTORY = 'vendor/scramble/fabric';
 
+    public static function distPath(string $bundle): string
+    {
+        return dirname(__DIR__, 2).'/resources/dist/'.$bundle;
+    }
+
+    public static function publicDirectory(string $bundle): string
+    {
+        return 'vendor/scramble/'.$bundle;
+    }
+
+    public static function publishTag(string $bundle): string
+    {
+        return 'scramble-'.$bundle.'-assets';
+    }
+
     public static function fabricDistPath(): string
     {
-        return dirname(__DIR__, 2).'/resources/dist/fabric';
+        return self::distPath('fabric');
     }
 
     /**
@@ -43,6 +70,41 @@ class DocsAssets
     {
         /** @var array{file: string, integrity: string} */
         return json_decode((string) file_get_contents(self::fabricDistPath().'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return array{version: string, files: array<string, array{file: string, integrity: string}>}
+     */
+    public static function manifest(string $bundle): array
+    {
+        /** @var array{version: string, files: array<string, array{file: string, integrity: string}>} */
+        return json_decode((string) file_get_contents(self::distPath($bundle).'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * A viewer file: an explicit `ui.assets.<renderer>.<name>` override, the pinned CDN copy
+     * (`source` = `cdn`), or the copy shipped with the package and published (`local`, the default).
+     *
+     * @return array{url: string, integrity: ?string, published: bool}
+     */
+    public static function file(GeneratorConfig $config, string $renderer, string $name): array
+    {
+        if (is_array($config->get("ui.assets.{$renderer}.{$name}"))) {
+            return [...self::asset($config, $renderer, $name), 'published' => true];
+        }
+
+        if ($config->get("ui.assets.{$renderer}.source", 'local') === 'cdn') {
+            return [...self::asset($config, $renderer, $name), 'published' => true];
+        }
+
+        $file = self::manifest($renderer)['files'][$name];
+        $path = self::publicDirectory($renderer).'/'.$file['file'];
+
+        return [
+            'url' => asset($path),
+            'integrity' => $file['integrity'],
+            'published' => is_file(public_path($path)),
+        ];
     }
 
     /**

@@ -4,6 +4,10 @@ use Fnematov\ScrambleLaravelData\CacheableGenerator;
 use Fnematov\ScrambleLaravelData\Scramble;
 use Illuminate\Http\Request;
 
+beforeEach(function () {
+    config()->set('scramble.ui.assets.elements.source', 'cdn');
+});
+
 function docsAssetsTestRender(string $view): string
 {
     config()->set('scramble.dev_tools.enabled', false);
@@ -33,7 +37,7 @@ class DocsAssetsTest_StaticNonce
     }
 }
 
-it('pins the Elements assets with subresource integrity', function () {
+it('pins the Elements CDN assets with subresource integrity', function () {
     $html = docsAssetsTestRender('scramble::docs');
 
     expect($html)

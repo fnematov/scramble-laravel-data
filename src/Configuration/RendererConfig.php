@@ -39,12 +39,13 @@ class RendererConfig
             ],
             'scalar' => [
                 'view' => 'scramble::scalar',
-                'cdn' => 'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
                 'theme' => 'laravel',
-                'proxyUrl' => 'https://proxy.scalar.com',
                 'darkMode' => false,
                 'showDeveloperTools' => 'never',
                 'agent' => ['disabled' => true],
+                'mcp' => ['disabled' => true],
+                'telemetry' => false,
+                'withDefaultFonts' => false,
                 'credentials' => 'include',
             ],
             'fabric' => [

@@ -60,14 +60,15 @@ it('loads the published bundle with its integrity', function () {
         ->not->toContain('fabric-preview.pages.dev');
 });
 
-it('puts the CSP nonce on the bundle and the init script', function () {
+it('puts the CSP nonce on the bundle, the init script and the style', function () {
     fabricAssetsTestPublish($this->distPath, $this->publicPath);
     config()->set('scramble.ui.csp_nonce', 'fabric-nonce');
 
     $html = fabricAssetsTestRender();
 
-    expect(substr_count($html, 'nonce="fabric-nonce"'))->toBe(2)
-        ->and($html)->not->toContain('<script>');
+    expect(substr_count($html, 'nonce="fabric-nonce"'))->toBe(3)
+        ->and($html)->not->toContain('<script>')
+        ->not->toContain('<style>');
 });
 
 it('says how to publish the bundle when it is missing', function () {
